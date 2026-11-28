@@ -1014,6 +1014,14 @@ const IconAiQuizGenerator: Icon = ({ className }) => (
     <circle cx="12" cy="17" r="0.7" fill="currentColor" stroke="none" />
   </Svg>
 );
+// 89. ai-caption-generator (chat bubble with lines)
+const IconAiCaptionGenerator: Icon = ({ className }) => (
+  <Svg className={className}>
+    <path d="M4 5.5h16v11H9l-5 4v-15z" />
+    <line x1="8" y1="9.5" x2="16" y2="9.5" />
+    <line x1="8" y1="13" x2="13.5" y2="13" />
+  </Svg>
+);
 
 const ICONS: Record<string, Icon> = {
   "website-screenshot": IconWebsiteScreenshot,
@@ -1103,6 +1111,7 @@ const ICONS: Record<string, Icon> = {
   "ai-code-generator": IconAiCodeGenerator,
   "mp3-to-wav-converter": IconMp3ToWavConverter,
   "ai-quiz-generator": IconAiQuizGenerator,
+  "ai-caption-generator": IconAiCaptionGenerator,
 };
 
 const IconGeneric: Icon = ({ className }) => (
