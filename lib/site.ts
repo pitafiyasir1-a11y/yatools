@@ -337,11 +337,11 @@ export const TOOLS: ToolDef[] = [
   {
     slug: "image-converter",
     name: "Image Converter",
-    tagline: "Convert images between PNG, JPG, and WebP.",
+    tagline: "Convert PNG to WebP free online — no sign-up.",
     description:
-      "Convert your images between PNG, JPEG, and WebP formats instantly in the browser. Free, private, and no watermarks.",
+      "PNG to WebP converter — convert PNG images to WebP free online in your browser. Also converts JPG and WebP in any direction. Fast, private, and no watermarks.",
     category: "Everyday Utilities",
-    keyword: "convert image png jpg webp",
+    keyword: "png to webp converter",
     badge: "Free",
     badgeColor: "green",
     api: null,

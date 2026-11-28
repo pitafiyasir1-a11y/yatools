@@ -25,21 +25,24 @@ function softwareAppJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "Image Converter — YATools",
+    name: "PNG to WebP Converter — YATools",
     url: `${SITE.url}/tools/image-converter`,
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Web",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    description: "Convert images between PNG, JPG, and WebP free online — fast, private, in-browser conversion with quality control. No sign-up, no watermark. Try it now!",
+    description: "Convert PNG to WebP free online — fast, private, in-browser conversion with quality control. No sign-up, no watermark. Also converts JPG, WebP and PNG in any direction. Try it now!",
   };
 }
 
 export const metadata = pageMeta({
-  title: "Image Converter - Change PNG, JPG & WebP Free Online",
+  title: "PNG to WebP Converter — Free Online, No Sign-Up",
   description:
-    "Convert images between PNG, JPG, and WebP free online — fast, private, in-browser conversion with quality control. No sign-up, no watermark. Try it now!",
+    "Convert PNG to WebP free online — fast, private, in-browser conversion with quality control. No sign-up, no watermark. Also JPG, WebP & PNG in any direction. Try it now!",
   path: "/tools/image-converter",
   keywords: [
+    "png to webp converter",
+    "convert png to webp",
+    "png to webp converter free",
     "image converter",
     "convert image",
     "image format converter",
@@ -73,6 +76,10 @@ const faqs = [
     q: "How do I convert PNG to JPG for free?",
     a: "Upload your PNG, choose JPG as the output, adjust quality if you like, and download — the conversion happens instantly in your browser.",
   },
+  {
+    q: "How do I convert PNG to WebP for free?",
+    a: "Upload your PNG, choose WebP as the output, and download — the conversion happens instantly in your browser, with no sign-up and no watermark. WebP files are typically 25–35% smaller than the same image as a JPG.",
+  },
 
 ];
 
@@ -97,10 +104,10 @@ export default function ImageConverterPage() {
           badgeColor={tool.badgeColor}
           title={
             <>
-              Free Image <em>Converter</em> Online
+              Free PNG to WebP <em>Converter</em> Online
             </>
           }
-          tagline="A free image converter: switch images between PNG, JPG, and WebP in seconds — right in your browser."
+          tagline="Convert PNG to WebP free online: switch images between PNG, JPG, and WebP in seconds — right in your browser."
         />
 
         <ImageConverterClient />

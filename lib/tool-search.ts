@@ -28,7 +28,7 @@ const SYNONYMS: Record<string, string[]> = {
   "text-to-pdf": ["txt to pdf", "notepad to pdf", "text document pdf"],
   "background-remover": ["remove bg", "transparent background", "cutout", "bg remover", "remove background from image"],
   "image-compressor": ["reduce image size", "compress jpg", "make image smaller", "optimize image", "shrink photo"],
-  "image-converter": ["change image format", "convert picture"],
+  "image-converter": ["png to webp converter", "convert png to webp", "png to webp", "change image format", "convert picture"],
   "image-resizer": ["resize photo", "change image dimensions", "scale image"],
   "unit-converter": ["convert units", "km to miles", "kg to lbs", "celsius fahrenheit"],
   "merge-pdf": ["combine pdf", "join pdf", "merge documents"],
