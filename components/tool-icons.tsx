@@ -990,6 +990,21 @@ const IconAiCodeGenerator: Icon = ({ className }) => (
     <line x1="13.5" y1="5" x2="10.5" y2="19" />
   </Svg>
 );
+// 87. mp3-to-wav-converter (waveform, arrow pointing to the music note)
+const IconMp3ToWavConverter: Icon = ({ className }) => (
+  <Svg className={className}>
+    <line x1="2.5" y1="10" x2="2.5" y2="15" />
+    <line x1="4.5" y1="8" x2="4.5" y2="17" />
+    <line x1="6.5" y1="11" x2="6.5" y2="14" />
+    <line x1="8.5" y1="9" x2="8.5" y2="16" />
+    <line x1="10.5" y1="12.5" x2="13" y2="12.5" />
+    <path d="M11.8 10.8 13.5 12.5l-1.7 1.7" />
+    <path d="M17.5 7v8l5-1.5V7" />
+    <circle cx="16" cy="15.5" r="1.8" />
+    <circle cx="21" cy="14" r="1.8" />
+  </Svg>
+);
+
 
 
 const ICONS: Record<string, Icon> = {
@@ -1078,6 +1093,7 @@ const ICONS: Record<string, Icon> = {
   "ai-logo-generator": IconAiLogoGenerator,
   "ai-writer": IconAiWriter,
   "ai-code-generator": IconAiCodeGenerator,
+  "mp3-to-wav-converter": IconMp3ToWavConverter,
 };
 
 const IconGeneric: Icon = ({ className }) => (
