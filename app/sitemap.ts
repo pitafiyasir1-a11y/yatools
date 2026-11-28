@@ -56,6 +56,7 @@ const TOOL_EDIT_DATES: Record<string, string> = {
   "image-converter": "2026-11-28",
   "pdf-to-word-ocr": "2026-11-28",
   "mp3-to-wav-converter": "2026-11-28",
+  "ai-quiz-generator": "2026-11-28",
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {

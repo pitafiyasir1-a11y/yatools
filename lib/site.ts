@@ -6,7 +6,7 @@ export const SITE = {
   name: "YATools",
   url: "https://yatools-tan.vercel.app",
   description:
-    "90 free online tools: PDF, image, audio, QR, converters and more. No sign-up, no watermarks — most tools run in your browser.",
+    "91 free online tools: PDF, image, audio, QR, converters and more. No sign-up, no watermarks — most tools run in your browser.",
   tagline: "Free tools for screenshots, audio, documents, and everyday work.",
   email: "yasirabbas@relianceengineering.com.pk",
   owner: "Yasir Abbas",
@@ -177,6 +177,19 @@ export const TOOLS: ToolDef[] = [
     badgeColor: "purple",
     api: null,
     related: ["json-formatter", "regex-tester", "ai-chatbot"],
+  },
+  {
+    slug: "ai-quiz-generator",
+    name: "AI Quiz Generator",
+    tagline: "Make a quiz on any topic with AI — play it right on the page.",
+    description:
+      "Free AI quiz generator online: pick any topic and get a ready-to-play quiz — multiple choice or true/false, easy to hard — with answers and your score. No sign-up.",
+    category: "AI Tools",
+    keyword: "ai quiz generator free",
+    badge: "AI",
+    badgeColor: "purple",
+    api: null,
+    related: ["ai-chatbot", "ai-writer", "ai-code-generator"],
   },
   {
     slug: "movie-tv-search",
@@ -1266,7 +1279,7 @@ export function pageMeta(opts: {
       url,
       siteName: SITE.name,
       type: "website",
-      images: [{ url: `${SITE.url}/logo-full.png`, width: 1200, height: 1200, alt: "YATools — 90 free online tools" }],
+      images: [{ url: `${SITE.url}/logo-full.png`, width: 1200, height: 1200, alt: "YATools — 91 free online tools" }],
     },
     twitter: {
       card: "summary_large_image",

@@ -14,7 +14,7 @@ import ToolsExplorer from "@/components/ToolsExplorer";
 import Faq from "@/components/Faq";
 
 const meta = pageMeta({
-  title: "YATools — 90 Free Online Tools: PDF, Image, Audio & More",
+  title: "YATools — 91 Free Online Tools: PDF, Image, Audio & More",
   description: SITE.description,
   path: "/",
   keywords: [

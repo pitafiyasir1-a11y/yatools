@@ -15,6 +15,7 @@ const SYNONYMS: Record<string, string[]> = {
   "ai-logo-generator": ["make a logo", "logo maker", "create logo", "brand logo", "free logo"],
   "ai-writer": ["write essay", "email writer", "story writer", "ai writing", "write caption"],
   "ai-code-generator": ["write code", "generate code", "python code", "code ai", "programming help"],
+  "ai-quiz-generator": ["make a quiz", "quiz maker", "generate quiz", "trivia questions", "test maker"],
   "movie-tv-search": ["film search", "series finder", "imdb", "what to watch"],
   "qr-code-generator": ["qr maker", "create qr", "barcode", "best qr code generator", "best free qr"],
   "qr-scanner": ["qr reader", "scan qr", "decode qr"],
