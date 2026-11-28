@@ -20,7 +20,7 @@ const SYNONYMS: Record<string, string[]> = {
   "qr-scanner": ["qr reader", "scan qr", "decode qr"],
   "word-counter": ["character count", "count words", "wordcount"],
   "json-formatter": ["json beautifier", "json validator", "pretty json", "json lint"],
-  "password-generator": ["random password", "strong password", "secure password", "passgen"],
+  "password-generator": ["random password", "random password generator", "generate random password", "strong password", "secure password", "passgen"],
   "case-converter": ["uppercase lowercase", "title case", "camelcase", "change case"],
   "color-picker": ["hex picker", "colour", "eyedropper", "rgb hex"],
   "certificate-maker": ["diploma maker", "award certificate", "certification"],

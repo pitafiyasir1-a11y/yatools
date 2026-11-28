@@ -233,11 +233,11 @@ export const TOOLS: ToolDef[] = [
   {
     slug: "password-generator",
     name: "Password Generator",
-    tagline: "Create strong, random passwords.",
+    tagline: "Create strong, random passwords in one click.",
     description:
-      "Generate cryptographically strong passwords with the options you choose — length, symbols, numbers. Created locally; never sent anywhere.",
+      "Random password generator — generate cryptographically strong random passwords with the options you choose: length, symbols, numbers. Created locally; never sent anywhere.",
     category: "Everyday Utilities",
-    keyword: "strong password generator",
+    keyword: "random password generator",
     badge: "Free",
     badgeColor: "green",
     api: null,

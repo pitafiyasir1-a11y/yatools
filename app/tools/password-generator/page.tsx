@@ -25,7 +25,7 @@ function softwareAppJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "Password Generator — YATools",
+    name: "Random Password Generator — YATools",
     url: `${SITE.url}/tools/password-generator`,
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Web",
@@ -35,11 +35,12 @@ function softwareAppJsonLd() {
 }
 
 export const metadata = pageMeta({
-  title: "Password Generator - Create Strong Passwords Free Online",
+  title: "Random Password Generator — Free, Strong & Secure Online",
   description:
     "Generate strong random passwords free online with crypto-grade randomness. Custom length, symbols, and memorable options. Nothing stored, ever. Try now!",
   path: "/tools/password-generator",
   keywords: [
+    "random password generator",
     "password generator",
     "random password",
     "password maker",
@@ -97,10 +98,10 @@ export default function PasswordGeneratorPage() {
           badgeColor={tool.badgeColor}
           title={
             <>
-              Free Password <em>Generator</em> Online
+              Free Random Password <em>Generator</em> Online
             </>
           }
-          tagline="A free password generator: create strong, random passwords with crypto-grade randomness — nothing stored, ever."
+          tagline="A free random password generator: create strong, random passwords with crypto-grade randomness — nothing stored, ever."
         />
 
         <PasswordGeneratorClient />
