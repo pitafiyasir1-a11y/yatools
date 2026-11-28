@@ -23,11 +23,11 @@ import { softwareAppJsonLd } from "../_conv-shared/seo";
 const tool: ToolDef = {
   slug: "pdf-to-word-ocr",
   name: "PDF to Word (OCR)",
-  tagline: "A free PDF to Word OCR converter: turn scanned PDFs into editable Word docs with in-browser OCR — proofread the results.",
+  tagline: "Scanned PDF to Word converter free — OCR turns scans into editable Word, in your browser.",
   description:
-    "Scanned PDF to Word converter online: OCR turns scanned pages into a real editable .docx — free, private, and 100% in your browser.",
+    "Scanned PDF to Word converter free: OCR turns scanned pages into a real editable .docx — free, private, and 100% in your browser. No sign-up, no upload.",
   category: "Screenshots & PDF",
-  keyword: "scanned pdf to word converter",
+  keyword: "scanned pdf to word converter free",
   badge: "Free",
   badgeColor: "green",
   api: null,
@@ -39,11 +39,14 @@ const tool: ToolDef = {
 };
 
 export const metadata = pageMeta({
-  title: "PDF to Word OCR Converter - Scan to DOCX Free Online",
+  title: "Scanned PDF to Word Converter Free — OCR to DOCX Online",
   description:
-    "PDF to Word OCR converter, free online: extract text from scanned, image-based PDFs into an editable .docx in your browser. Proofread results. Try now!",
+    "Scanned PDF to Word converter free: extract text from scanned, image-based PDFs into an editable .docx in your browser. No upload, no sign-up. Try now!",
   path: "/tools/pdf-to-word-ocr",
   keywords: [
+    "scanned pdf to word converter free",
+    "scanned pdf to word converter",
+    "scanned pdf to word ocr",
     "PDF to Word OCR",
     "OCR PDF to Word",
     "scanned PDF to Word",
@@ -53,6 +56,10 @@ export const metadata = pageMeta({
 });
 
 const faqs = [
+  {
+    q: "Is this scanned PDF to Word converter really free?",
+    a: "Yes — it's free with no sign-up, no upload, and no account. The OCR engine downloads once (about 15 MB) and then runs entirely in your browser, so there is nothing to pay for and nothing to subscribe to.",
+  },
   {
     q: "What is the difference between this and the regular PDF to Word tool?",
     a: "A text-based PDF already contains selectable text — the regular PDF to Word tool extracts it directly and quickly. A scanned PDF is just pictures of pages, so there's no text to extract. This OCR version reads each page as an image and recognizes the characters, then builds an editable .docx from what it read. Use the regular tool for text PDFs and this one for scans.",
@@ -82,9 +89,9 @@ const faqs = [
 const howTo = {
   "@context": "https://schema.org",
   "@type": "HowTo",
-  name: "How to convert a scanned PDF to Word with OCR",
+  name: "How to convert a scanned PDF to Word free with OCR",
   description:
-    "Turn a scanned PDF into an editable Word document using free browser-based OCR.",
+    "Turn a scanned PDF into an editable Word document free using browser-based OCR.",
   step: [
     {
       "@type": "HowToStep",
@@ -131,10 +138,10 @@ export default function PdfToWordOcrPage() {
           badgeColor={tool.badgeColor}
           title={
             <>
-              Free PDF to Word <em>OCR</em> Online
+              Scanned PDF to Word <em>Converter Free</em>
             </>
           }
-          tagline="A free PDF to Word OCR converter: turn scanned PDFs into editable Word docs with in-browser OCR — proofread the results."
+          tagline="Scanned PDF to Word converter free — OCR turns scans into editable Word, in your browser."
         />
 
         <PdfToWordOcrClient />

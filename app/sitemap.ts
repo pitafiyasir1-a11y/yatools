@@ -54,6 +54,7 @@ const TOOL_EDIT_DATES: Record<string, string> = {
   "video-compressor": "2026-11-28",
   "password-generator": "2026-11-28",
   "image-converter": "2026-11-28",
+  "pdf-to-word-ocr": "2026-11-28",
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {

@@ -974,11 +974,11 @@ export const TOOLS: ToolDef[] = [
   {
     slug: "pdf-to-word-ocr",
     name: "PDF to Word (OCR)",
-    tagline: "Convert scanned PDFs to editable Word with browser-based OCR.",
+    tagline: "Scanned PDF to Word converter free — OCR turns scans into editable Word, in your browser.",
     description:
-      "Scanned PDF to Word converter online: OCR turns scanned pages into a real editable .docx — free, private, and 100% in your browser.",
+      "Scanned PDF to Word converter free: OCR turns scanned pages into a real editable .docx — free, private, and 100% in your browser. No sign-up, no upload.",
     category: "Screenshots & PDF",
-    keyword: "scanned pdf to word converter",
+    keyword: "scanned pdf to word converter free",
     badge: "Free",
     badgeColor: "green",
     api: null,

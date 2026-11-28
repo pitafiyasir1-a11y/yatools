@@ -82,7 +82,7 @@ const SYNONYMS: Record<string, string[]> = {
   "markdown-to-html-converter": ["md to html"],
   "html-to-markdown-converter": ["html to md"],
   "pdf-to-word-converter": ["pdf to docx", "pdf to word", "convert pdf to word"],
-  "pdf-to-word-ocr": ["scanned pdf to word", "ocr pdf"],
+  "pdf-to-word-ocr": ["scanned pdf to word converter free", "scanned pdf to word converter", "scanned pdf to word", "ocr pdf"],
   "word-to-pdf-converter": ["docx to pdf", "word to pdf", "doc to pdf"],
   "word-to-jpg-converter": ["docx to jpg", "word to image"],
   "excel-to-pdf-converter": ["xlsx to pdf", "spreadsheet to pdf", "excel to pdf"],
