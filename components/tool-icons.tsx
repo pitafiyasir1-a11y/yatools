@@ -1006,6 +1006,14 @@ const IconMp3ToWavConverter: Icon = ({ className }) => (
 );
 
 
+// 88. ai-quiz-generator (question mark in a circle, with check)
+const IconAiQuizGenerator: Icon = ({ className }) => (
+  <Svg className={className}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.8.35-1.1.8-1.1 1.6" />
+    <circle cx="12" cy="17" r="0.7" fill="currentColor" stroke="none" />
+  </Svg>
+);
 
 const ICONS: Record<string, Icon> = {
   "website-screenshot": IconWebsiteScreenshot,
@@ -1094,6 +1102,7 @@ const ICONS: Record<string, Icon> = {
   "ai-writer": IconAiWriter,
   "ai-code-generator": IconAiCodeGenerator,
   "mp3-to-wav-converter": IconMp3ToWavConverter,
+  "ai-quiz-generator": IconAiQuizGenerator,
 };
 
 const IconGeneric: Icon = ({ className }) => (
