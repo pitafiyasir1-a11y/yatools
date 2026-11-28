@@ -37,15 +37,16 @@ export default function AiLogoGeneratorClient() {
     setError(null);
     try {
       const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=512&height=512&nologo=true`;
-      // The free image API rate-limits at peak times (HTTP 503, "retry after 10s").
-      // Try once, wait 10s, try once more before giving up.
+      // The free image API allows 1 image every 45 seconds per IP (HTTP 402, FREE_LIMIT).
+      // A 10s retry always lands inside the window and fails again — wait it out (46s),
+      // then try once more before giving up.
       let check: Response | null = null;
       for (let attempt = 0; attempt < 2; attempt++) {
         check = await fetch(url);
         if (check.ok) break;
-        if (attempt === 0) await new Promise((r) => setTimeout(r, 10000));
+        if (attempt === 0) await new Promise((r) => setTimeout(r, 46000));
       }
-      if (!check || !check.ok) throw new Error(`Image service is busy right now (${check?.status ?? "no response"}). Please try again in a moment.`);
+      if (!check || !check.ok) throw new Error(check?.status === 402 ? "The free image service allows 1 logo every 45 seconds — please wait a few seconds and try again." : `Image service is busy right now (${check?.status ?? "no response"}). Please try again in a moment.`);
       const blob = await check.blob();
       if (!blob.type.startsWith("image/")) throw new Error("The image service returned an invalid response. Please try again.");
       setImageUrl(URL.createObjectURL(blob));
