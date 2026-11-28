@@ -6,7 +6,7 @@ export const SITE = {
   name: "YATools",
   url: "https://yatools-tan.vercel.app",
   description:
-    "89 free online tools: PDF, image, audio, QR, converters and more. No sign-up, no watermarks — most tools run in your browser.",
+    "90 free online tools: PDF, image, audio, QR, converters and more. No sign-up, no watermarks — most tools run in your browser.",
   tagline: "Free tools for screenshots, audio, documents, and everyday work.",
   email: "yasirabbas@relianceengineering.com.pk",
   owner: "Yasir Abbas",
@@ -998,6 +998,19 @@ export const TOOLS: ToolDef[] = [
     related: ["m4a-to-mp3-converter", "flac-to-mp3-converter", "audio-to-mp3"],
   },
   {
+    slug: "mp3-to-wav-converter",
+    name: "MP3 to WAV Converter",
+    tagline: "Turn MP3 audio into uncompressed WAV — in your browser.",
+    description:
+      "MP3 to WAV converter free online: convert MP3 to uncompressed WAV (16-bit PCM) for editing, sampling, and CD burning. Runs 100% in your browser — no uploads, no sign-up.",
+    category: "Audio & Speech",
+    keyword: "mp3 to wav converter free",
+    badge: "Free",
+    badgeColor: "green",
+    api: null,
+    related: ["wav-to-mp3-converter", "mp4-to-mp3-converter", "audio-to-mp3"],
+  },
+  {
     slug: "m4a-to-mp3-converter",
     name: "M4A to MP3 Converter",
     tagline: "Turn M4A audio into universal MP3 — in your browser.",
@@ -1253,7 +1266,7 @@ export function pageMeta(opts: {
       url,
       siteName: SITE.name,
       type: "website",
-      images: [{ url: `${SITE.url}/logo-full.png`, width: 1200, height: 1200, alt: "YATools — 89 free online tools" }],
+      images: [{ url: `${SITE.url}/logo-full.png`, width: 1200, height: 1200, alt: "YATools — 90 free online tools" }],
     },
     twitter: {
       card: "summary_large_image",
