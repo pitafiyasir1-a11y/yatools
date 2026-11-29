@@ -70,7 +70,7 @@ const faqs = [
   },
   {
     q: "What image sizes work best?",
-    a: "Best results come from small or low-resolution photos — old camera shots, thumbnails, compressed social-media images. The tool processes images up to 1024px on the long side (larger ones are scaled down first, stated honestly on screen) and outputs a true 2x enlargement.",
+    a: "Any size up to ~10MB. The tool now upscales your full photo at its original resolution, tile by tile — a 4032×3024 phone photo comes out at a genuine 8064×6048. Big photos take a few minutes; small or low-resolution photos are still the fastest and show the most visible improvement.",
   },
   {
     q: "Will it fix a very blurry or pixelated photo?",
@@ -141,8 +141,8 @@ export default function ImageUpscalerPage() {
               d: "Any common image format up to ~10MB. Output is always PNG at 2x, so no generation of quality is lost to recompression.",
             },
             {
-              t: "1024px processing cap",
-              d: "The AI runs on photos up to 1024px on the long side; bigger images are scaled down first (we tell you when it happens). Full-megapixel AI upscaling would take minutes on most devices.",
+              t: "Full-resolution 2x",
+              d: "No downscaling: the AI runs on your whole photo at full resolution, tile by tile. A 4032×3024 phone photo comes out at 8064×6048. Big photos take a few minutes — on a weak device it falls back to a fast 1024px pass and tells you.",
             },
             {
               t: "Private by design",
