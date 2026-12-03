@@ -21,11 +21,14 @@ import {
 const tool = toolBySlug("audio-cutter")!;
 
 export const metadata = pageMeta({
-  title: "Audio Cutter Online Free - Cut MP3 & Audio Files Free",
+  title: "Audio Trimmer Online Free — Trim & Cut MP3 Audio, No Sign-Up",
   description:
-    "Audio cutter online free: upload an MP3, WAV, M4A or FLAC file, pick start and end points, and export the trimmed clip as MP3. Runs in your browser, no sign-up.",
+    "Audio trimmer online free: upload an MP3, WAV, M4A or FLAC file, pick start and end points, and export the trimmed clip as MP3. Runs in your browser, no sign-up.",
   path: "/tools/audio-cutter",
   keywords: [
+    "audio trimmer online free",
+    "audio trimmer online free no sign up",
+    "trim mp3 online free",
     "audio cutter online free",
     "audio cutter online",
     "cut mp3 online free",
@@ -57,6 +60,10 @@ const faqs = [
     a: "Files up to ~100 MB. Cutting happens in browser memory, so short and medium clips are quick; very long recordings take a while.",
   },
   {
+    q: "Is this the same as an audio trimmer?",
+    a: "Yes — trimming is exactly what this tool does: pick a start and end point and export just that part. “Cutter” and “trimmer” are two names for the same job, and this one trims MP3, WAV, M4A, FLAC, OGG, Opus and AAC files for free, with no sign-up.",
+  },
+  {
     q: "Is my audio uploaded anywhere?",
     a: "No. Cutting runs locally with ffmpeg.wasm in your browser tab. Your audio never touches a server.",
   },
@@ -81,10 +88,10 @@ export default function AudioCutterPage() {
           badgeColor={tool.badgeColor}
           title={
             <>
-              Free <em>Audio Cutter</em> Online
+              Free <em>Audio Trimmer</em> Online
             </>
           }
-          tagline="Cut MP3 and audio files in your browser: pick the part you want and export it as a new MP3 — no upload, no sign-up."
+          tagline="Trim MP3 and audio files in your browser: pick the part you want and export it as a new MP3 — no upload, no sign-up."
         />
 
         <AudioCutterClient />
@@ -113,7 +120,7 @@ export default function AudioCutterPage() {
         />
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
-        <SectionHead label="FAQ" title={<>Audio cutter <em>questions</em></>} />
+        <SectionHead label="FAQ" title={<>Audio trimmer <em>questions</em></>} />
         <FaqList faqs={faqs} />
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />

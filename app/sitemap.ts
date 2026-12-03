@@ -42,7 +42,7 @@ const TOOL_EDIT_DATES: Record<string, string> = {
   "background-remover": "2026-11-15",
   "resume-builder": "2026-11-17",
   "invoice-generator": "2026-11-17",
-  "audio-cutter": "2026-11-17",
+  "audio-cutter": "2026-12-01",
   "grammar-checker": "2026-11-18",
   "regex-tester": "2026-11-17",
   "jwt-decoder": "2026-11-17",

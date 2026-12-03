@@ -1169,11 +1169,11 @@ export const TOOLS: ToolDef[] = [
   {
     slug: "audio-cutter",
     name: "Audio Cutter",
-    tagline: "Cut MP3 and audio files online — free, in your browser.",
+    tagline: "Trim MP3 and audio files online — free, in your browser.",
     description:
-      "Audio cutter online free: upload an audio file, pick start and end points, and export the trimmed clip as MP3. Runs in your browser with no upload, no sign-up.",
+      "Audio trimmer online free: upload an audio file, pick start and end points, and export the trimmed clip as MP3. Runs in your browser with no upload, no sign-up.",
     category: "Audio & Speech",
-    keyword: "audio cutter online free",
+    keyword: "audio trimmer online free",
     badge: "Free",
     badgeColor: "green",
     api: null,

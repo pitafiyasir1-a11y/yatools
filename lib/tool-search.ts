@@ -72,6 +72,7 @@ const SYNONYMS: Record<string, string[]> = {
   "mkv-to-mp4-converter": ["mkv to mp4"],
   "mov-to-mp4-converter": ["mov to mp4", "iphone video to mp4", "quicktime to mp4"],
   "audio-to-mp3": ["convert audio", "audio converter", "sound to mp3", "ogg to mp3", "ogg to mp3 converter"],
+  "audio-cutter": ["audio trimmer", "trim audio", "trim mp3", "mp3 trimmer", "cut mp3", "audio trimmer online free"],
   "wav-to-mp3-converter": ["wav to mp3"],
   "mp3-to-wav-converter": ["mp3 to wav", "convert mp3 to wav", "mp3 to wav free"],
   "m4a-to-mp3-converter": ["m4a to mp3", "apple audio to mp3"],
