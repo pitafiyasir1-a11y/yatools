@@ -6,7 +6,7 @@ import { TOOLS, type ToolDef } from "./site";
 const SYNONYMS: Record<string, string[]> = {
   "website-screenshot": ["webpage capture", "site snapshot", "url to image", "page capture", "screenshot url"],
   "audio-to-text": ["transcribe", "transcription", "speech to text", "voice to text", "voice note", "voice notes", "dictation", "subtitles", "srt"],
-  "text-to-speech": ["tts", "voice generator", "read aloud", "narrate", "voiceover"],
+  "text-to-speech": ["ai text to speech free", "ai text to speech", "tts", "voice generator", "read aloud", "narrate", "voiceover"],
   "urdu-handwriting": ["urdu calligraphy", "urdu text style", "handwriting generator"],
   "wikipedia-to-pdf": ["wiki pdf", "wikipedia download", "article to pdf"],
   "n8n-workflow-search": ["automation", "workflows", "n8n templates", "zapier alternative"],

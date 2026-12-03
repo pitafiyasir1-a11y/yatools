@@ -32,11 +32,13 @@ function softwareAppJsonLd(t: ToolDef) {
 }
 
 export const metadata = pageMeta({
-  title: "Text to Speech - Convert Text to Audio Free Online",
+  title: "AI Text to Speech Free — Convert Text to Audio Online",
   description:
-    "Convert text to speech free online — paste up to 12,000 characters, pick a natural voice, and download the MP3. Offline browser fallback included. Try now!",
+    "AI text to speech free — paste up to 12,000 characters, pick a natural AI voice, and download the MP3. No sign-up, no login. Try now!",
   path: "/tools/text-to-speech",
   keywords: [
+    "ai text to speech free",
+    "ai text to speech",
     "text to speech free online",
     "text to speech",
     "TTS tool",
@@ -104,6 +106,10 @@ const FAQS = [
   {
     q: "Is text-to-speech free?",
     a: "Yes. Type your text, pick a voice, and download the MP3 without signing up or paying anything.",
+  },
+  {
+    q: "Is this an AI text to speech tool?",
+    a: "Yes — the voices are AI-generated and sound natural in multiple languages, including Urdu. Type your text, pick a voice, and download the MP3 free, with no sign-up and no login.",
   },
   {
     q: "How much text can I convert at once?",
@@ -188,9 +194,9 @@ export default function TextToSpeechPage() {
           Free tool
         </span>
         <h1 className="hero-title mt-4">
-          Free Text to <em>Speech</em> Online
+          AI Text to <em>Speech</em> Free Online
         </h1>
-        <p className="sec-sub mx-auto mt-4">A free text to speech tool: paste up to 12,000 characters, pick a voice, listen instantly, and download the MP3 — no sign-up.</p>
+        <p className="sec-sub mx-auto mt-4">A free AI text to speech tool: paste up to 12,000 characters, pick a natural voice, listen instantly, and download the MP3 — no sign-up, no login.</p>
       </header>
 
       <section className="card p-5 sm:p-8 md:p-10" aria-label="Text to speech tool">
@@ -211,7 +217,7 @@ export default function TextToSpeechPage() {
         </h2>
         <div className="card p-6 mt-6">
           <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            A text to speech tool reads your words aloud with natural-sounding voices — and this free online TTS converter handles up to 12,000 characters in one go by automatically splitting long text into chunks and stitching the audio back together. Paste an article, a script, or study notes, choose a voice, and listen instantly in the browser or download the result as an MP3 for later. Creators voice their videos, language learners hear correct pronunciation, busy readers turn long articles into audio, and accessibility users get any text read aloud.
+            A text to speech tool reads your words aloud with AI-generated, natural-sounding voices — and this free online TTS converter handles up to 12,000 characters in one go by automatically splitting long text into chunks and stitching the audio back together. Paste an article, a script, or study notes, choose a voice, and listen instantly in the browser or download the result as an MP3 for later. Creators voice their videos, language learners hear correct pronunciation, busy readers turn long articles into audio, and accessibility users get any text read aloud.
           </p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
             If the cloud voice service is ever unreachable, an offline browser-voice fallback speaks your text using the voices built into your device, so the tool keeps working with no connection to the voice API. Short texts convert in seconds; a full 12,000-character document takes longer as each chunk is synthesized in turn. Your text is sent only to generate the audio and is never stored, and you can freely use the MP3s in your own videos and projects.

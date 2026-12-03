@@ -20,7 +20,7 @@ const TOOL_EDIT_DATES: Record<string, string> = {
   "image-to-text": "2026-11-20",
   "excel-to-pdf-converter": "2026-11-21",
   "image-to-pdf": "2026-11-08",
-  "text-to-speech": "2026-10-25",
+  "text-to-speech": "2026-11-29",
   "rotate-pdf": "2026-10-27",
   "video-trimmer": "2026-10-28",
   "pdf-to-jpg": "2026-10-29",

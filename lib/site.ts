@@ -66,9 +66,9 @@ export const TOOLS: ToolDef[] = [
     name: "Text to Speech",
     tagline: "Convert any text into natural-sounding audio.",
     description:
-      "Text to speech free online — type or paste text and generate lifelike speech in multiple voices and languages. Ideal for video narration, Urdu voiceovers, and accessibility.",
+      "AI text to speech free — type or paste text and generate lifelike AI speech in multiple voices and languages. Ideal for video narration, Urdu voiceovers, and accessibility.",
     category: "Audio & Speech",
-    keyword: "text to speech free online",
+    keyword: "ai text to speech free",
     badge: "AI",
     badgeColor: "purple",
     api: "/api/v1/tts",
