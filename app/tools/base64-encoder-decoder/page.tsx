@@ -22,11 +22,11 @@ import { softwareAppJsonLd } from "../_conv-shared/seo";
 const tool: ToolDef = {
   slug: "base64-encoder-decoder",
   name: "Base64 Encoder & Decoder",
-  tagline: "A free Base64 encoder and decoder: encode text to Base64, decode it back, or turn files into data URIs.",
+  tagline: "A free image to Base64 converter: turn any image into a Base64 data URI — or encode text to Base64 and decode it back. No upload, no sign-up.",
   description:
-    "Free Base64 encoder and decoder online: convert text to Base64, decode Base64 to text, or encode files as data URIs — instant and private in your browser.",
+    "Free image to Base64 converter online: convert JPG, PNG, WebP or any image to a Base64 data URI, or encode and decode text — instant and private in your browser.",
   category: "Developer Tools",
-  keyword: "base64 encode decode online",
+  keyword: "image to base64 converter",
   badge: "Free",
   badgeColor: "green",
   api: null,
@@ -38,11 +38,16 @@ const tool: ToolDef = {
 };
 
 export const metadata = pageMeta({
-  title: "Base64 Encoder & Decoder - Convert Text Free Online",
+  title: "Image to Base64 Converter — Encode Images & Text Free Online",
   description:
-    "Base64 encoder and decoder, free online: turn text into Base64, decode it back, or convert files to data URIs. No sign-up, private. Try it now — it’s free!",
+    "Image to Base64 converter free online: turn JPG, PNG or WebP into a Base64 data URI, or encode and decode text. No sign-up, private in your browser. Try it now — it's free!",
   path: "/tools/base64-encoder-decoder",
   keywords: [
+    "image to base64 converter",
+    "convert image to base64",
+    "image to base64 online free",
+    "jpg to base64",
+    "png to base64",
     "Base64 encoder",
     "Base64 decoder",
     "Base64 converter",
@@ -52,6 +57,10 @@ export const metadata = pageMeta({
 });
 
 const faqs = [
+  {
+    q: "Can I convert an image to Base64?",
+    a: "Yes. Choose File → Base64, pick any image — JPG, PNG, WebP or another format up to 5 MB — and you get a data:image/...;base64,... URI you can paste straight into an <img> tag's src or a CSS background. The image never leaves your browser.",
+  },
   {
     q: "What is Base64 encoding used for?",
     a: "Base64 turns binary data into plain ASCII text so it can travel safely through text-only systems — embedding images in HTML/CSS as data URIs, putting files in JSON payloads, or sending attachments in email (MIME).",
@@ -127,10 +136,10 @@ export default function Base64Page() {
           badgeColor={tool.badgeColor}
           title={
             <>
-              Free Base64 <em>Encoder &amp; Decoder</em> Online
+              Image to Base64 <em>Converter</em> Online
             </>
           }
-          tagline="A free Base64 encoder and decoder: encode text to Base64, decode it back, or turn files into data URIs."
+          tagline="A free image to Base64 converter: turn JPG, PNG or WebP into a data URI — or encode text to Base64 and decode it back. No sign-up, no upload."
         />
 
         <Base64Client />

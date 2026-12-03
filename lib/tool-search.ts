@@ -76,7 +76,7 @@ const SYNONYMS: Record<string, string[]> = {
   "mp3-to-wav-converter": ["mp3 to wav", "convert mp3 to wav", "mp3 to wav free"],
   "m4a-to-mp3-converter": ["m4a to mp3", "apple audio to mp3"],
   "flac-to-mp3-converter": ["flac to mp3"],
-  "base64-encoder-decoder": ["base64 encode", "base64 decode", "b64"],
+  "base64-encoder-decoder": ["base64 encode", "base64 decode", "b64", "image to base64", "convert image to base64", "jpg to base64", "png to base64"],
   "url-encoder-decoder": ["url encode", "percent encoding", "encode url"],
   "html-encoder-decoder": ["html entities", "escape html"],
   "unix-timestamp-converter": ["epoch converter", "timestamp to date", "unixtime"],

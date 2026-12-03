@@ -766,11 +766,11 @@ export const TOOLS: ToolDef[] = [
   {
     slug: "base64-encoder-decoder",
     name: "Base64 Encoder & Decoder",
-    tagline: "Encode text to Base64, decode it back, or turn files into data URIs.",
+    tagline: "Turn images into Base64 data URIs, encode text to Base64, or decode it back.",
     description:
-      "Free Base64 encoder and decoder online: convert text to Base64, decode Base64 to text, or encode files as data URIs — instant and private in your browser.",
+      "Free image to Base64 converter online: convert JPG, PNG, WebP or any image to a Base64 data URI, or encode and decode text — instant and private in your browser.",
     category: "Developer Tools",
-    keyword: "base64 encode decode online",
+    keyword: "image to base64 converter",
     badge: "Free",
     badgeColor: "green",
     api: null,
