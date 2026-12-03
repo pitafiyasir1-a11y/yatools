@@ -15,7 +15,7 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
     sitemap: [
-      `${SITE.url}/sitemap.xml`,
+      `${SITE.url}/sitemap-index.xml`,
       `${SITE.url}/sitemap/priority.xml`,
       `${SITE.url}/sitemap/tools.xml`,
       `${SITE.url}/sitemap/guides.xml`,
