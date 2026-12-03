@@ -2,100 +2,98 @@ import type { MetadataRoute } from "next";
 import { SITE, TOOLS, USE_CASES } from "@/lib/site";
 import { POSTS } from "@/app/blog/posts";
 import { getAdminPosts } from "@/lib/admin-posts";
+import {
+  TIER1_TOOL_SLUGS,
+  TIER1_POST_SLUGS,
+  TIER3_TOOL_SLUGS,
+  TIER3_POST_SLUGS,
+  TOOL_EDIT_DATES,
+} from "@/lib/indexing-tiers";
 
 type Freq = "weekly";
 
 const DEVELOPER_SUBPAGES = ["rate-limits", "errors", "changelog"];
 
 // NOTE (2026-10-22 indexing fix): previously EVERY route used
-// `lastModified: new Date()` — the build time. That made all 122 <lastmod>
-// values identical and reset them on every deploy, which teaches Google to
-// ignore our lastmod entirely. Now only pages with a real content date
-// (blog posts) carry a lastmod; static routes omit it, which is valid and
+// `lastModified: new Date()` — the build time. That made all <lastmod> values
+// identical and reset them on every deploy, which teaches Google to ignore
+// our lastmod entirely. Now only pages with a real content date (blog posts
+// + edited tools) carry a lastmod; static routes omit it, which is valid and
 // honest. Do not reintroduce a blanket `now`.
-// Real content-edit dates: ONLY pages whose content actually changed get a
-// lastmod, dated the day of the edit. Never add a page here without editing it.
-const TOOL_EDIT_DATES: Record<string, string> = {
-  "heic-to-jpg-converter": "2026-10-24",
-  "image-to-text": "2026-11-20",
-  "excel-to-pdf-converter": "2026-11-21",
-  "image-to-pdf": "2026-11-08",
-  "text-to-speech": "2026-11-29",
-  "base64-encoder-decoder": "2026-11-30",
-  "rotate-pdf": "2026-10-27",
-  "video-trimmer": "2026-10-28",
-  "pdf-to-jpg": "2026-10-29",
-  "word-counter": "2026-10-30",
-  "percentage-calculator": "2026-10-31",
-  "audio-to-mp3": "2026-11-24",
-  "m4a-to-mp3-converter": "2026-11-02",
-  "mkv-to-mp4-converter": "2026-11-03",
-  "bmi-calculator": "2026-11-05",
-  "json-formatter": "2026-11-06",
-  "age-calculator": "2026-11-07",
-  "image-cropper": "2026-11-09",
-  "qr-scanner": "2026-11-10",
-  "audio-to-text": "2026-11-22",
-  "image-upscaler": "2026-11-28",
-  "video-to-gif-converter": "2026-12-03",
-  "fancy-text-generator": "2026-11-14",
-  "background-remover": "2026-11-15",
-  "resume-builder": "2026-11-17",
-  "invoice-generator": "2026-11-17",
-  "audio-cutter": "2026-12-01",
-  "grammar-checker": "2026-11-18",
-  "regex-tester": "2026-11-17",
-  "jwt-decoder": "2026-11-17",
-  "qr-code-generator": "2026-11-23",
-  "emi-calculator": "2026-11-17",
-  "ai-chatbot": "2026-11-22",
-  "ai-logo-generator": "2026-11-22",
-  "ai-writer": "2026-11-22",
-  "ai-code-generator": "2026-12-02",
-  "video-compressor": "2026-11-25",
-  "password-generator": "2026-11-26",
-  "image-converter": "2026-11-27",
-  "pdf-to-word-ocr": "2026-11-28",
-  "mp3-to-wav-converter": "2026-11-28",
-  "ai-quiz-generator": "2026-11-28",
-  "ai-caption-generator": "2026-11-28",
-};
+// TOOL_EDIT_DATES now lives in lib/indexing-tiers.ts (shared with the RSS
+// feed). Its values are the queued retarget dates through 2026-12-03.
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const routes: { path: string; priority: number; lastModified?: Date }[] = [
-    { path: "/", priority: 1.0 },
-    ...TOOLS.map((t) => ({
-      path: `/tools/${t.slug}`,
-      priority: 0.9,
-      ...(TOOL_EDIT_DATES[t.slug]
-        ? { lastModified: new Date(TOOL_EDIT_DATES[t.slug]) }
-        : {}),
-    })),
-    ...USE_CASES.map((u) => ({ path: `/use-cases/${u.slug}`, priority: 0.7 })),
-    { path: "/use-cases", priority: 0.7 },
-    { path: "/developers", priority: 0.7 },
-    ...DEVELOPER_SUBPAGES.map((s) => ({ path: `/developers/${s}`, priority: 0.7 })),
-    { path: "/about", priority: 0.7 },
-    { path: "/contact", priority: 0.7 },
-    { path: "/privacy", priority: 0.7 },
-    { path: "/terms", priority: 0.7 },
-    { path: "/blog", priority: 0.8 },
-    { path: "/pdf-tools", priority: 0.8 },
-    { path: "/image-tools", priority: 0.8 },
-    { path: "/video-tools", priority: 0.8 },
-    { path: "/audio-tools", priority: 0.8 },
-    { path: "/developer-tools", priority: 0.8 },
-    ...POSTS.map((p) => ({
-      path: `/blog/${p.slug}`,
-      priority: 0.7,
-      lastModified: new Date(p.date),
-    })),
-    ...getAdminPosts(true).map((p) => ({
-      path: `/blog/${p.slug}`,
-      priority: 0.7,
-      lastModified: new Date(p.updatedAt ?? p.date),
-    })),
+// Indexing recovery (2026-12-03): three sitemaps instead of one flat list.
+// Google was shown 158 URLs all apparently equal and crawled almost none of
+// them (120 "Discovered - currently not indexed"). Now:
+//   /sitemap/priority.xml — Tier 1 only (~36 URLs): homepage, 5 hubs, 20 best
+//     tools, 10 best guides. The sitemap to watch in GSC, and the one to
+//     filter Validate Fix by.
+//   /sitemap/tools.xml — remaining Tier-2 tools (61).
+//   /sitemap/guides.xml — remaining Tier-2 posts + static pages (48).
+// Tier-3 URLs (11 tools + 8 posts, near-duplicate / merge candidates) are in
+// NO sitemap until rewritten or merged — they stay live and linked, we just
+// stop asking Google to spend a crawl on them now. Full lists + reasoning:
+// hidden_files/indexing-20261203/tiers.md
+export async function generateSitemaps() {
+  return [{ id: "priority" }, { id: "tools" }, { id: "guides" }];
+}
+
+type Route = { path: string; priority: number; lastModified?: Date };
+
+function toolRoute(slug: string): Route {
+  return {
+    path: `/tools/${slug}`,
+    priority: 0.9,
+    ...(TOOL_EDIT_DATES[slug]
+      ? { lastModified: new Date(TOOL_EDIT_DATES[slug]) }
+      : {}),
+  };
+}
+
+function postRoute(slug: string, date: string): Route {
+  return { path: `/blog/${slug}`, priority: 0.7, lastModified: new Date(date) };
+}
+
+export default function sitemap({ id }: { id: string }): MetadataRoute.Sitemap {
+  const allPosts = [
+    ...POSTS.map((p) => ({ slug: p.slug, date: p.date })),
+    ...getAdminPosts(true).map((p) => ({ slug: p.slug, date: p.updatedAt ?? p.date })),
   ];
+
+  let routes: Route[];
+  if (id === "priority") {
+    routes = [
+      { path: "/", priority: 1.0 },
+      ...["/pdf-tools", "/image-tools", "/video-tools", "/audio-tools", "/developer-tools"].map(
+        (path) => ({ path, priority: 0.8 })
+      ),
+      ...[...TIER1_TOOL_SLUGS].map(toolRoute),
+      ...allPosts
+        .filter((p) => TIER1_POST_SLUGS.has(p.slug))
+        .map((p) => postRoute(p.slug, p.date)),
+    ];
+  } else if (id === "tools") {
+    routes = TOOLS.filter(
+      (t) => !TIER1_TOOL_SLUGS.has(t.slug) && !TIER3_TOOL_SLUGS.has(t.slug)
+    ).map((t) => toolRoute(t.slug));
+  } else {
+    // guides: Tier-2 posts + static pages
+    routes = [
+      ...allPosts
+        .filter((p) => !TIER1_POST_SLUGS.has(p.slug) && !TIER3_POST_SLUGS.has(p.slug))
+        .map((p) => postRoute(p.slug, p.date)),
+      { path: "/blog", priority: 0.8 },
+      ...USE_CASES.map((u) => ({ path: `/use-cases/${u.slug}`, priority: 0.7 })),
+      { path: "/use-cases", priority: 0.7 },
+      { path: "/developers", priority: 0.7 },
+      ...DEVELOPER_SUBPAGES.map((s) => ({ path: `/developers/${s}`, priority: 0.7 })),
+      { path: "/about", priority: 0.7 },
+      { path: "/contact", priority: 0.7 },
+      { path: "/privacy", priority: 0.7 },
+      { path: "/terms", priority: 0.7 },
+    ];
+  }
 
   return routes.map((r) => ({
     url: `${SITE.url}${r.path}`,
