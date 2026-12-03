@@ -37,7 +37,7 @@ const TOOL_EDIT_DATES: Record<string, string> = {
   "qr-scanner": "2026-11-10",
   "audio-to-text": "2026-11-22",
   "image-upscaler": "2026-11-28",
-  "video-to-gif-converter": "2026-11-13",
+  "video-to-gif-converter": "2026-12-03",
   "fancy-text-generator": "2026-11-14",
   "background-remover": "2026-11-15",
   "resume-builder": "2026-11-17",

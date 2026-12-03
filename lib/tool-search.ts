@@ -64,7 +64,7 @@ const SYNONYMS: Record<string, string[]> = {
   "tiff-to-jpg-converter": ["tif to jpg", "tiff to jpeg"],
   "image-upscaler": ["upscale image", "enhance photo", "increase resolution", "hd image", "ai upscaler"],
   "mp4-to-mp3-converter": ["extract audio", "video to audio", "mp4 to audio", "convert video to mp3"],
-  "video-to-gif-converter": ["mp4 to gif", "video to gif", "make gif", "animated gif"],
+  "video-to-gif-converter": ["mp4 to gif", "video to gif", "make gif", "animated gif", "video to gif converter free no sign up", "video to gif no sign up"],
   "video-trimmer": ["cut video", "trim mp4", "shorten video", "crop video"],
   "video-converter": ["convert video format", "mp4 converter", "change video format"],
   "video-compressor": ["reduce video size", "compress mp4", "shrink video", "make video smaller", "video compressor for discord", "discord video compressor", "video compressor to 10mb", "compress video to 10mb"],
