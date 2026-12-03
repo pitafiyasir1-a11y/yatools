@@ -37,6 +37,33 @@ const POPULAR_SEARCHES = [
   { label: "age calculator by date of birth", href: "/tools/age-calculator" },
 ];
 
+// Indexing recovery (Dec 2026): the sitewide footer used to link all 92 tools
+// on every page, which told Google every tool matters equally. Now it links
+// the 5 category hubs + the 12 Tier-1 tools only. The full list still lives
+// on the homepage toolbox grid.
+const CATEGORIES = [
+  { label: "PDF Tools", href: "/pdf-tools" },
+  { label: "Image Tools", href: "/image-tools" },
+  { label: "Video Tools", href: "/video-tools" },
+  { label: "Audio Tools", href: "/audio-tools" },
+  { label: "Developer Tools", href: "/developer-tools" },
+];
+
+const FOOTER_TIER1 = new Set([
+  "merge-pdf",
+  "compress-pdf",
+  "qr-code-generator",
+  "image-compressor",
+  "text-to-speech",
+  "pdf-to-word-converter",
+  "image-to-text",
+  "background-remover",
+  "word-counter",
+  "video-trimmer",
+  "excel-to-pdf-converter",
+  "webp-to-jpg-converter",
+]);
+
 function FooterHeading({ children }: { children: React.ReactNode }) {
   return (
     <h3
@@ -85,7 +112,10 @@ export default function Footer() {
         <nav aria-label="Tools">
           <FooterHeading>Tools</FooterHeading>
           <ul className="m-0 flex flex-col gap-2.5 p-0" style={{ listStyle: "none" }}>
-            {TOOLS.map((t) => (
+            {CATEGORIES.map((c) => (
+              <FooterLink key={c.href} href={c.href} label={c.label} />
+            ))}
+            {TOOLS.filter((t) => FOOTER_TIER1.has(t.slug)).map((t) => (
               <FooterLink key={t.slug} href={`/tools/${t.slug}`} label={t.name} />
             ))}
           </ul>

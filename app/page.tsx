@@ -66,7 +66,7 @@ const websiteJsonLd = {
 const FAQS = [
   {
     q: "Are the tools really free?",
-    a: "Yes — all 89 tools are free to use, with no trials, paywalls, or accounts. API-powered tools run on a fair daily allowance so the service stays free for everyone; the 77 in-browser tools have no limits at all.",
+    a: "Yes — all 92 tools are free to use, with no trials, paywalls, or accounts. API-powered tools run on a fair daily allowance so the service stays free for everyone; the 80 in-browser tools have no limits at all.",
   },
   {
     q: "Do I need an account or signup?",
@@ -100,7 +100,7 @@ const TRUST = [
 const STEPS = [
   {
     title: "Pick a tool",
-    text: "Open any of the 89 tools below — nothing to install, nothing to sign up for.",
+    text: "Open any of the 92 tools below — nothing to install, nothing to sign up for.",
   },
   {
     title: "Paste your input",
@@ -195,6 +195,34 @@ function CodeWindow({ code, title }: { code: string; title: string }) {
   );
 }
 
+// Most popular tools (indexing recovery, Dec 2026): the 12 Tier-1 tools, shown
+// in body copy above the full grid so Google (and visitors) can tell which
+// tools matter most. Names/taglines copied from lib/site.ts — keep in sync.
+const FEATURED_TOOLS = [
+  { slug: "merge-pdf", name: "Merge PDF", tagline: "Combine multiple PDFs into one, in your chosen order." },
+  { slug: "compress-pdf", name: "Compress PDF", tagline: "Shrink PDF file size by cleaning up its structure." },
+  { slug: "qr-code-generator", name: "QR Code Generator", tagline: "Create QR codes for links, text, and Wi-Fi." },
+  { slug: "image-compressor", name: "Image Compressor", tagline: "Shrink image file sizes without visible loss." },
+  { slug: "text-to-speech", name: "Text to Speech", tagline: "Convert any text into natural-sounding audio." },
+  { slug: "pdf-to-word-converter", name: "PDF to Word Converter", tagline: "Extract editable text from any PDF into a real .docx file." },
+  { slug: "image-to-text", name: "Image to Text OCR", tagline: "Extract editable text from any image." },
+  { slug: "background-remover", name: "Background Remover", tagline: "Remove background from image free — right in your browser." },
+  { slug: "word-counter", name: "Word Counter", tagline: "Count words, characters, and reading time." },
+  { slug: "video-trimmer", name: "Video Trimmer", tagline: "Cut out the part you want — frame-accurate trims, exported as MP4." },
+  { slug: "excel-to-pdf-converter", name: "Excel to PDF Converter", tagline: "Turn spreadsheet sheets into clean, printable PDFs." },
+  { slug: "webp-to-jpg-converter", name: "WebP to JPG Converter", tagline: "Convert WebP images to JPG for maximum compatibility." },
+];
+
+// Most-read guides (indexing recovery, Dec 2026): the 5 indexed blog posts,
+// linked in body copy from the homepage so they pass strength to each other.
+const POPULAR_GUIDES = [
+  { slug: "how-to-convert-pdf-to-word-free", title: "How to Convert PDF to Word for Free (2026 Guide)", excerpt: "Convert PDF to Word free: our in-browser converter for digital PDFs, the OCR route for scans, and desktop fallbacks — real editable DOCX, no sign-up." },
+  { slug: "merge-pdf-files-free", title: "How to Merge PDF Files for Free (3 Easy Methods)", excerpt: "Combine multiple PDFs into one file in seconds — with a free online merger, macOS Preview, or your iPhone. No sign-up, no watermarks." },
+  { slug: "how-to-convert-mp4-to-mp3-free", title: "Convert MP4 to MP3 Free — Extract Audio From Video Online", excerpt: "Convert MP4 to MP3 free in your browser, with VLC, or on your phone — no sign-up, no watermark, your file never leaves your device. Bitrate guide and fixes included." },
+  { slug: "how-to-convert-heic-to-jpg-on-windows", title: "How to Convert iPhone HEIC to JPG on Windows", excerpt: "Convert iPhone HEIC to JPG on Windows free: our in-browser converter, the HEIF extension + Photos route, and the iPhone setting that avoids it." },
+  { slug: "powerpoint-to-pdf", title: "PowerPoint to PDF: Export PPTX Without Losing Formatting", excerpt: "Your apps already convert PowerPoint to PDF perfectly: the built-in Export settings for fonts, slide size, notes, and quality — no converter sites needed." },
+];
+
 export default function HomePage() {
   return (
     <>
@@ -214,7 +242,7 @@ export default function HomePage() {
             Free tools for <em>screenshots</em>, audio, documents &amp; everyday work.
           </h1>
           <p className="mb-8 max-w-xl text-lg leading-relaxed" style={{ color: "var(--text2)" }}>
-            89 genuinely free tools — capture pages, convert audio, generate images,
+            92 genuinely free tools — capture pages, convert audio, generate images,
             format JSON, and more. No signup, no card, and twelve of them come with a
             free API you can call from your own apps.
           </p>
@@ -227,9 +255,9 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-4">
-            <Stat value="89" label="Free tools" />
+            <Stat value="92" label="Free tools" />
             <Stat value="12" label="API-powered" />
-            <Stat value="77" label="In-browser" />
+            <Stat value="80" label="In-browser" />
             <Stat value="0" label="Signups" />
           </div>
         </div>
@@ -247,13 +275,45 @@ export default function HomePage() {
         </div>
       </div>
 
+      {/* ================= MOST POPULAR (Tier-1 showcase) ================= */}
+      <section className="wrap scroll-mt-20 pb-14">
+        <hr className="sec-rule mb-10" />
+        <SectionHead
+          eyebrow="Most popular"
+          title={
+            <>
+              Start with the <em>most-used</em> tools.
+            </>
+          }
+          sub="The tools people open most — merge and compress PDFs, make QR codes, convert images, turn text into speech. Every one runs free, in your browser, with no signup."
+        />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURED_TOOLS.map((t) => (
+            <Link key={t.slug} href={`/tools/${t.slug}`} className="card card-hover no-underline p-6">
+              <p className="font-mono2 mb-2 text-xs uppercase" style={{ color: "var(--red-dark)", letterSpacing: "0.08em" }}>
+                Tool
+              </p>
+              <h3 className="mb-2 text-xl font-bold" style={{ color: "var(--text)" }}>
+                {t.name}
+              </h3>
+              <p className="m-0 text-sm leading-relaxed" style={{ color: "var(--text2)" }}>
+                {t.tagline}
+              </p>
+              <span className="mt-4 inline-block text-sm font-semibold" style={{ color: "var(--red-dark)" }}>
+                Open tool &rarr;
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* ================= TOOLS (filterable grid) ================= */}
       <section id="tools" className="wrap scroll-mt-20 py-14">
         <SectionHead
           eyebrow="The toolbox"
           title={
             <>
-              All <em>89 tools</em>, one tab.
+              All <em>92 tools</em>, one tab.
             </>
           }
           sub="Search by name or keyword — “insta downloader”, “pdf to word” — or filter by category. API tools run on a free daily allowance; in-browser tools have no limits at all."
@@ -287,6 +347,38 @@ export default function HomePage() {
           ].map(([label, href]) => (
             <Link key={href} href={href} className="btn btn-sm">
               {label} →
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* ================= POPULAR GUIDES ================= */}
+      <section className="wrap scroll-mt-20 pb-14">
+        <hr className="sec-rule mb-10" />
+        <SectionHead
+          eyebrow="Popular guides"
+          title={
+            <>
+              Learn the <em>fast way</em>.
+            </>
+          }
+          sub="Step-by-step guides for the jobs people search for most — each one uses the matching tool above."
+        />
+        <div className="grid gap-4 sm:grid-cols-2">
+          {POPULAR_GUIDES.map((g) => (
+            <Link key={g.slug} href={`/blog/${g.slug}`} className="card card-hover no-underline p-6">
+              <p className="font-mono2 mb-2 text-xs uppercase" style={{ color: "var(--red-dark)", letterSpacing: "0.08em" }}>
+                Guide
+              </p>
+              <h3 className="mb-2 text-xl font-bold" style={{ color: "var(--text)" }}>
+                {g.title}
+              </h3>
+              <p className="m-0 text-sm leading-relaxed" style={{ color: "var(--text2)" }}>
+                {g.excerpt}
+              </p>
+              <span className="mt-4 inline-block text-sm font-semibold" style={{ color: "var(--red-dark)" }}>
+                Read the guide &rarr;
+              </span>
             </Link>
           ))}
         </div>
