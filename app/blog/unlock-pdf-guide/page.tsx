@@ -231,6 +231,22 @@ export default function UnlockPdfGuidePage() {
             to give up the one thing that matters — your document. A tool that
             processes files in your browser never needs to.
           </p>
+          <p>
+            Before uploading sensitive documents to online PDF unlocking
+            services, it&apos;s important to understand the potential privacy
+            and security threats involved. Some untrusted websites may expose
+            personal information, misuse uploaded files, or put users at risk
+            of malware. Understanding{" "}
+            <a
+              href="https://www.ultimate-tech-news.com/cybersecurity-awareness-for-everyday-internet-users/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              online document security risks
+            </a>{" "}
+            and following basic cybersecurity awareness practices can help
+            protect sensitive files and personal data when using online tools.
+          </p>
 
           <h2>A note on legality</h2>
           <p>
