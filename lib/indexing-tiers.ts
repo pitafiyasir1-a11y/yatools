@@ -74,7 +74,7 @@ export const TIER3_POST_SLUGS: ReadonlySet<string> = new Set([
   "compress-jpg-to-200kb",
 ]);
 
-const TOOL_EDIT_DATES: Record<string, string> = {
+export const TOOL_EDIT_DATES: Record<string, string> = {
   "heic-to-jpg-converter": "2026-10-24",
   "image-to-text": "2026-11-20",
   "excel-to-pdf-converter": "2026-11-21",
