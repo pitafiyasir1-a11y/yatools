@@ -51,7 +51,7 @@ const TOOL_EDIT_DATES: Record<string, string> = {
   "ai-chatbot": "2026-11-22",
   "ai-logo-generator": "2026-11-22",
   "ai-writer": "2026-11-22",
-  "ai-code-generator": "2026-11-22",
+  "ai-code-generator": "2026-12-02",
   "video-compressor": "2026-11-25",
   "password-generator": "2026-11-26",
   "image-converter": "2026-11-27",

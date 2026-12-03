@@ -170,9 +170,9 @@ export const TOOLS: ToolDef[] = [
     name: "AI Code Generator",
     tagline: "Write Python, JavaScript, HTML, SQL and Java code with AI.",
     description:
-      "Free AI code generator online: describe what you want in plain words and get working Python, JavaScript, HTML/CSS, SQL, or Java code back — no sign-up. Copy the code straight into your project. AI code can have bugs, so always read and test it before using it.",
+      "AI code generator free with no sign-up: describe what you want in plain words and get working Python, JavaScript, HTML/CSS, SQL, or Java code back — no account, no login. Copy the code straight into your project. AI code can have bugs, so always read and test it before using it.",
     category: "AI Tools",
-    keyword: "ai code generator free",
+    keyword: "ai code generator free no sign up",
     badge: "AI",
     badgeColor: "purple",
     api: null,

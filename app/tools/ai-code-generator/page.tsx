@@ -13,11 +13,13 @@ import { ToolIcon } from "@/components/tool-icons";
 const tool = toolBySlug("ai-code-generator")!;
 
 export const metadata = pageMeta({
-  title: "AI Code Generator Free — Write Python, JavaScript & HTML Code",
+  title: "AI Code Generator Free No Sign-Up — Write Python, JavaScript & HTML Code",
   description:
-    "Generate code free with AI — describe what you need in plain words and get working Python, JavaScript, HTML, SQL, or Java code. No sign-up. Try it now!",
+    "AI code generator free, no sign-up — describe what you need in plain words and get working Python, JavaScript, HTML, SQL, or Java code. No account, no login. Try it now!",
   path: "/tools/ai-code-generator",
   keywords: [
+  "ai code generator free no sign up",
+  "ai code generator free no login",
   "ai code generator free",
   "generate code with ai",
   "ai python code generator",
@@ -29,7 +31,7 @@ export const metadata = pageMeta({
 
 const FAQS = [
   {
-    "q": "Is this AI code generator really free?",
+    "q": "Is this AI code generator free with no sign-up?",
     "a": "Yes — free with no sign-up. Describe the task, pick a language, and get code back in seconds."
   },
   {
@@ -229,7 +231,7 @@ export default function AiCodeGeneratorPage() {
         <h1 className="hero-title mt-5">
           AI Code Generator <em>Free</em>
         </h1>
-        <p className="sec-sub mx-auto mt-4">A free AI code generator: describe what you need in plain words and get working Python, JavaScript, HTML/CSS, SQL, or Java code — no sign-up.</p>
+        <p className="sec-sub mx-auto mt-4">AI code generator free, no sign-up: describe what you need in plain words and get working Python, JavaScript, HTML/CSS, SQL, or Java code.</p>
       </header>
 
       <section aria-label="AI Code Generator tool">
