@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
       { source: "/blog/removebg-vs-free-alternatives", destination: "/blog/remove-image-background-free", permanent: true },
       { source: "/blog/remove-bg-shutting-down-alternative", destination: "/blog/remove-image-background-free", permanent: true },
       { source: "/blog/compress-jpg-to-200kb", destination: "/blog/compress-images-without-losing-quality", permanent: true },
+      // /sitemap.xml is where everyone looks first — send it to the real index.
+      { source: "/sitemap.xml", destination: "/sitemap-index.xml", permanent: true },
     ];
   },
   async headers() {
