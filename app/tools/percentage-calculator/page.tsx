@@ -54,6 +54,14 @@ const faqs = [
     a: "A classic mix-up: if a rate rises from 10% to 15%, that's a 5 percentage-point rise but a 50% increase (5 ÷ 10 × 100). This calculator shows percent change, which is the relative figure.",
   },
   {
+    q: "How do I work out a discount price?",
+    a: "Use the first mode: find the discount amount, then subtract it. A Rs 2,000 shirt at 25% off means 25% of 2,000 = Rs 500 off, so you pay Rs 1,500. Or calculate 75% of 2,000 directly — same answer, one step.",
+  },
+  {
+    q: "How do I calculate a tip?",
+    a: "Use the first mode with the bill as Y. A 15% tip on a Rs 3,000 bill is (15 ÷ 100) × 3,000 = Rs 450, so the total is Rs 3,450. For 10%, just move the decimal point: Rs 300 — then add half again for 15%.",
+  },
+  {
     q: "Is my data private?",
     a: "Yes. All calculations run entirely in your browser — your numbers are never uploaded, stored, or sent anywhere.",
   },
@@ -97,14 +105,63 @@ export default function PercentageCalculatorPage() {
             Percentages show up everywhere — discounts, tips, taxes, grades, salary raises, and
             business growth. This free calculator bundles the three questions people actually ask:
             what is X% of Y (discounts and tips), X is what percent of Y (grades and shares), and
-            the percent change between two numbers (growth, inflation, price drops).
+            the percent change between two numbers (growth, inflation, price drops). Switch modes
+            with one tap; answers update live as you type, with a plain-English explanation of the
+            result — for example, “120 → 150 is a 25% increase” — so you see the reasoning, not
+            just a number.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            The increase/decrease mode color-codes results — green for growth, red for drops — so
+            the direction is obvious at a glance, which matters when a negative sign is easy to
+            miss. The most common mistake this tool prevents is mixing up percent change with
+            percentage points: a rate rising from 10% to 15% is a 5-point rise but a 50% increase,
+            and this calculator always shows the relative figure. Like every YATools utility, it
+            runs entirely in your browser with nothing uploaded.
           </p>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
-            Switch modes with one tap; answers update live as you type. The increase/decrease mode
-            color-codes results — green for growth, red for drops — so the direction is obvious at
-            a glance. Like every YATools utility, it runs entirely in your browser with nothing
-            uploaded.
+            When NOT to use this: a percentage alone can&apos;t work out a loan — knowing that a
+            loan costs 12% a year doesn&apos;t tell you the monthly payment. For that, use the{" "}
+            <a href="/tools/emi-calculator">EMI calculator</a>, which turns a rate, a loan amount,
+            and a tenure into the actual monthly instalment.
           </p>
+        </div>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead
+          label="Modes & outputs"
+          title={<>Three modes, <em>one answer each</em></>}
+          sub="Pick the question you're actually asking."
+        />
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+            gap: 14,
+          }}
+        >
+          {[
+            {
+              t: "X% of Y",
+              d: "What is 20% of 150? Answer: 30. The discount-and-tip mode — find the amount a percent represents, then subtract or add it yourself.",
+            },
+            {
+              t: "X is what % of Y",
+              d: "30 is what percent of 150? Answer: 20%. The grades-and-shares mode — turn a part and a whole into a percentage.",
+            },
+            {
+              t: "Percent increase / decrease",
+              d: "120 → 150 is a 25% increase. The growth mode — compares two numbers and color-codes the direction, green for up, red for down.",
+            },
+            {
+              t: "Live answers, plain English",
+              d: "No button to press: type both numbers and the answer appears with a sentence explaining it. Your numbers never leave your browser.",
+            },
+          ].map((c) => (
+            <div key={c.t} className="card" style={{ padding: 20 }}>
+              <h3 style={{ fontWeight: 800, fontSize: "1rem", marginBottom: 8 }}>{c.t}</h3>
+              <p style={{ color: "var(--text2)", fontSize: "0.9rem", lineHeight: 1.65 }}>{c.d}</p>
+            </div>
+          ))}
         </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
@@ -125,6 +182,44 @@ export default function PercentageCalculatorPage() {
             },
           ]}
         />
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead
+          label="Use cases"
+          title={<>When percentages <em>decide</em></>}
+          sub="Small math, real money."
+        />
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+            gap: 14,
+          }}
+        >
+          {[
+            {
+              t: "A sale price in the shop",
+              d: "A shopper sees a Rs 2,000 shirt at 25% off. The calculator says 25% of 2,000 is Rs 500, so she pays Rs 1,500 — and spots that the 'sale' tag on the next rack is no bargain at all.",
+            },
+            {
+              t: "A student's exam grade",
+              d: "A student scores 42 out of 60 on a test. The 'what percent' mode gives 70% in a second — no long division, no guessing whether the paper went well.",
+            },
+            {
+              t: "A shopkeeper's monthly growth",
+              d: "A small shop's sales rise from Rs 120,000 in January to Rs 150,000 in February. The change mode shows a 25% increase — the number the owner quotes when ordering more stock.",
+            },
+            {
+              t: "A salary raise, checked",
+              d: "An employee is offered a raise from Rs 80,000 to Rs 88,000 and wants to know if it beats inflation. The calculator says 10% — a concrete figure to compare against the 12% rise in prices.",
+            },
+          ].map((c) => (
+            <div key={c.t} className="card" style={{ padding: 20 }}>
+              <h3 style={{ fontWeight: 800, fontSize: "1rem", marginBottom: 8 }}>{c.t}</h3>
+              <p style={{ color: "var(--text2)", fontSize: "0.9rem", lineHeight: 1.65 }}>{c.d}</p>
+            </div>
+          ))}
+        </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="FAQ" title={<>Percentage <em>questions</em></>} />
