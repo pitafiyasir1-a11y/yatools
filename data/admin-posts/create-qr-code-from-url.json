@@ -1,0 +1,53 @@
+{
+  "slug": "create-qr-code-from-url",
+  "title": "Create a QR Code from a URL: Free, No Sign-Up",
+  "metaDescription": "Turn any link into a scannable QR code free in your browser \u2014 paste the URL, style it, and download a high-res PNG or SVG. No sign-up, no expiry, nothing uploaded.",
+  "keywords": [
+    "create qr code from url",
+    "qr code generator from link",
+    "make qr code for website free",
+    "qr code for url free",
+    "generate qr code online free",
+    "qr code maker no sign up",
+    "create qr code free"
+  ],
+  "excerpt": "Turn any link into a scannable QR code free in your browser \u2014 paste the URL, style it, download a high-res PNG or SVG. No sign-up, no expiry, nothing uploaded.",
+  "date": "2026-12-05",
+  "tags": [
+    "QR Code",
+    "How-to"
+  ],
+  "contentMarkdown": "To create a QR code from a URL, paste the link into a free QR code generator and download the finished code \u2014 no account, no app, and nothing uploaded. The code works for as long as the link itself works, and anyone with a phone camera can scan it in seconds. This guide shows the fastest way to make one, how to style it so it still scans reliably, and the honest limits of a free static code.\n\n![A hand holding a smartphone displaying a QR code](https://images.unsplash.com/photo-1595079676601-f1adf5be5dee?w=1200&q=80&auto=format&fit=crop)\n\n## Create a QR code from a URL in 30 seconds\n\nThe whole job runs in your browser. There is no file to upload and no form to fill in.\n\n1. Open the [free QR code generator](/tools/qr-code-generator).\n2. Make sure **Text / URL** is selected as the content type, then paste your full link \u2014 including the `https://` at the start, so scanners open the secure version of the page.\n3. The code updates live as you type. Check the preview, then download it as a PNG or SVG.\n\nThat is the entire process for a basic code. The rest of this guide is about making the code look like yours and making sure it scans everywhere it will be used.\n\n## Make it yours: colours, shapes and a logo\n\nA plain black-and-white code scans perfectly, but it does not have to stay plain. The generator lets you change the dot style (square, rounded, or dots), the shape of the corner eyes, and the code and background colours \u2014 and you can drop a logo in the centre, automatically sized to no more than 20% of the code so it stays scannable.\n\nTwo rules keep a styled code reliable. First, keep the contrast strong: a dark code on a light background scans on almost every phone, while a light code on a dark background fails on some older scanners. Second, leave the quiet zone alone \u2014 the blank margin of four modules around the code is the clear space scanners expect, and trimming it off is the most common reason a printed code stops working. Styled codes scan fine on modern phones, but always test-scan once before printing, especially with dot styles or low contrast.\n\n## PNG or SVG: which download to pick\n\nThe generator offers PNG downloads at 512, 1024, and 2048 pixels, plus an SVG download. Pick based on where the code is going:\n\n- **PNG at 1024 px** is the safe default for screens \u2014 social posts, emails, and documents. It is sharp enough for most uses and opens everywhere.\n- **PNG at 2048 px** is better for larger prints, like a poster or a shop window, where a small file would go soft.\n- **SVG** is the right choice for professional print. It is a vector file, so it scales to any size \u2014 a business card or a billboard \u2014 without ever going blurry.\n\nIf you are unsure, download the SVG for print work and the 1024 px PNG for everything on a screen.\n\n## Where a URL QR code earns its keep\n\nA QR code beats a printed link anywhere typing a long address is too slow or too fiddly:\n\n- **Menus and table tents:** cafes and restaurants link straight to the menu or ordering page, and can reprint the code whenever the menu changes.\n- **Business cards and packaging:** one scan takes a customer to your website, portfolio, or product page \u2014 no mistyped address.\n- **Posters and flyers:** a code in the corner turns a poster into a ticket link, a sign-up form, or a map pin.\n- **Classroom handouts and worksheets:** teachers link to a video, a form, or a reading page without eating up space with a long URL.\n- **Receipts and invoices:** link to a payment page, a feedback form, or the returns policy.\n\nIn every case the value is the same: the person goes from paper to your page in one camera tap, with nothing to type.\n\n## Before you print: test-scan the code\n\nA code that looks fine on screen can still fail in print, so check three things before you commit to a print run.\n\n**Scan it with a real phone.** Point an iPhone or Android camera at the code and tap the link banner. If it opens the right page, the code works \u2014 and this is also how you catch a pasted link with a typo in it.\n\n**Pick the right error correction.** The generator offers four levels, from Low (7%) to High (30%). Error correction is what lets a code still scan when part of it is scratched, dirty, or covered by a logo. The Medium (15%) default is right for most uses; switch to High (30%) if the code will live outdoors, on packaging that gets handled, or under a logo.\n\n**Mind the size.** A common rule of thumb is that a code scans from roughly ten times its printed width away \u2014 so a 3 cm code works from about 30 cm, and a code meant to be scanned from across a room needs to be much bigger. As a minimum, keep printed codes at least 2 cm across for close-up scanning, and test from the actual distance people will stand at.\n\n## What a free static QR code cannot do\n\nFree generators make static codes: the URL is baked into the pattern itself. That has two honest consequences. First, you cannot change the destination after printing \u2014 if the link moves, you need a new code. If you expect the page to move, point the code at a short link you control, so you can update where it points without reprinting. Second, a static code reports no scan counts. If you need to know how many people scanned, or to edit the destination later, that is what paid dynamic QR services sell \u2014 a free static code will not do it.\n\nA long URL also makes a denser, busier code, which is slightly harder to scan at small sizes. Shortening the link first \u2014 or pointing the code at a clean page address \u2014 keeps the pattern simple and the code forgiving.\n\n## Scanning a URL QR code on iPhone and Android\n\nOn both platforms the built-in camera does the job with no extra app. Open the camera, point it at the code, and tap the banner that appears. On iPhone the banner opens in Safari; on Android it offers the browser or the matching app. If you have a code saved as a picture rather than printed, open it with the [free QR scanner](/tools/qr-scanner) instead \u2014 it reads codes from an image file in your browser.\n\n## The short version\n\nCreating a QR code from a URL takes under a minute: paste the link into a free generator, download the PNG or SVG, and test-scan it once with your phone before you print. Keep the contrast strong, leave the quiet zone in place, and use the High error-correction setting for codes that will be handled or printed outdoors. Try it now with the [free QR code generator](/tools/qr-code-generator) \u2014 the code you make is yours to keep, and it never expires.",
+  "faqs": [
+    {
+      "q": "Is it free to create a QR code from a URL?",
+      "a": "Yes. The QR code generator on this page is completely free with no account and no sign-up. Your link is processed in your browser, so nothing is uploaded anywhere, and the code you download has no watermark."
+    },
+    {
+      "q": "Will my QR code expire?",
+      "a": "No. The generator makes static QR codes, which encode the URL directly into the pattern itself. The code works for as long as the link it points to stays live \u2014 there is no expiry date and no account that could deactivate it."
+    },
+    {
+      "q": "Can I change the URL after I print the QR code?",
+      "a": "Not with a free static code \u2014 the URL is baked into the pattern, so a changed link needs a newly printed code. If you expect the page to move, point the code at a short link you control, so you can update its destination without reprinting."
+    },
+    {
+      "q": "What size should I print a QR code?",
+      "a": "A common rule of thumb is that a code scans from roughly ten times its printed width away, so a 3 cm code works from about 30 cm. Keep printed codes at least 2 cm across for close-up scanning, and always test-scan from the distance people will actually stand at."
+    },
+    {
+      "q": "Should I download PNG or SVG?",
+      "a": "Download the SVG for professional print work \u2014 it is a vector file, so it scales to any size without going blurry. Use the 1024 px PNG for screens, social posts, and documents, and the 2048 px PNG for larger prints like posters."
+    },
+    {
+      "q": "Do QR codes work on iPhone and Android?",
+      "a": "Yes. Both platforms scan QR codes with the built-in camera app \u2014 just point the camera at the code and tap the banner that appears. No extra app is needed. If the code is saved as a picture, you can read it with the free QR scanner tool instead."
+    }
+  ],
+  "relatedTools": [
+    "qr-code-generator",
+    "qr-scanner",
+    "website-screenshot"
+  ],
+  "status": "published"
+}
