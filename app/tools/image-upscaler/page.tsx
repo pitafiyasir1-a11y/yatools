@@ -58,23 +58,23 @@ export const metadata = pageMeta({
 const faqs = [
   {
     q: "Can I upscale an image online for free?",
-    a: "Yes — upload a JPG, PNG or WebP and get a 2x AI enlargement free, with no sign-up, no uploads and no watermark. The ESRGAN model runs entirely in your browser, so there is no per-image cost; the ~0.9 MB model downloads once and is then cached.",
+    a: "Yes — upload a JPG, PNG or WebP and get a 2x AI enlargement free, with no sign-up, no uploads and no watermark. The ESRGAN-Slim model runs entirely in your browser, so there is no per-image cost; the ~0.9 MB model downloads once and is then cached in your browser.",
   },
   {
     q: "How does the AI image upscaler work?",
-    a: "It runs the ESRGAN-Slim neural network (trained on millions of photos) directly in your browser with TensorFlow.js. The model studies your image's textures and edges, then reconstructs it at double resolution — much sharper than simple stretching.",
-  },
-  {
-    q: "Is it really free? What's the catch?",
-    a: "Yes, completely free with no sign-up. There's no catch: the AI runs on your own device, so there's no server cost per image. The first run downloads the ~0.9 MB model once; after that it's cached in your browser.",
+    a: "It runs the ESRGAN-Slim neural network (via TensorFlow.js and the @upscalerjs/esrgan-slim model) directly in your browser. The model studies your image's textures and edges, then reconstructs it at double resolution — much sharper than simple stretching. On a full-size photo it works tile by tile in 512px pieces, processing the whole photo at full resolution.",
   },
   {
     q: "What image sizes work best?",
-    a: "Any size up to ~10MB. The tool now upscales your full photo at its original resolution, tile by tile — a 4032×3024 phone photo comes out at a genuine 8064×6048. Big photos take a few minutes; small or low-resolution photos are still the fastest and show the most visible improvement.",
+    a: "Any size up to ~10MB. The tool upscales your full photo at its original resolution, tile by tile — a 4032×3024 phone photo comes out at a genuine 8064×6048, verified on a real phone photo. Big photos take a few minutes; small photos are fastest and show the most visible improvement.",
   },
   {
     q: "Will it fix a very blurry or pixelated photo?",
     a: "It improves sharpness and cleans up compression artifacts noticeably, but be realistic: no upscaler can invent detail that was never there. A slightly soft or small photo improves a lot; an extremely blurry one improves a little.",
+  },
+  {
+    q: "What if my device can't handle the full-resolution upscale?",
+    a: "If the full-resolution pass fails on a weak device, it falls back to a fast 1024px pass and says so — you still get a 2x result, just from a smaller starting image.",
   },
   {
     q: "Is my photo uploaded anywhere?",
@@ -119,6 +119,20 @@ export default function ImageUpscalerPage() {
         </PrivacyNote>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead label="About this tool" title={<>About the <em>AI Image Upscaler</em></>} />
+        <div style={{ maxWidth: 780 }}>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            An AI image upscaler enlarges a photo while rebuilding its detail, instead of just stretching the same pixels bigger. This one runs the ESRGAN-Slim neural network (via TensorFlow.js) entirely in your browser: it studies the textures and edges in your image and reconstructs it at exactly double the width and height. And this is a genuine full-resolution upscale, not a thumbnail trick — the model works through your whole photo tile by tile in 512px pieces, so a 4032×3024 phone photo comes out at a real 8064×6048, verified on a real phone photo. The ~0.9 MB model downloads once and is cached, so later upscales start straight away.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Be realistic about what 2x AI enlargement can and cannot do. A slightly soft photo, a small logo, or a compressed marketplace image improves a lot — edges get cleaner and the result holds up at larger sizes. An extremely blurry photo improves only a little, because no upscaler can invent detail that was never in the file. Big photos take a few minutes, and on a weak device the tool falls back to a fast 1024px pass and tells you so, rather than silently giving you less. The output is always a PNG at 2x, so nothing the AI generated is lost to recompression. Browse the <a href="/image-tools">image tools hub</a>.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
+            When NOT to use this: if your image is already big and only the file size is the problem, upscaling doubles it — use the <a href="/tools/image-compressor">Image Compressor</a> to shrink it instead. And if the background is what bothers you, remove it first with the <a href="/tools/background-remover">Background Remover</a>, then upscale the cutout if it needs to be bigger.
+          </p>
+        </div>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead
           label="Formats & limits"
           title={<>What you can <em>upscale</em></>}
@@ -142,7 +156,7 @@ export default function ImageUpscalerPage() {
             },
             {
               t: "Full-resolution 2x",
-              d: "No downscaling: the AI runs on your whole photo at full resolution, tile by tile. A 4032×3024 phone photo comes out at 8064×6048. Big photos take a few minutes — on a weak device it falls back to a fast 1024px pass and tells you.",
+              d: "No downscaling: the AI runs on your whole photo at full resolution, tile by tile in 512px pieces. A 4032×3024 phone photo comes out at 8064×6048. Big photos take a few minutes — on a weak device it falls back to a fast 1024px pass and tells you.",
             },
             {
               t: "Private by design",
@@ -190,20 +204,20 @@ export default function ImageUpscalerPage() {
         >
           {[
             {
-              t: "Old low-res photos",
-              d: "Photos from early digital cameras or old phones get a real second life — sharper enough to share or print small again.",
+              t: "An old family photo, revived",
+              d: "A daughter finds a 2008 phone photo of her late grandfather — small, soft, and the only copy. A 2x AI pass sharpens it enough to print small and frame, where a plain stretch would just look mushy.",
             },
             {
-              t: "Thumbnails & avatars",
-              d: "A tiny logo or profile picture stretched big looks mushy. Upscale 2x first and it holds up at larger sizes.",
+              t: "A supplier's tiny product image",
+              d: "An Etsy seller gets a supplier product photo at 400px wide, far too small for her shop listing. Upscaling 2x first means the listing image holds up instead of falling apart at full size.",
             },
             {
-              t: "Product & listing photos",
-              d: "Marketplace and store photos pulled from compressed sources look more professional after a clean 2x pass.",
+              t: "A logo that must go big",
+              d: "A startup founder has only a small PNG of the company logo and needs it on a presentation slide. A 2x pass keeps the edges clean at projector size, where the original would pixelate.",
             },
             {
-              t: "Screenshots for docs",
-              d: "UI screenshots embedded in documentation or slides stay crisp when the page is zoomed or projected.",
+              t: "Screenshots for a training manual",
+              d: "A trainer writing a how-to manual embeds small UI screenshots that turn to mush when the PDF is zoomed. Upscaling 2x keeps the text legible.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>

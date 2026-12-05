@@ -37,19 +37,19 @@ const spec: ConvPageSpec = {
   formats: [
     {
       t: "JPG / JPEG input",
-      d: "Any .jpg or .jpeg — phone photos, camera exports, stock images. The tool reads the pixels; the original compression doesn't matter.",
+      d: "Any .jpg or .jpeg — phone photos, camera exports, stock images. Only JPG files are accepted; the tool reads the pixels, so the original compression doesn't matter.",
     },
     {
       t: "WebP output",
-      d: "Modern WebP with a quality slider (defaults to 85%). Typically 25–35% smaller than an equivalent-quality JPG.",
+      d: "Modern WebP with a quality slider (defaults to 85%). Typically 25–35% smaller than an equivalent-quality JPG — that is the whole reason to convert in this direction.",
     },
     {
       t: "Universal browser support",
-      d: "Every current browser — Chrome, Edge, Firefox, Safari — displays WebP natively. The compatibility worries of 2019 are over.",
+      d: "Every current browser — Chrome, Edge, Firefox, Safari — displays WebP natively. The compatibility worries of 2019 are over; WebP is a safe web-delivery format now.",
     },
     {
-      t: "One honest caveat",
-      d: "Some desktop software still lags on WebP. If the file is headed for an old editor or a picky uploader, stick with JPG.",
+      t: "When NOT to use this",
+      d: "If the file is headed for old desktop software, a strict corporate CMS, or a print workflow, stay with JPG — those still expect it. And if you have the opposite problem, a WebP file nothing will open, use our WebP to JPG Converter (/tools/webp-to-jpg-converter) to go back the other way.",
     },
   ],
   steps: [
@@ -68,24 +68,20 @@ const spec: ConvPageSpec = {
   ],
   useCases: [
     {
-      t: "Faster websites",
-      d: "Images are usually the heaviest part of a page. Swapping JPGs for WebPs at the same visual quality can cut image weight by a third.",
+      t: "A blogger's heavy hero images",
+      d: "A travel blogger's homepage hero is a 2MB JPG that drags the whole page down. She converts her post photos to WebP at 85% and the same images load a third lighter, with no visible difference.",
     },
     {
-      t: "Better Core Web Vitals",
-      d: "Google's page-experience metrics reward fast-loading images. Smaller WebP files directly improve your LCP scores.",
+      t: "A developer slimming app assets",
+      d: "A solo app developer bundling JPG photos into an Android app converts the whole asset folder to WebP, cutting the download size for users on slow mobile connections.",
     },
     {
-      t: "App assets",
-      d: "Mobile apps bundling JPG assets can slim their download size with WebP — users on slow connections will feel it.",
+      t: "A shop owner's faster product pages",
+      d: "An online store owner converts product photos from JPG to WebP so category pages render faster — shoppers on cheap phones stop bouncing before the images even appear.",
     },
     {
-      t: "Email newsletters",
-      d: "Lighter images mean emails that render faster and eat less of your subscribers' data — and most mail clients display WebP fine now.",
-    },
-    {
-      t: "Storage savings",
-      d: "Large photo libraries converted to WebP take meaningfully less disk. Keep the JPG masters, serve the WebPs.",
+      t: "A photographer serving galleries",
+      d: "A wedding photographer keeps her JPG masters untouched but serves WebP versions on her portfolio site, so galleries open quickly on mobile data while the originals stay safely archived.",
     },
   ],
   faqs: [
@@ -103,11 +99,15 @@ const spec: ConvPageSpec = {
     },
     {
       q: "Does converting JPG to WebP lose quality?",
-      a: "Technically yes — it's one more lossy encode. Practically, at 85%+ the difference is invisible in normal viewing. Don't convert back and forth repeatedly, though; each generation costs a little.",
+      a: "Technically yes — it's one more lossy encode on top of the JPG's own compression. Practically, at 85%+ the difference is invisible in normal viewing. Don't convert back and forth repeatedly, though; each generation costs a little.",
     },
     {
       q: "When should I NOT use WebP?",
-      a: "When the destination is old desktop software, a strict corporate CMS, or a print workflow — those still expect JPG/PNG/TIFF. WebP is a web-delivery format first.",
+      a: "When the destination is old desktop software, a strict corporate CMS, or a print workflow — those still expect JPG/PNG/TIFF. WebP is a web-delivery format first, and converting for print buys you nothing.",
+    },
+    {
+      q: "Can I convert a PNG to WebP with this tool?",
+      a: "No — this tool takes JPG files only. For a PNG, use our all-in-one Image Converter (/tools/image-converter), which converts PNG to WebP along with JPG and WebP in any direction.",
     },
     {
       q: "Are my photos uploaded anywhere?",

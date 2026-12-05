@@ -37,19 +37,19 @@ const spec: ConvPageSpec = {
   formats: [
     {
       t: "WebP input",
-      d: "Still WebP images (.webp) — the format Google pushed for the web and the one your browser saves images as by default now.",
+      d: "Still WebP images (.webp) — the format Google pushed for the web and the one your browser saves images as by default now. Animated WebP is the one exception: see below.",
     },
     {
       t: "JPG output",
-      d: "Classic JPEG with a quality slider (defaults to 90%). Opens in every image viewer, editor, and office app ever shipped.",
+      d: "Classic JPEG with a quality slider (defaults to 90%). Opens in every image viewer, editor, and office app ever shipped — that compatibility is what you are converting for. Transparent areas become the background color you choose (white by default), because JPG has no transparency.",
     },
     {
       t: "Animated WebP",
       d: "This tool handles still images. Animated WebP files (tiny video-like loops) will convert only their first frame — use a GIF tool for those.",
     },
     {
-      t: "Transparency handled",
-      d: "WebP supports transparency and JPG doesn't, so see-through areas get the background color you choose — white by default.",
+      t: "When NOT to use this",
+      d: "Don't convert a WebP to JPG if the file is staying on the web — you'd pay 20–40% more bytes for zero benefit, since every modern browser already displays WebP. And if you want to go the other way, shrinking a JPG into a smaller WebP, use our JPG to WebP Converter (/tools/jpg-to-webp-converter) instead.",
     },
   ],
   steps: [
@@ -69,23 +69,19 @@ const spec: ConvPageSpec = {
   useCases: [
     {
       t: "“Save image as” gave you WebP",
-      d: "Browsers now save web images as .webp by default, and half your apps can't open them. Convert once and move on with your day.",
+      d: "A student saves a diagram from a website for her assignment and gets a .webp file her old laptop's photo viewer refuses to open. One conversion later it is a plain JPG that opens everywhere.",
     },
     {
-      t: "Inserting into documents",
-      d: "Word, PowerPoint, and Google Docs are happier with JPGs. Convert before inserting and skip the broken-image icon.",
+      t: "Inserting into a Word document",
+      d: "An office worker pasting a WebP chart into a Word report gets a broken-image icon. Converting to JPG first means the image lands in the document and stays there when the file is emailed on.",
     },
     {
-      t: "Older photo editors",
-      d: "Lightroom versions, old Photoshop, and basic viewers predate WebP. A JPG drops into any of them with zero fuss.",
+      t: "Uploading to a picky print shop",
+      d: "A small business owner sending a logo to a print shop finds their upload form rejects WebP outright. The JPG version sails through the same form with no phone call needed.",
     },
     {
-      t: "Uploading to picky sites",
-      d: "Marketplaces, forums, and print services with strict format lists almost always accept JPG. Don't fight the uploader — convert.",
-    },
-    {
-      t: "Sharing in chat apps",
-      d: "Some messaging apps show WebP as an unopenable file instead of a preview. JPGs always render inline.",
+      t: "Sharing in a family WhatsApp group",
+      d: "A father forwards a funny WebP image and half the family sees an unopenable file instead of a preview. Converting it to JPG first means it renders inline on every phone in the group.",
     },
   ],
   faqs: [
@@ -103,11 +99,15 @@ const spec: ConvPageSpec = {
     },
     {
       q: "What about WebP transparency?",
-      a: "It's preserved as a solid background color of your choice (white by default), because JPG has no transparency. If you need to keep transparency, convert to PNG instead with our all-in-one image converter.",
+      a: "It's preserved as a solid background color of your choice (white by default), because JPG has no transparency. If you need to keep transparency, convert to PNG instead with our all-in-one image converter (/tools/image-converter).",
     },
     {
       q: "Why is the JPG bigger than my WebP?",
       a: "WebP compresses more efficiently than JPG — that's its whole point. A JPG version of the same image is typically 20–40% larger. You're paying that size premium for compatibility with everything.",
+    },
+    {
+      q: "Can I convert a JPG to WebP with this tool?",
+      a: "No — this tool takes WebP files only and converts in one direction. For the reverse trip, use our JPG to WebP Converter (/tools/jpg-to-webp-converter), which turns JPGs into smaller WebP files at 85% quality by default.",
     },
     {
       q: "Do my images get uploaded?",

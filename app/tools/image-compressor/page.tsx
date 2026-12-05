@@ -30,20 +30,22 @@ function softwareAppJsonLd() {
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Web",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    description: "Compress images free online — shrink JPG, PNG, and WebP with a live quality slider. Faster websites, smaller uploads, fully private. No sign-up. Try now!",
+    description: "Image compressor to 20KB: shrink JPG, PNG, and WebP photos down to 20KB for passport photos and job-portal uploads — free, in your browser, no sign-up.",
   };
 }
 
 export const metadata = pageMeta({
-  title: "Image Compressor - Shrink JPG, PNG & WebP Free Online",
+  title: "Image Compressor to 20KB Free — Shrink JPG, PNG & WebP Online",
   description:
-    "Compress images free online — shrink JPG, PNG, and WebP with a live quality slider. Faster websites, smaller uploads, fully private. No sign-up. Try now!",
+    "Image compressor to 20KB: shrink JPG, PNG, and WebP photos down to 20KB for passport photos and job-portal uploads — free, in your browser, no sign-up.",
   path: "/tools/image-compressor",
   keywords: [
-    "image compressor",
-    "compress image",
+    "image compressor to 20kb",
+    "image compressor to 200kb",
     "compress image to 100kb",
     "reduce image size to 20kb",
+    "image compressor",
+    "compress image",
     "image size reducer",
     "photo compressor",
     "shrink image",
@@ -57,11 +59,11 @@ const faqs = [
   },
   {
     q: "Does the quality slider affect PNG files?",
-    a: "No — and any tool that claims otherwise isn't being straight with you. PNG is a lossless format, so there's no quality dial to turn. If you want a much smaller file, switch the output to JPEG or WebP and use the slider; stay with PNG when you need pixel-perfect quality or transparency.",
+    a: "No — and any tool that claims otherwise isn't being straight with you. PNG is a lossless format, so there's no quality dial to turn: the slider is disabled for PNG output and the file always encodes at full quality. If you want a much smaller file, switch the output to JPEG or WebP and use the slider; stay with PNG when you need pixel-perfect quality or transparency.",
   },
   {
     q: "Can I compress an image to exactly 100KB (or 20KB)?",
-    a: "There is no exact-size mode — instead, use the quality slider and watch the live before/after size: lower the quality until the output sits near 100KB, or near 20KB for passport photos and job-portal uploads. For PNG files, switch the output to JPG or WebP first, since PNG is lossless and the slider cannot shrink it.",
+    a: "There is no exact-size mode — instead, use the quality slider and watch the live before/after size, lowering quality until the output sits near 100KB, or near 20KB for passport photos and job-portal uploads. For PNG files, switch the output to JPG or WebP first, since PNG is lossless and the slider cannot shrink it.",
   },
   {
     q: "What quality setting should I use?",
@@ -69,39 +71,35 @@ const faqs = [
   },
   {
     q: "Can compression ever make a file bigger?",
-    a: "Yes — for example, forcing a tiny already-optimized PNG to 100% JPEG can grow the file. This tool shows the percentage saved honestly, including when it goes negative, so you're never misled.",
+    a: "Yes — forcing a tiny already-optimized PNG to 100% JPEG can grow the file. This tool shows the percentage saved honestly, even when it goes negative, and if the compressed version would be bigger than the original it keeps your original file instead.",
   },
   {
     q: "Is there a file size limit?",
-    a: "No hard limit — everything runs locally, so a 50MP photo compresses just as well as a thumbnail. Very large images may take a few seconds to re-encode on slower devices.",
+    a: "No stated limit — everything runs locally, so a 50MP photo compresses just as well as a thumbnail. Very large images may take a few seconds to re-encode on slower devices.",
   },
   {
-    q: "How do I compress a JPG without losing quality?",
-    a: "Upload your JPG, set the quality slider around 80, and compare the preview — you typically cut the file size by more than half with no visible difference.",
+    q: "Why did my PNG barely shrink at all?",
+    a: "Because PNG is lossless: it preserves every pixel exactly, so the only savings come from the encoder packing the same pixels more efficiently. A PNG screenshot with flat colors may shrink a little; a PNG photo usually barely moves. If size matters, switch the output to JPG or WebP.",
   },
 
 ];
 
 const useCases = [
   {
-    t: "Faster websites & blogs",
-    d: "A 4MB camera photo becomes a 300KB web-ready JPEG at 80% quality — pages load faster, Google's Core Web Vitals improve, and visitors stop bouncing.",
+    t: "A blogger's slow photo post",
+    d: "A food blogger's recipe post has six 4MB phone photos and loads slowly on mobile data. She compresses each to around 300KB at 80% JPEG — the page loads in a blink, and nobody can tell the photos changed.",
   },
   {
-    t: "Email & form attachments",
-    d: "Beat the 5–10MB attachment limits on job portals, university applications, and email by squeezing scans and photos down before uploading.",
+    t: "A graduate beating an upload limit",
+    d: "A graduate applying for a bank job hits a portal that rejects files over a few MB. He compresses his scanned degree and photo to fit the limit instead of re-scanning at lower resolution.",
   },
   {
-    t: "Social media uploads",
-    d: "Platforms recompress your uploads anyway. Pre-compressing to a sensible size avoids double-compression artifacts and uploads faster on slow connections.",
+    t: "A Daraz seller's product photos",
+    d: "A seller photographing handmade soaps compresses 40 product shots before listing them, so uploads finish quickly and the listing pages load fast for buyers.",
   },
   {
-    t: "Storage cleanup",
-    d: "Batch-squeeze old phone backups and screenshot folders to reclaim disk space — visually identical, fraction of the bytes.",
-  },
-  {
-    t: "WebP conversion savings",
-    d: "Switching output to WebP typically cuts 25–35% off the same JPEG quality. Use it for web images where browser support is fine — the live preview proves it.",
+    t: "Emailing photos that bounce back",
+    d: "A father emailing school-function photos keeps getting attachment-too-large errors. Compressing the batch first gets the whole set through in one email instead of five.",
   },
 ];
 
@@ -129,7 +127,7 @@ export default function ImageCompressorPage() {
               Free Image <em>Compressor</em> Online
             </>
           }
-          tagline="A free image compressor: shrink JPG, PNG, and WebP images with a live quality slider — right in your browser."
+          tagline="Image compressor to 20KB: shrink JPG, PNG, and WebP images with a live quality slider — right in your browser, free."
         />
 
         <ImageCompressorClient />
@@ -141,13 +139,54 @@ export default function ImageCompressorPage() {
         <SectionHead label="About this tool" title={<>About the <em>Image Compressor</em></>} />
         <div style={{ maxWidth: 780 }}>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
-            An image compressor shrinks your photo files so they load faster and upload easier — without visibly hurting quality. Drop JPG, PNG, or WebP images into this free online tool, drag the quality slider, and watch the file size update live before you download. Bloggers compress post images so pages load in a blink, sellers shrink product photos for marketplaces with upload limits, and anyone emailing photos avoids the attachment-too-large bounce.
+            An image compressor shrinks your photo files so they load faster and upload easier — without visibly hurting quality. Drop a JPG, PNG, WebP, or GIF into this free online tool, drag the quality slider from 10 to 100% (it starts at 80%), and watch the exact before/after sizes and percentage saved update live. The re-encoding uses your browser's own canvas encoder, so nothing is ever uploaded.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Photos in JPG and WebP compress dramatically — a quality setting around 80 typically cuts the size by more than half with no visible difference on screen. PNGs are the honest exception: PNG is lossless, so the slider does nothing for PNG output and a PNG photo may barely shrink at all. If the compressed version would actually be bigger than the original, the tool keeps your original instead. Our guide to <a href="/blog/compress-image-to-1mb">compressing an image to 1MB</a> walks through hitting a target size, and <a href="/blog/compress-images-without-losing-quality">compressing without losing quality</a> explains the trade-off. Browse all the image tools in the <a href="/image-tools">image tools hub</a>.
           </p>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
-            Photos in JPG and WebP compress dramatically — a quality setting around 80 typically cuts the size by more than half with no visible difference. PNGs, which use lossless compression, shrink less; screenshots and graphics with flat colors still benefit. Be honest with yourself about already-optimized files: a tiny, heavily compressed image cannot shrink much further, and that is true of every compressor. All processing happens on your device, so your photos are never uploaded or stored.
+            When NOT to use this: if the problem is not size but format — a PNG that needs to become a WebP, or a WebP nothing will open — shrinking will not help. Use the <a href="/tools/image-converter">Image Converter</a> to change formats instead. And if your image is too small, compression only makes it smaller: enlarge it first with the <a href="/tools/image-upscaler">AI Image Upscaler</a>.
           </p>
         </div>
 
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead
+          label="Formats & limits"
+          title={<>What you can <em>compress</em></>}
+          sub="Straightforward limits, stated plainly."
+        />
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+            gap: 14,
+          }}
+        >
+          {[
+            {
+              t: "Input",
+              d: "JPG, PNG, WebP, or GIF — any image your browser can open. No stated file-size limit: a 50MP photo compresses like a thumbnail, just slower on weak devices.",
+            },
+            {
+              t: "Output",
+              d: "JPEG, PNG, or WebP — you pick. JPEG and WebP follow your quality slider; PNG is lossless, so it always encodes at full quality and the slider is disabled for it.",
+            },
+            {
+              t: "Quality slider",
+              d: "10–100%, defaulting to 80%. Photos at 70–85% JPEG/WebP typically lose more than half their bytes with no visible difference; below ~50% edges and text start showing blocky artifacts.",
+            },
+            {
+              t: "Honest size guard",
+              d: "If the compressed file would be bigger than the original — common with tiny already-optimized images — the tool keeps your original instead, and shows the percentage saved honestly, even when it goes negative.",
+            },
+          ].map((c) => (
+            <div key={c.t} className="card" style={{ padding: 20 }}>
+              <h3 style={{ fontWeight: 800, fontSize: "1rem", marginBottom: 8 }}>{c.t}</h3>
+              <p style={{ color: "var(--text2)", fontSize: "0.9rem", lineHeight: 1.65 }}>{c.d}</p>
+            </div>
+          ))}
+        </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="How it works" title={<>Three steps to a <em>smaller file</em></>} />
@@ -172,7 +211,7 @@ export default function ImageCompressorPage() {
         <SectionHead
           label="Use cases"
           title={<>Where this <em>shines</em></>}
-          sub="Five real reasons to shrink an image before you send or publish it."
+          sub="Four real reasons to shrink an image before you send or publish it."
         />
         <div
           style={{
@@ -195,7 +234,7 @@ export default function ImageCompressorPage() {
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="Keep exploring" title={<>Related <em>tools</em></>} />
-        <RelatedTools slugs={["image-converter", "image-resizer", "background-remover"]} />
+        <RelatedTools slugs={["image-converter", "image-resizer", "jpg-to-webp-converter"]} />
 
         <div style={{ marginTop: 48 }}>
           <ApiCta />

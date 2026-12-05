@@ -53,15 +53,15 @@ export const metadata = pageMeta({
 const faqs = [
   {
     q: "Can I remove the background from an image for free?",
-    a: "Yes — upload any photo, the on-device AI erases the background in seconds, and you download a transparent PNG. It is free with no sign-up, no watermark, and nothing is ever uploaded: the AI runs entirely in your browser.",
+    a: "Yes — upload any photo, the on-device AI erases the background, and you download a transparent PNG. It is free with no sign-up, no watermark, and nothing is ever uploaded: the AI runs entirely in your browser.",
   },
   {
     q: "How does this remove backgrounds without uploading?",
-    a: "It runs a real neural network (an image-segmentation AI model) directly inside your browser using WebAssembly/WebGPU. The model detects the foreground subject and erases everything else — all on your device.",
+    a: "It runs a real neural network — the isnet_fp16 image-segmentation model from the @imgly/background-removal library — directly inside your browser using WebAssembly/WebGPU. The model detects the foreground subject and erases everything else, all on your device.",
   },
   {
     q: "Why does the first run take a while?",
-    a: "The first run downloads the AI model (~85MB) to your browser — that's what the “Downloading AI model…” progress bar shows. Once cached, later removals start almost instantly. This also means the first run needs an internet connection; everything after that is pure local computation.",
+    a: "The first run downloads the AI model (~84MB) to your browser — that's what the “Downloading AI model…” progress bar shows, and it needs an internet connection. Once cached, later removals start almost instantly. On a slow connection that first wait can take a couple of minutes — the price of a free tool with no server.",
   },
   {
     q: "Which browsers work best?",
@@ -72,36 +72,32 @@ const faqs = [
     a: "Photos with a clear subject — people, products, pets — against a distinguishable background give the cleanest cutouts. Very busy backgrounds, fine hair wisps, or glass/transparency can leave rough edges that need manual touch-up.",
   },
   {
-    q: "Is my image really private?",
-    a: "Yes. Your photo never leaves your device — no upload, no server, no logs. That's the whole point of doing the AI inference in the browser.",
+    q: "Can it remove the background from a video?",
+    a: "No — this tool handles still images only (JPG, PNG, WebP). A video is thousands of frames, and the in-browser model processes one image at a time. Export a still frame from the video first, then remove its background here.",
   },
   {
-    q: "Is there a free background remover that works in the browser?",
-    a: "Yes. The AI runs on-device in your browser — upload a photo, remove the background, and download a transparent PNG with nothing ever uploaded.",
+    q: "Is my image really private?",
+    a: "Yes. Your photo never leaves your device — no upload, no server, no logs. That's the whole point of doing the AI inference in the browser, and why the first-run model download is the only thing that ever touches the network.",
   },
 
 ];
 
 const useCases = [
   {
-    t: "Product photos for listings",
-    d: "Sellers strip backgrounds from product shots to get clean catalog-style images for Daraz, Shopify, or Instagram — no Photoshop subscription needed.",
+    t: "A Daraz seller's product shots",
+    d: "A seller photographing handmade soaps on her kitchen table strips the cluttered background from each shot, getting clean catalog-style images for her listings — no Photoshop subscription, no designer.",
   },
   {
-    t: "Profile pictures & headshots",
-    d: "Turn any photo into a crisp headshot with a transparent background, then layer it over your CV header, presentation slide, or YouTube thumbnail.",
+    t: "A YouTuber's thumbnail cutout",
+    d: "A gaming creator cuts himself out of a webcam still for a video thumbnail, then drops the transparent PNG over a bold graphic in his editor. The PNG keeps crisp edges on any backdrop he chooses.",
   },
   {
-    t: "Thumbnails & graphics",
-    d: "Creators cut subjects out of screenshots and photos for video thumbnails, memes, and social posts — the PNG keeps crisp edges on any backdrop.",
+    t: "A job seeker's CV headshot",
+    d: "A graduate turns a good photo from a family function into a crisp headshot with a transparent background, then layers it over her CV header — no studio visit, no plain-wall re-shoot.",
   },
   {
-    t: "Stickers & overlays",
-    d: "Make WhatsApp-style stickers or design overlays: remove the background, download the PNG, and drop the cutout into Canva or any editor.",
-  },
-  {
-    t: "ID-style document photos",
-    d: "Quickly isolate a person from a casual photo for forms, badges, or profile registrations where you need a clean, plain subject cutout.",
+    t: "A teacher's worksheet stickers",
+    d: "A tuition teacher cuts pictures of animals and objects out of photos to make WhatsApp-style stickers and worksheet cutouts for her young students, dropping each transparent PNG straight into Canva.",
   },
 ];
 
@@ -141,13 +137,54 @@ export default function BackgroundRemoverPage() {
         <SectionHead label="About this tool" title={<>About the <em>Background Remover</em></>} />
         <div style={{ maxWidth: 780 }}>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
-            Remove background from image free with this AI tool: upload any photo and get a clean cutout with a transparent background in seconds — perfect for product listings, profile pictures, thumbnails, and design mockups. The AI separates your subject from its background and erases everything behind it. The AI runs entirely on your device using a neural network that loads in your browser, which means your images are never uploaded to any server; even sensitive photos stay completely private.
+            Remove background from image free with this AI tool: upload any photo and get a clean cutout with a transparent background — perfect for product listings, profile pictures, thumbnails, and design mockups. The AI is a real image-segmentation neural network (the isnet_fp16 model from the @imgly/background-removal library) that runs entirely on your device in the browser, which means your images are never uploaded to any server; even sensitive photos stay completely private.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            One honest warning: the first run is slow. The model is about 84MB, so the first removal downloads it once — on a slow connection that takes a couple of minutes — and only then does the removal run. After that it is cached and later removals start almost instantly. Results are best with clear subjects: portraits, products, pets, and vehicles against distinct backgrounds. Fine hair, fur wisps, and glass are the hardest cases for any automatic tool and may need a manual touch-up. Download the cutout as a PNG with full transparency, ready to drop onto any new background. Our guides to <a href="/blog/remove-image-background-free">removing image backgrounds free</a> and <a href="/blog/how-to-remove-background-from-images-with-ai">removing backgrounds with AI</a> walk through getting the cleanest cutout. Browse the <a href="/image-tools">image tools hub</a>.
           </p>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
-            The first run downloads the AI model once, which takes a little while depending on your connection, and then it is cached — every removal after that starts instantly. Results are best with clear subjects: portraits, products, pets, and vehicles against reasonably distinct backgrounds. Fine hair strands and semi-transparent objects are the hardest cases for any automatic tool. Download the cutout as a PNG with full transparency, ready to drop onto any new background in your editor of choice.
+            When NOT to use this: if you only need the file smaller, background removal is the wrong job — use the <a href="/tools/image-compressor">Image Compressor</a> instead and keep your background. And if the photo is small and you need it bigger before cutting anything out, enlarge it first with the <a href="/tools/image-upscaler">AI Image Upscaler</a>, then remove the background.
           </p>
         </div>
 
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead
+          label="Formats & limits"
+          title={<>What you can <em>cut out</em></>}
+          sub="Straightforward limits, stated plainly."
+        />
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+            gap: 14,
+          }}
+        >
+          {[
+            {
+              t: "Input",
+              d: "JPG, PNG, or WebP photos up to ~10MB. Anything bigger is rejected with a message telling you to resize or compress it first — try the Image Compressor — and upload again.",
+            },
+            {
+              t: "The AI model",
+              d: "The isnet_fp16 model (~84MB, full quality) from @imgly/background-removal. It downloads once on your first run and is cached afterwards; that first run needs an internet connection, everything after it is pure local computation.",
+            },
+            {
+              t: "Output",
+              d: "A transparent-background PNG, ready to drop onto any new background in Canva or any editor. Compare the before and after side by side before you download.",
+            },
+            {
+              t: "Browsers & speed",
+              d: "Chromium browsers (Chrome, Edge, Brave) are fastest thanks to hardware acceleration; Firefox and Safari work but can be slower. The first run is the slow one — later removals start almost instantly.",
+            },
+          ].map((c) => (
+            <div key={c.t} className="card" style={{ padding: 20 }}>
+              <h3 style={{ fontWeight: 800, fontSize: "1rem", marginBottom: 8 }}>{c.t}</h3>
+              <p style={{ color: "var(--text2)", fontSize: "0.9rem", lineHeight: 1.65 }}>{c.d}</p>
+            </div>
+          ))}
+        </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="How it works" title={<>Three steps to a <em>cutout</em></>} />
@@ -159,7 +196,7 @@ export default function BackgroundRemoverPage() {
             },
             {
               title: "Remove the background",
-              text: "The in-browser AI downloads once (~85MB, cached afterwards), then segments your subject. Watch honest progress: model download, then removal.",
+              text: "The in-browser AI downloads once (~84MB, cached afterwards), then segments your subject. Watch honest progress: model download, then removal.",
             },
             {
               title: "Download the PNG",
@@ -172,7 +209,7 @@ export default function BackgroundRemoverPage() {
         <SectionHead
           label="Use cases"
           title={<>Where this <em>shines</em></>}
-          sub="Five real situations where a one-click background cutout saves the day."
+          sub="Four real situations where a one-click background cutout saves the day."
         />
         <div
           style={{
