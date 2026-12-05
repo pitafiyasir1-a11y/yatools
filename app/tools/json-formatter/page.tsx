@@ -53,27 +53,27 @@ const faqs = [
   {
     q: "What does the JSON formatter do?",
     a: "It takes raw JSON — however messy — and reprints it with clean 2-space indentation so the structure is easy to read. Minify does the opposite: it strips all whitespace for the smallest possible payload. Validate just checks the syntax without changing anything. A built-in sample shows the format at a glance if you have never used the tool before.",
-  }
+  },
   {
     q: "How do I find the error in my JSON?",
     a: "Paste it and hit Format or Validate. If parsing fails, the tool shows the exact line and column plus the offending line with a caret pointing at the problem. The most common culprits are trailing commas, single quotes instead of double quotes, and unquoted keys.",
-  }
+  },
   {
     q: "Why does my JSON fail with “Unexpected token”?",
     a: "Strict JSON is pickier than JavaScript objects: keys and strings must use double quotes, trailing commas are forbidden, and comments are not allowed. Copy the reported line/column from the error box and fix that spot.",
-  }
+  },
   {
     q: "Does formatting change my data?",
     a: "No. Format and Minify only change whitespace: key order, values, numbers, and nesting stay exactly as they were. If it passes validation here, JSON.parse accepts it anywhere — and if you paste the formatted result back into your code, it behaves identically to the original.",
-  }
+  },
   {
     q: "Is there a size limit?",
     a: "No server-side limit — everything runs in your browser, so even multi-megabyte API responses format fine. Extremely large documents (tens of MB) may take a moment to render.",
-  }
+  },
   {
     q: "Is my JSON data private?",
     a: "Yes. Parsing and formatting happen locally on your device; your JSON is never uploaded or logged. Safe for API keys, tokens, and production payloads — though as a rule, avoid pasting live secrets anywhere.",
-  }
+  },
   {
     q: "Is there a free JSON formatter with no sign-up?",
     a: "Yes. Paste your JSON and get formatted, validated output instantly — no account, no upload, and your data never leaves your browser.",

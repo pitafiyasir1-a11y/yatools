@@ -31,27 +31,27 @@ const FAQS = [
   {
     "q": "What happens when the free AI service hits its daily limit?",
     "a": "This generator runs on the free Pollinations text API, which has a daily quota per IP address. When it is spent, the page shows an error saying the limit is hit and resets at midnight UTC — so come back after midnight UTC. There is no account to create and no way to pay for more."
-  }
+  },
   {
     "q": "How long can my topic be?",
     "a": "500 characters at most — the box shows a character count as you type, and anything past 500 is cut off. A topic works best as one or two sentences, like “photosynthesis for a Year 9 biology class”. Do not paste a whole chapter — only the topic line is read."
-  }
+  },
   {
     "q": "Why only 5 or 10 questions — and only multiple choice or true/false?",
     "a": "Those are the only options the tool offers: multiple choice with four options (A–D), true/false, or a mix of the two; easy, medium, or hard difficulty; and 5 or 10 questions. There is no fill-in-the-blank, matching, or short-answer mode,"
-  }
+  },
   {
     "q": "How does scoring work?",
     "a": "Tap an answer for each question and the page tells you immediately whether it is right. The “See my score” button stays disabled until every question is answered, then it shows your total out of 5 or 10. Scores are not saved anywhere, so copy the quiz into your own document if you need a record."
-  }
+  },
   {
     "q": "Can I trust the answers for a real exam or competition?",
     "a": "No — verify the answer key first. The AI usually gets straightforward questions right, but it can write a confident-sounding wrong answer, especially on niche topics, recent events, or questions with two defensible answers. Check each answer against a textbook or a reliable source before the quiz counts for anything."
-  }
+  },
   {
     "q": "What do I get when I download the quiz?",
     "a": "A plain .txt file containing the quiz exactly as the AI wrote it — questions, options, and answers in text form. There is no PDF export or share link, so paste the text into Google Docs, Word, or your slides app to format it."
-  }
+  },
   {
     "q": "Why did my quiz come back as plain text instead of clickable questions?",
     "a": "Occasionally the AI returns the quiz in a format the page cannot parse into clickable questions. The page then shows the raw text instead, with the same copy and download buttons — press generate again for a fresh attempt."
@@ -62,11 +62,11 @@ const STEPS = [
   {
     "title": "Enter a topic",
     "text": "Type a topic in up to 500 characters — “the solar system”, “basic Python”, “World War II”. A focused topic gives a focused quiz; “science” gives a scattered one."
-  }
+  },
   {
     "title": "Pick type, difficulty, length",
     "text": "Multiple choice (four options, A–D), true/false, or a mix; easy, medium, or hard; 5 or 10 questions. The defaults — multiple choice, medium, 5 questions — suit most revision sessions."
-  }
+  },
   {
     "title": "Play it, then copy or download",
     "text": "Tap answers on the page, watch each one mark right or wrong instantly, then press “See my score” for your total. Copy the quiz or save it as a .txt file to use in class, in a group chat, or on paper."
@@ -77,15 +77,15 @@ const USE_CASES = [
   {
     "title": "A teacher’s Monday starter",
     "text": "A Year 9 biology teacher needs a 10-question medium mixed quiz on photosynthesis for Monday’s first lesson. She types the topic on Sunday evening, downloads the .txt file, and prints it."
-  }
+  },
   {
     "title": "A medical student revising",
     "text": "Between lectures, a medical student turns each cardiology chapter heading into a 5-question hard quiz and plays it on her phone. Getting a question wrong tells her exactly which page to re-read."
-  }
+  },
   {
     "title": "A pub quiz host",
     "text": "A trivia-night host needs fresh questions on 90s movies that his regulars have not heard before. He generates a 10-question easy mixed quiz and checks the answer key against IMDb before the night starts."
-  }
+  },
   {
     "title": "A warehouse safety check",
     "text": "A new-hire trainer needs proof that four warehouse starters understood the safety briefing. He makes a 5-question easy true/false quiz on the rules — lifting, forklifts, fire exits — and only signs off staff who score 5 out of 5."

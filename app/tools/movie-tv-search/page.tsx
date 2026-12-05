@@ -30,27 +30,27 @@ const FAQS = [
   {
     "q": "Where does the movie and TV data come from?",
     "a": "Results come from a movie and TV database index, reached through YATools’ own proxy. When that index is unreachable, the tool falls back to TVMaze data (© TVMaze, licensed CC BY-SA) — in that case results are TV shows only, and the page tells you so."
-  }
+  },
   {
     "q": "Why do I sometimes only see TV shows?",
     "a": "That is fallback mode: the main index was temporarily down, so results are served TV-only from TVMaze. Movie results return automatically once the main index is back — no action needed. The page shows a notice explaining the switch."
-  }
+  },
   {
     "q": "What exactly does each result show?",
     "a": "Where the source provides them: title, type (movie or TV), release year, a rating out of 10, a poster image, cast, a link to the title’s page, an IMDb link, and a Watch direct button. Some titles have gaps where the source database has no poster or rating."
-  }
+  },
   {
     "q": "What is the 50-search daily limit?",
     "a": "50 searches per day per IP address. Exceeding it returns HTTP 429 with a Retry-After header, and the page tells you to come back tomorrow. Normal browsing never hits it."
-  }
+  },
   {
     "q": "How long can my search be?",
     "a": "100 characters at most, and partial titles work — “Dune” is enough, and so is “Breaking”. If a title has several versions, compare the year and type to pick the right one."
-  }
+  },
   {
     "q": "Are the ratings accurate?",
     "a": "Ratings come from the source databases and shift over time as more people vote. Treat them as a useful guide for picking what to watch — not as a final verdict on quality. A 7.2 you love beats an 8.5 you abandon after twenty minutes."
-  }
+  },
   {
     "q": "What do the Watch direct and View details buttons do?",
     "a": "Watch direct takes you toward streaming and watch options for that title, so you go from deciding to watching without hunting across sites. View details (and the IMDb link, where present) opens the title’s page on the source database for the full cast, synopsis, and more. Nothing streams on YATools itself — this is a search and discovery tool."
@@ -61,11 +61,11 @@ const STEPS = [
   {
     "title": "Type a title",
     "text": "Enter a movie or show name — partial titles work, so “Dune” is enough. The query can be up to 100 characters."
-  }
+  },
   {
     "title": "Browse the results",
     "text": "Compare posters, release years, types, and ratings to make sure you found the right title — especially when a name has a remake or a same-name show."
-  }
+  },
   {
     "title": "Open details",
     "text": "Follow “View details” for the full cast, synopsis, and more on the source page, use the IMDb link where present, or hit “▶ Watch direct” to head toward streaming options."
@@ -121,15 +121,15 @@ const USE_CASES = [
   {
     "title": "Friday movie night, two hours on the line",
     "text": "A couple has one evening free and three films on their list. They search each title, compare the ratings and years, and pick the 8.1 over the 6.4 — then hit Watch direct instead of opening five streaming apps to find it."
-  }
+  },
   {
     "title": "A film-studies essay",
     "text": "A student writing about 1970s cinema needs the exact release year and lead cast of a film she half-remembers. One partial-title search gives her the year, the cast list, and the source page to cite."
-  }
+  },
   {
     "title": "A reviewer’s script notes",
     "text": "A YouTuber scripting a review pulls the poster, release year, rating, and cast for six films in one sitting, so every fact in the script matches the database instead of a half-remembered trailer."
-  }
+  },
   {
     "title": "Settling the trivia argument",
     "text": "At a family dinner, two cousins argue over which year a show first aired. One search ends it: the year is right there in the result, along with the cast list that proves who starred in it."
