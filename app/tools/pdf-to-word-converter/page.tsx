@@ -54,19 +54,27 @@ export const metadata = pageMeta({
 const faqs = [
   {
     q: "Is this a real Word file or just a renamed PDF?",
-    a: "It's a real, editable .docx file built with the industry-standard docx library. You can open it in Microsoft Word, Google Docs, or LibreOffice and edit every word.",
+    a: "It's a real, editable .docx file built with the industry-standard docx library. You can open it in Microsoft Word, Google Docs, or LibreOffice and edit every word — and the tool shows you the file's size in KB before you download it.",
+  },
+  {
+    q: "How is the Word file organized?",
+    a: "Page by page: the text is extracted line by line from every page, and each page starts with a “Page N” heading, so you can tell where one PDF page ended and the next began. A progress bar tracks the extraction, and you get a preview of the first page's text before downloading.",
   },
   {
     q: "Will my document look exactly like the PDF?",
-    a: "No — this is a text-based conversion, not a layout clone. Text, page order, and basic structure are preserved, but complex layouts, columns, tables, images, and exact fonts will not transfer pixel-perfectly.",
+    a: "No — this is a text-based conversion, not a layout clone. Text, page order, and basic structure are preserved, but complex layouts, columns, tables, images, and exact fonts will not transfer pixel-perfectly. If the look matters more than the words, a desktop office suite is still the better tool.",
   },
   {
-    q: "Can it convert scanned PDFs?",
-    a: "No. Scanned PDFs are photos of pages, not text — extracting text from them requires OCR, which this tool doesn't do. The tool tells you clearly when a page has no extractable text.",
+    q: "What happens with a scanned page inside my PDF?",
+    a: "That page gets a clear note in the Word file instead of invented words: “(No extractable text on this page — it is probably a scanned image. Scanned pages need OCR, which this tool does not do.)” The rest of the document still converts normally.",
+  },
+  {
+    q: "What is the downloaded file called?",
+    a: "It keeps your PDF's name with a .docx ending — converting report.pdf gives you report.docx. The tool also tells you how many pages were converted, so you can confirm the whole document came through.",
   },
   {
     q: "Is there a file size limit?",
-    a: "No server-side limit because there is no server involved — everything runs in your browser. Very large PDFs (hundreds of pages) may take a minute and use more memory, so keep tabs light for the biggest files.",
+    a: "No server-side limit because there is no server involved — everything runs in your browser. Very large PDFs (hundreds of pages) may take a minute and use more memory, so keep other tabs light for the biggest files. Password-protected or corrupted PDFs cannot be opened at all.",
   },
   {
     q: "Is my PDF uploaded anywhere?",
@@ -137,6 +145,20 @@ export default function PdfToWordPage() {
         </PrivacyNote>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead label="About this tool" title={<>About the <em>PDF to Word Converter</em></>} />
+        <div style={{ maxWidth: 780 }}>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            A PDF locks its words inside a fixed layout; this converter unlocks them. Drop a text-based PDF into this free online tool and pdf.js reads it page by page, line by line, right in your browser — then the docx library builds a genuine, editable .docx from that text. Each page starts with a “Page N” heading so you can trace every paragraph back to the page it came from, and before you download you see a preview of the first page&apos;s text plus the page count and the size of the Word file. The download keeps your PDF&apos;s name — report.pdf becomes report.docx — and opens in Word, Google Docs, or LibreOffice.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Be clear about what you get: editable text, not a pixel-perfect clone. Paragraphs, page order, and basic structure survive; multi-column layouts, tables, images, and exact fonts do not. Pages that are really photographs of text are flagged with an explicit note instead of guessed words, so nothing is silently invented. Nothing is ever uploaded — the whole conversion runs on your device. Our guide on <a href="/blog/how-to-convert-pdf-to-word-free">how to convert PDF to Word free</a> shows the same flow step by step, and the rest of the set is in the <a href="/pdf-tools">PDF tools hub</a>.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
+            <strong>When not to use this tool:</strong> if your PDF is a scan — every page a photograph — this converter will hand you a document full of “no extractable text” notes, because scanned pages need OCR. Use <a href="/tools/pdf-to-word-ocr">PDF to Word OCR</a> for those instead. And if the layout itself must survive untouched, convert nothing: open the PDF in a desktop office suite that can preserve it.
+          </p>
+        </div>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead
           label="Formats & limits"
           title={<>What this converter <em>does</em></>}
@@ -156,15 +178,15 @@ export default function PdfToWordPage() {
             },
             {
               t: "Output: genuine .docx",
-              d: "A real Word document with editable paragraphs and page headings — opens in Word, Google Docs, and LibreOffice.",
+              d: "A real Word document with editable paragraphs and “Page N” headings — opens in Word, Google Docs, and LibreOffice. Named after your PDF: report.pdf becomes report.docx.",
             },
             {
               t: "Text-based, not pixel-perfect",
               d: "Editable text transfers; exact layouts, tables, images, and fonts don't. For layout-faithful output, a desktop office suite is still better.",
             },
             {
-              t: "No OCR",
-              d: "Scanned pages (photos of text) have no extractable text. The tool flags these pages instead of inventing words.",
+              t: "No OCR — scanned pages flagged",
+              d: "Scanned pages (photos of text) have no extractable text. The tool writes an explicit note on those pages instead of inventing words.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
@@ -188,7 +210,7 @@ export default function PdfToWordPage() {
             },
             {
               title: "Download the DOCX",
-              text: "Get a real, editable .docx file with page headings. Open it in Word or Google Docs and edit away.",
+              text: "Check the first-page preview, then download a real, editable .docx with page headings. Open it in Word or Google Docs and edit away.",
             },
           ]}
         />
@@ -208,24 +230,20 @@ export default function PdfToWordPage() {
         >
           {[
             {
-              t: "Reuse report text",
-              d: "Pull paragraphs out of a PDF report to quote or rework them in a document you're writing — no retyping.",
+              t: "Fix a sent invoice",
+              d: "A freelancer's client spots a wrong address on an invoice PDF and the original Word file is gone. She extracts the text, corrects the address, and re-sends a clean invoice the same afternoon.",
             },
             {
-              t: "Fix an invoice",
-              d: "The invoice PDF has a wrong address and the original file is gone? Extract the text, correct it, and re-save.",
+              t: "Reuse a report's wording",
+              d: "A researcher needs three paragraphs from a 60-page PDF report for a literature review. Instead of retyping them, he converts the file and copies the exact wording — with the page headings showing which PDF page each paragraph came from.",
             },
             {
-              t: "Repurpose ebook content",
-              d: "Turn reference PDFs and manuals into editable drafts you can rearrange, summarize, or translate.",
+              t: "Update an old CV",
+              d: "A job seeker only has his CV as a PDF from two years ago. Converting it gives him an editable document where he can add his latest role without rebuilding the whole CV from scratch.",
             },
             {
-              t: "Submit editable assignments",
-              d: "Some portals demand .docx uploads. Convert your PDF draft and submit the editable file it asks for.",
-            },
-            {
-              t: "Audit a long document",
-              d: "Extract the full text of a contract or paper, then search, annotate, and comment on it in Word.",
+              t: "Prepare a translation",
+              d: "A translator receives a product manual as a PDF and needs editable source text for her translation tool. The conversion hands her clean paragraphs she can paste straight into her workflow.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>

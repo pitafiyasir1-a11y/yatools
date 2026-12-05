@@ -55,19 +55,27 @@ export const metadata = pageMeta({
 const faqs = [
   {
     q: "How does the conversion work?",
-    a: "Your spreadsheet is read in your browser with the SheetJS library, each sheet is shown as a clean table, and one click on “Download PDF” builds a real PDF of every sheet on your device. Nothing is uploaded.",
+    a: "Your spreadsheet is read in your browser with the SheetJS library, each sheet is shown as a clean table with tabs to switch between them, and one click on “Download PDF” builds a real PDF of every sheet on your device. Nothing is uploaded.",
+  },
+  {
+    q: "Which sheets end up in the PDF?",
+    a: "Every non-empty sheet in the workbook, each rendered as its own clean table — the file is named after your spreadsheet (sales.xlsx becomes sales.pdf). Completely empty sheets are skipped, and trailing fully-empty rows are dropped, so you don't get blank pages.",
   },
   {
     q: "Which file types are supported?",
-    a: ".xlsx and .xls Excel files plus .csv files. Each sheet gets its own tab so you can convert them one at a time.",
+    a: ".xlsx and .xls Excel files plus .csv files. Each sheet gets its own tab so you can preview them one at a time before converting. Password-protected workbooks can't be opened.",
   },
   {
     q: "Will formulas, charts, and formatting carry over?",
-    a: "Cell values carry over; formulas are replaced by their calculated values, and charts, images, and fancy formatting won't transfer. The output is a clean data table — ideal for records, reports, and lists.",
+    a: "Cell values carry over; formulas are replaced by their calculated values, and charts, images, and fancy formatting won't transfer. The output is a clean data table — ideal for records, reports, and lists, but not a clone of your styled workbook.",
+  },
+  {
+    q: "Download PDF or Print / Save as PDF — what's the difference?",
+    a: "“Download PDF” builds a real PDF file of every sheet at once, rendered at double resolution and sliced into A4 pages — but the pages are images of the tables, so the text inside isn't selectable. “Print / Save as PDF” uses your browser's print dialog on the sheet you're viewing, which keeps the table as real, selectable text. Pick Download for the whole workbook, Print when you need to select and copy text out of the PDF.",
   },
   {
     q: "What about very large sheets?",
-    a: "Sheets are capped at the first 400 rows and 26 columns for a clean, readable PDF. Your original file is untouched — only the converted view is limited.",
+    a: "Sheets are capped at the first 400 rows and 26 columns for a clean, readable PDF, and the tool warns you when a sheet was truncated. Your original file is untouched — only the converted view is limited.",
   },
   {
     q: "Is my spreadsheet uploaded anywhere?",
@@ -138,6 +146,20 @@ export default function ExcelToPdfPage() {
         </PrivacyNote>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead label="About this tool" title={<>About the <em>Excel to PDF Converter</em></>} />
+        <div style={{ maxWidth: 780 }}>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Spreadsheets are for editing; PDFs are for sharing. Drop an .xlsx, .xls, or .csv file into this free online tool and SheetJS reads it in your browser — every sheet appears as a tab with a clean table preview, first row as a bold header, so you can check each sheet looks right before converting. One click on “Download PDF” builds a real PDF of every non-empty sheet, rendered at double resolution and sliced into A4 pages, and saves it under your spreadsheet&apos;s own name: sales.xlsx becomes sales.pdf. Nothing is ever uploaded, so a salary sheet or a client price list stays on your device.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Know the two trade-offs before you convert. First, cells show their calculated values — formulas, charts, images, and complex formatting stay behind in the original file, so the PDF is a clean data table, not a clone of your styled workbook. Second, the “Download PDF” pages are rendered images of the tables, so their text is not selectable; the “Print / Save as PDF” option is still there for the sheet you are viewing, and it keeps the table as real, selectable text. Sheets are capped at the first 400 rows and 26 columns, with a warning when a sheet was cut short. Our guide on <a href="/blog/excel-to-pdf">converting Excel to PDF</a> shows the same flow, and the rest of the set is in the <a href="/pdf-tools">PDF tools hub</a>.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
+            <strong>When not to use this tool:</strong> if the spreadsheet&apos;s formulas, charts, or cell styling must survive exactly as they are, no browser converter will preserve them — export from desktop Excel instead. And if you need a picture of a sheet rather than a document, use <a href="/tools/excel-to-jpg-converter">Excel to JPG Converter</a> for that.
+          </p>
+        </div>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead
           label="Formats & limits"
           title={<>What this converter <em>handles</em></>}
@@ -156,8 +178,8 @@ export default function ExcelToPdfPage() {
               d: "Excel workbooks and plain CSV files. Password-protected workbooks can't be opened.",
             },
             {
-              t: "Output: PDF via print",
-              d: "Your browser's own “Save as PDF” produces the file — crisp tables, page breaks handled automatically.",
+              t: "Output: a real PDF of every sheet",
+              d: "“Download PDF” builds a genuine PDF with every non-empty sheet as a clean table, rendered at double resolution and sliced into A4 pages. Empty sheets are skipped; trailing empty rows are dropped.",
             },
             {
               t: "Values, not formulas",
@@ -165,7 +187,7 @@ export default function ExcelToPdfPage() {
             },
             {
               t: "Sane size cap",
-              d: "First 400 rows × 26 columns per sheet — enough for real reports while keeping the PDF clean and fast.",
+              d: "First 400 rows × 26 columns per sheet — enough for real reports while keeping the PDF clean and fast. Truncated sheets show a warning.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
@@ -188,8 +210,8 @@ export default function ExcelToPdfPage() {
               text: "Every sheet appears as a tab. Switch between them and check the table preview before converting.",
             },
             {
-              title: "Save as PDF",
-              text: "Hit “Print / Save as PDF” and pick “Save as PDF” in the dialog. Repeat for other sheets if needed.",
+              title: "Download the PDF",
+              text: "Hit “Download PDF” for a real PDF of every sheet, saved under your spreadsheet's name — or use “Print / Save as PDF” for the sheet you're viewing.",
             },
           ]}
         />
@@ -209,24 +231,20 @@ export default function ExcelToPdfPage() {
         >
           {[
             {
-              t: "Share reports read-only",
-              d: "Send the monthly sales report as a PDF so nobody accidentally edits a formula before the meeting.",
+              t: "Share a report read-only",
+              d: "A sales manager sends the monthly figures as a PDF so nobody on the distribution list can accidentally edit a formula before the meeting — the numbers are frozen exactly as presented.",
             },
             {
-              t: "Submit expense sheets",
-              d: "Finance portals and auditors prefer PDFs. Convert your expense tracker and submit a clean copy.",
+              t: "Submit an expense sheet",
+              d: "A finance portal accepts only PDF uploads, so an employee converts her expense tracker — all three sheets, travel, meals, and mileage — into one file and submits it in a single upload.",
             },
             {
-              t: "Print price lists",
-              d: "A PDF price list prints identically at any copy shop; a live spreadsheet never does.",
+              t: "Print a price list",
+              d: "A shop owner converts a 200-row price list to PDF and prints it at a copy shop. The PDF prints identically on any machine; the live spreadsheet never would.",
             },
             {
-              t: "Archive records",
-              d: "Freeze attendance logs, inventory counts, and ledgers as PDFs that look the same ten years from now.",
-            },
-            {
-              t: "No Excel installed",
-              d: "Someone sent an .xlsx and you have no office suite? Convert the sheet and read it as a PDF.",
+              t: "Archive attendance logs",
+              d: "A school administrator freezes a term's attendance registers as PDFs — values fixed, no formulas to break — so the records look the same ten years from now.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>

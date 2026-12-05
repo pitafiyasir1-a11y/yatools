@@ -30,7 +30,7 @@ const tool: ToolDef = {
   badge: "Free",
   badgeColor: "green",
   api: null,
-  related: ["merge-pdf", "image-compressor", "image-to-pdf"],
+  related: ["merge-pdf", "split-pdf", "image-to-pdf"],
 };
 
 function softwareAppJsonLd() {
@@ -62,34 +62,33 @@ export const metadata = pageMeta({
 
 const faqs = [
   {
-    q: "How does this PDF compressor work?",
-    a: "It rebuilds your PDF through pdf-lib's object model, which packs objects into compressed streams, and strips embedded metadata (author, creation date, editing history). That's it — no image recompression, no quality tricks.",
+    q: "What exactly does this compressor remove?",
+    a: "Two things, and only two things. First, dead weight inside the file: unused objects such as deleted pages, old revisions, and orphaned fonts, which the rebuild drops while repacking the rest into compressed object streams. Second, embedded metadata — title, author, subject, keywords, producer, creator, and both dates — all blanked or reset. Images and text are never touched.",
   },
   {
-    q: "How much smaller will my PDF get?",
-    a: "Honest answer: it depends. Exported-from-Word or bloated generator PDFs often shrink noticeably. Already-optimized PDFs shrink a little. Scanned or image-heavy PDFs barely change, because their bulk is compressed image data we don't touch. The tool shows you the before/after sizes so you can judge for yourself.",
+    q: "How do I know how much it saved?",
+    a: "The tool shows you the original size, the new size, and the percentage saved right on the page — before you download anything. If the result is barely smaller, you can simply keep your original; nothing is downloaded until you choose to.",
   },
   {
-    q: "Will compression hurt my PDF's quality?",
-    a: "No. This compressor never recompresses images or downsamples anything — pages look exactly the same. It only removes structural waste and metadata. If the tool says it saved 0%, your pages are untouched either way.",
+    q: "Why did my scanned PDF barely shrink?",
+    a: "Scanned pages are photographs, and almost all of their size is JPEG-compressed image data. Structural cleanup cannot touch that data, and this tool deliberately never recompresses images — doing so silently would trade away quality.",
   },
   {
-    q: "Why do scanned PDFs barely shrink?",
-    a: "Scanned pages are essentially photos, and their size is dominated by JPEG-compressed image data. Structural cleanup can't touch that data. To shrink scans you need image recompression, which always trades quality — we chose not to do that silently.",
+    q: "Which PDFs shrink the most?",
+    a: "Text-heavy files exported by word processors and report generators, which tend to carry leftover editing data and uncompressed internal structures. A cleanly exported PDF that is already tight may save only a few percent or nothing at all — a correct result, not a failure.",
   },
   {
-    q: "Is it free, and is my file private?",
-    a: "Yes to both. Free with no limits, no sign-up, no watermark — and the compression runs 100% in your browser, so your file is never uploaded or stored anywhere.",
+    q: "Will compression change how my PDF looks or prints?",
+    a: "No. Pages are never re-rendered, downsampled, or re-encoded — the text, fonts, images, and layout come out pixel-identical. The only visible difference is in the file's properties dialog, where the author and creation date are now blank. If the tool reports 0% saved, your pages are untouched either way.",
   },
   {
-    q: "What if my PDF is password-protected?",
-    a: "Encrypted PDFs can't be processed by the browser, so they're rejected. Unlock the file first with a password you know, then compress the unlocked copy.",
+    q: "Is there a file size limit, and what about password-protected PDFs?",
+    a: "No stated size limit — the practical cap is your device's memory, and very large files may take a while. Password-protected PDFs are rejected outright, because the browser cannot read their contents; unlock the file first with a password you know, then compress the unlocked copy.",
   },
   {
-    q: "Why is my PDF so large and how do I shrink it?",
-    a: "Large PDFs are usually full of uncompressed images or leftover editing data. Structural compression removes the bloat and strips metadata — text-heavy files can shrink dramatically.",
+    q: "Does compressing strip anything I might need later?",
+    a: "It strips metadata, so if the author name or creation date matters — for example in an archived legal document — keep the original and use the compressed copy only for sending. The document's content and page order are preserved.",
   },
-
 ];
 
 export default function CompressPdfPage() {
@@ -127,10 +126,13 @@ export default function CompressPdfPage() {
         <SectionHead label="About this tool" title={<>About the <em>Compress PDF</em></>} />
         <div style={{ maxWidth: 780 }}>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
-            A PDF compressor shrinks bloated documents so they email cleanly and upload without errors. Drop your PDF into this free online tool and it applies honest structural compression: removing unused objects, stripping metadata, and cleaning up the file's internal structure — all in your browser, with your document never uploaded anywhere. Anyone who has bounced off a 25MB email attachment limit knows exactly why this exists.
+            A PDF compressor shrinks bloated documents so they email cleanly and upload without errors. Drop a PDF into this free online tool and it rebuilds the file through pdf-lib&apos;s object model: dead objects such as deleted pages, old revisions, and orphaned fonts are dropped, the remaining objects are packed into compressed streams, and the embedded metadata — title, author, subject, keywords, producer, creator, and both dates — is blanked or reset. All of it happens in your browser; your document is never uploaded anywhere.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Here is the honest part most compressors skip: results depend entirely on what is inside the file. Text-heavy PDFs exported from Word or a report generator often shrink noticeably, while already-optimized PDFs save little and scanned PDFs — really just stacks of page photographs — barely budge, because their bulk is compressed image data this tool deliberately never touches. Your text and layout stay pixel-identical either way, and the tool shows the original size, the new size, and the exact percentage saved. Our guide on <a href="/blog/how-to-compress-pdf-online-free">how to compress a PDF online free</a> walks through the same steps, and the full set lives in the <a href="/pdf-tools">PDF tools hub</a>.
           </p>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
-            Here is the honest part most compressors skip: results depend on what is inside. Text-heavy PDFs with embedded bloat can shrink dramatically, while scanned PDFs — which are really just stacks of page images — barely budge with structural compression and would need image downsampling instead. Your text and layout stay pixel-identical either way; nothing is re-rendered at lower quality. If your file barely shrinks, the tool tells you so rather than pretending otherwise.
+            <strong>When not to use this tool:</strong> if your file is mostly scanned images, this compressor will barely move the needle — and if you need several PDFs combined into one first, compressing each separately wastes the effort. Merge the files with <a href="/tools/merge-pdf">Merge PDF</a> and then compress the single result, and for image-heavy files use <a href="/tools/image-compressor">Image Compressor</a> on the images before they become a PDF.
           </p>
         </div>
 
@@ -151,19 +153,19 @@ export default function CompressPdfPage() {
           {[
             {
               t: "Removes unused objects",
-              d: "PDFs accumulate dead objects — deleted pages, old revisions, orphaned fonts. The rebuild drops them, which can noticeably shrink sloppy files.",
+              d: "PDFs accumulate dead objects — deleted pages, old revisions, orphaned fonts. The rebuild drops them and repacks the rest into compressed object streams, which can noticeably shrink sloppy files.",
             },
             {
               t: "Strips metadata",
-              d: "Author names, creation dates, editing history, and producer tags are removed. Small savings, but a nice privacy bonus.",
+              d: "Title, author, subject, keywords, producer, and creator are blanked, and both dates are reset. Small savings, but a real privacy bonus when sharing a document beyond its original audience.",
             },
             {
-              t: "Won't shrink optimized PDFs much",
-              d: "A PDF that was exported cleanly is already tight. Expect small or zero savings — the tool tells you the exact result so there's no guessing.",
+              t: "Shows the exact saving",
+              d: "Original size, new size, and percentage saved are displayed on the page before you download. If it saved 0%, you see 0% — and can keep the original.",
             },
             {
-              t: "Scanned PDFs barely change",
-              d: "Scans are mostly compressed image data. This tool never recompresses images, so scans come out essentially the same size — quality fully preserved.",
+              t: "Never touches images",
+              d: "Scanned PDFs barely change, because their size is compressed image data and this tool never recompresses images. Quality is fully preserved — nothing is downsampled or re-encoded.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
@@ -178,8 +180,8 @@ export default function CompressPdfPage() {
         <Steps
           steps={[
             {
-              title: "Upload your PDF",
-              text: "Choose the PDF you want to shrink. It stays on your device — the tool reads it locally in your browser.",
+              title: "Choose one PDF",
+              text: "Pick the PDF you want to shrink. It stays on your device — the tool reads it locally in your browser, and non-PDF files are rejected.",
             },
             {
               title: "Run the compression",
@@ -187,7 +189,7 @@ export default function CompressPdfPage() {
             },
             {
               title: "Check the result",
-              text: "See the exact before-and-after sizes. If the savings are worth it, download the smaller file; if not, keep the original.",
+              text: "See the exact before-and-after sizes and the percentage saved. If the savings are worth it, download the smaller file; if not, keep the original.",
             },
           ]}
         />
@@ -207,20 +209,20 @@ export default function CompressPdfPage() {
         >
           {[
             {
-              t: "Beat email attachment limits",
-              d: "Gmail and most mail servers cap attachments around 25 MB. Trimming a bloated 28 MB report down to 19 MB gets it through.",
+              t: "Beat the 25 MB email cap",
+              d: "A consultant's 28 MB project report keeps bouncing from Gmail. One compression pass trims it to 19 MB and the same email goes through without a Drive link.",
             },
             {
-              t: "Upload forms & portals",
-              d: "Government and job portals often limit uploads to 2–5 MB. A quick compression pass can get your documents under the cap.",
+              t: "Pass a portal's upload limit",
+              d: "A job portal caps uploads at 5 MB and a candidate's 7 MB portfolio PDF is rejected. Compressing it drops the file under the cap.",
             },
             {
-              t: "Faster sharing on slow connections",
-              d: "A smaller PDF uploads faster on mobile data and opens quicker on older phones — worth it before sending to a WhatsApp group.",
+              t: "Clean metadata before sharing",
+              d: "A lawyer sends a draft contract outside the firm and does not want the original author's name and editing dates travelling with it — compression strips that metadata.",
             },
             {
-              t: "Strip metadata before sharing",
-              d: "Removing author names and creation dates is also a privacy win when you're sharing a document beyond its original audience.",
+              t: "Shrink a bloated export",
+              d: "A 40-page report exported from a reporting tool is 12 MB of leftover revisions and dead objects. Rebuilding it structurally brings it down to a size that opens instantly on an old phone.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
@@ -236,7 +238,7 @@ export default function CompressPdfPage() {
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="Keep exploring" title={<>Related <em>tools</em></>} />
-        <RelatedTools slugs={["merge-pdf", "image-compressor", "image-to-pdf"]} />
+        <RelatedTools slugs={["merge-pdf", "split-pdf", "image-to-pdf"]} />
 
         <div style={{ marginTop: 48 }}>
           <ApiCta />
