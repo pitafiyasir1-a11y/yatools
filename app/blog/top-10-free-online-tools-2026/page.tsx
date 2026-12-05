@@ -107,7 +107,7 @@ const picks: { slug: string; name: string; verdict: string; detail: string }[] =
     verdict:
       "Listen to articles, proofread your writing by ear, or make quick voiceovers. Free, no account.",
     detail:
-      "The proofreading trick is the killer feature: hearing your essay read aloud catches awkward sentences your eyes skip. It also turns long articles into something you can 'read' on a walk.",
+      "The proofreading trick is the killer feature: hearing your essay read aloud catches awkward sentences your eyes skip. It also turns long articles into something you can 'read' on a walk. Paste up to 12,000 characters per go, pick a voice and speed, and download the MP3 — free up to 30 generations a day.",
   },
   {
     slug: "json-formatter",
@@ -132,7 +132,7 @@ const honorable: { slug: string; name: string; verdict: string }[] = [
     slug: "audio-to-text",
     name: "Audio to Text",
     verdict:
-      "Turn voice notes and meeting recordings into searchable text — the WhatsApp voice-note problem, solved.",
+      "Transcribe YouTube videos and live dictation into searchable text — lectures, interviews, and voice notes you can actually search.",
   },
   {
     slug: "website-screenshot",
@@ -144,19 +144,19 @@ const honorable: { slug: string; name: string; verdict: string }[] = [
     slug: "image-upscaler",
     name: "AI Image Upscaler",
     verdict:
-      "Enlarge small or old photos 2x with AI before printing or posting — rescuing blurry memories.",
+      "Enlarge small or old photos 2x with AI (full-resolution ESRGAN, PNG output) before printing or posting — rescuing blurry memories.",
   },
   {
     slug: "text-to-image",
     name: "Text to Image",
     verdict:
-      "Generate AI images from a text prompt for thumbnails, placeholders, and quick creative mockups.",
+      "Turn words into styled quote cards and posters — six canvas sizes, fonts and gradients, crisp PNG export.",
   },
   {
     slug: "unit-converter",
     name: "Unit Converter",
     verdict:
-      "Recipes, DIY, and travel math — cups to milliliters, miles to kilometers, instantly.",
+      "Travel and DIY math — miles to kilometers, pounds to kilos, Celsius to Fahrenheit, gigabytes to megabytes — instantly.",
   },
 ];
 
@@ -217,7 +217,9 @@ export default function Top10FreeOnlineTools2026Page() {
             they solve a real recurring problem, they don&apos;t make you
             sign up, and they don&apos;t hold your files hostage. Here&apos;s
             our own top 10 — every one runs in your browser, free, with no
-            account.
+            account. They&apos;re the most-used of the 89 free tools on
+            YATools (80 of them run entirely in your browser, and 12 come
+            with a free API) — the ones people actually come back for.
           </p>
 
           {picks.map((t, i) => (
@@ -269,6 +271,22 @@ export default function Top10FreeOnlineTools2026Page() {
             follows the same rules: free, private, no sign-up.
           </p>
 
+          <h2>The honest limits (read before you trust any roundup)</h2>
+          <p>
+            Every tool above is free, but none is magic — and a roundup that
+            hides the limits is selling you something. The background
+            remover downloads a ~85 MB AI model on first use and takes
+            photos up to ~10 MB. The text-to-speech tool caps at 12,000
+            characters per generation and 30 generations a day. The image
+            upscaler enlarges 2x only, not 4x or 8x. The HEIC converter
+            can&apos;t decode a few exotic variants (10-bit photos). And
+            the PDF to Word converter extracts text — it won&apos;t rebuild
+            a complex layout pixel-perfectly. None of these are deal-breakers;
+            they&apos;re the difference between a tool that works first try
+            and one that surprises you. Each tool&apos;s own page states its
+            limits plainly — check them before an important job.
+          </p>
+
           <h2>Honorable mentions</h2>
           <p>
             Five more that nearly made the list — niche, but beloved by the
@@ -303,7 +321,7 @@ export default function Top10FreeOnlineTools2026Page() {
               Browse the full <em>toolbox</em>
             </h2>
             <p className="sec-sub">
-              20+ free tools — PDF, image, AI, and everyday utilities. No sign-up, no watermarks.
+              89 free tools — PDF, image, AI, and everyday utilities. No sign-up, no watermarks.
             </p>
           </div>
           <Link href="/" className="btn btn-primary">

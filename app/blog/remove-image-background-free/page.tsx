@@ -34,12 +34,24 @@ const faqs = [
     a: "The first run downloads the AI model (around 85MB). After that it's cached in your browser, so later removals start much faster. If you're on a slow connection, start it once and let it finish in the background.",
   },
   {
+    q: "Can I use the free remover for product photos I sell online?",
+    a: "Yes — that is one of its main uses. Product listings look far more professional on a clean background, and a transparent PNG lets you drop the product onto white or any brand color. For a whole catalog, process one session after the AI model is cached (first run downloads ~85 MB once), and keep the originals so you can re-cut later.",
+  },
+  {
     q: "What images work best?",
     a: "Clear subjects with good contrast against the background: a person against a wall, a product on a table, a pet in daylight. Busy backgrounds, hair and fur edges, and transparent objects like glass are the hardest cases for any background remover.",
   },
   {
     q: "What format should I download?",
     a: "PNG — it's the format that keeps transparency. JPEG doesn't support transparent backgrounds at all, so downloading as JPG would fill the removed area with a solid color and defeat the purpose.",
+  },
+  {
+    q: "Is Remove.bg shutting down?",
+    a: "Its standalone website and self-serve API close on December 1, 2026, at 9:00 a.m. CET. Background removal itself is not disappearing — it moves into Canva, and API access moves to Leonardo.ai (also owned by Canva). Unused pay-as-you-go credits expire that morning and do not transfer to Canva or Leonardo.ai, and existing enterprise API contracts are unaffected.",
+  },
+  {
+    q: "What did Remove.bg's free tier actually give you?",
+    a: "Free downloads were previews capped at about 0.25 megapixels (roughly 625 × 400 pixels) — full-resolution downloads cost credits. A genuinely free replacement should be judged on free, full-size output with no credits: the in-browser remover on this page downloads your transparent PNG at full resolution, no account, no credits.",
   },
 ];
 
@@ -208,6 +220,75 @@ export default function RemoveBackgroundPost() {
             </li>
           </ul>
 
+          <h2>Free vs paid background removers: what you actually give up</h2>
+          <p>
+            Paid removers (Remove.bg credits, Canva Pro, Photoshop) mostly
+            buy you three things: higher-resolution output, batch processing
+            of hundreds of images at once, and finer edge refinement for
+            hair and fur. For a thumbnail, a listing, or a slide, the free
+            in-browser result is the same cutout — the difference shows up
+            at poster size or in a 500-product catalog. One thing to know
+            about Remove.bg specifically: its standalone site and self-serve
+            API close on December 1, 2026, at 9:00 a.m. CET, and the
+            technology moves to Canva (background removal) and Leonardo.ai
+            (API access). Unused pay-as-you-go credits expire that morning
+            and do not transfer — and its free downloads were always previews
+            capped at about 0.25 megapixels, so full-resolution output always
+            cost credits. The honest rule: if you remove backgrounds daily for
+            paying work, a paid tool&apos;s batch mode may pay for itself; if
+            you do it a few times a month, free is the same result for zero
+            cost. For the step-by-step technique — lighting, hair, edge
+            cleanup — see our{" "}
+            <Link href="/blog/how-to-remove-background-from-images-with-ai">AI
+            background removal tutorial</Link>.
+          </p>
+
+          <h2>What replaces Remove.bg: the free alternatives</h2>
+          <p>
+            If you relied on Remove.bg, you need a replacement before
+            December 1 — and the good news is the free alternatives already
+            cover nearly everything it did. First, the in-browser remover on
+            this page: same core job (upload a photo, get a transparent PNG),
+            free forever, no account, no watermark, no upload, full
+            resolution. The tradeoffs are honest ones: the first run downloads
+            the ~85MB model once, very large images take longer on weak
+            devices, and on genuinely hard edges Remove.bg&apos;s tuned models
+            still win. Second, don&apos;t overlook what you already own:
+            iPhones (iOS 16+) lift subjects from photos with a long-press,
+            Samsung Gallery has object eraser features, Canva&apos;s remover
+            covers basic use, and Windows Paint now removes backgrounds —
+            convenient for one-offs, with little control and no batch workflow.
+            Third, open-source desktop apps (GIMP with plugins, or local
+            Stable Diffusion-based removers) give maximum control and privacy
+            at the cost of setup time — worth it if you process hundreds of
+            images, overkill for a profile picture.
+          </p>
+          <p>
+            Paid or free, run every candidate through this checklist before
+            you trust it: where does my photo go (on-device beats uploads for
+            anything personal)? What resolution do I get free (many
+            &ldquo;free&rdquo; tiers downscale your download to 0.25
+            megapixels — useless for print)? Is there a watermark (some reveal
+            it only at download, after you&apos;ve processed the batch)? Do I
+            need an account (for a one-off cutout, an account wall is pure
+            friction)? And what happens to hard edges — test with your actual
+            hardest photo (hair, fur, glass), not the demo image on the
+            homepage.
+          </p>
+          <p>
+            Quick picks: one-off personal photo → the free in-browser remover
+            (ten seconds, nothing uploaded, no account). Small-business product
+            shots → the free remover, then the{" "}
+            <Link href="/tools/image-upscaler">Image Upscaler</Link> if you
+            need more resolution — zero cost, full privacy. Tricky edges for
+            client work → Canva&apos;s remover, where Remove.bg&apos;s
+            technology now lives — or try the free remover first and only pay
+            when a specific image defeats it. Bulk or API automation →
+            Leonardo.ai (the official API successor, with a new request
+            format) — do not build on api.remove.bg, it stops December 1.
+            Quick phone edit → your phone&apos;s built-in tools.
+          </p>
+
           <h2>Background remover vs manual cut-out: which to use</h2>
           <p>
             <strong>Use the AI remover</strong> for people, pets, products, cars —
@@ -231,6 +312,10 @@ export default function RemoveBackgroundPost() {
             <Link href="/tools/image-converter">Image Converter</Link> can take
             it to WebP (which keeps transparency at a fraction of PNG's size) —
             just remember WebP transparency needs a viewer that supports it.
+            And if your starting photo was small, enlarge it first with the{" "}
+            <Link href="/tools/image-upscaler">AI Image Upscaler</Link> — it
+            doubles photos at full resolution and outputs a PNG, so the
+            remover has more pixels to find clean edges with.
           </p>
         </article>
 

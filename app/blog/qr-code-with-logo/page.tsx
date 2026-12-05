@@ -27,15 +27,19 @@ const faqs = [
   },
   {
     q: "How big can the logo be?",
-    a: "Keep it to about 20–30% of the QR code's width at most, and always leave a white margin (quiet zone) around the logo itself. Bigger logos eat into the error-correction budget and start causing failed scans, especially in poor light.",
+    a: "Keep it to about 20% of the QR code's width at most — that is the cap YATools' generator applies automatically — and always leave a white margin around the logo itself. Bigger logos eat into the error-correction budget and start causing failed scans, especially in poor light. A logo covering 40–50% of the code blows past even High correction's 30% recovery budget.",
   },
   {
     q: "Do I need a special QR generator for logos?",
-    a: "No. Any generator that lets you pick High error correction works — generate the code, then place your logo over the center in any image editor. The generator doesn't need a logo feature; error correction does the heavy lifting.",
+    a: "No — and YATools' generator now has logo upload built in: turn on 'Center logo', upload your logo, and it is auto-sized to 20% of the code on a white rounded backdrop so it stays scannable, while error correction is bumped up automatically. Without a built-in feature, any generator with a High error-correction setting works too — generate the code, then place your logo over the center in an image editor.",
   },
   {
     q: "Can I put a logo on a Wi-Fi QR code too?",
     a: "Absolutely. The logo technique works the same whatever the QR contains — a link, Wi-Fi credentials, contact details. Just remember that Wi-Fi codes with long passwords create denser QR patterns, so keep the logo on the smaller side.",
+  },
+  {
+    q: "What can I put in a logo QR code?",
+    a: "Anything a plain QR code can hold: a website link or text, Wi-Fi name and password, an email address, an SMS, or a phone number. The logo technique is identical for all of them — just remember that Wi-Fi codes with long passwords make denser patterns, so keep the logo small, and download at 2048 px or as SVG when the code will be printed.",
   },
   {
     q: "Why does my logo QR code fail to scan?",
@@ -120,25 +124,39 @@ export default function QrCodeLogoPost() {
             </li>
             <li>
               <strong>Set error correction to High (30%).</strong> This is the one
-              setting that matters for a logo QR. Lower settings leave no safety
-              margin for the covered area.
+              setting that matters for a logo QR. The generator offers four
+              levels — Low (7%), Medium (15%), Quartile (25%), and High (30%)
+              — and only High leaves enough safety margin for the covered area.
+              If you use the built-in logo upload, the tool bumps the
+              correction up automatically, but checking that it says High
+              costs two seconds.
             </li>
             <li>
               <strong>Keep the content short.</strong> A short URL makes a cleaner,
               less dense QR pattern with bigger modules — much more forgiving of a
               logo than a dense, tiny-patterned code. Use a short link if you can.
             </li>
-            <li>Download the QR code image.</li>
+            <li>
+              Download the QR code — as a PNG at 512, 1024, or 2048 px, or as
+              an SVG. For anything printed, take the 2048 px PNG or the SVG:
+              a small download blown up for a poster turns blurry, and blurry
+              codes don&apos;t scan.
+            </li>
           </ol>
 
           <h2>Step 2: Place your logo in the center</h2>
           <p>
-            Open the QR image in any image editor — Canva, Photopea, PowerPoint, or
-            even your phone's markup tool — and drop your logo in the middle:
+            The easy way: in the same generator, turn on{" "}
+            <strong>Center logo</strong> and upload your logo. It is
+            auto-sized to 20% of the code on a white rounded backdrop, so it
+            stays scannable without you measuring anything. Prefer to place
+            it yourself? Open the QR image in any image editor — Canva,
+            Photopea, PowerPoint, or even your phone&apos;s markup tool —
+            and drop your logo in the middle:
           </p>
           <ul>
             <li>
-              <strong>Size:</strong> keep the logo to about 20–30% of the QR
+              <strong>Size:</strong> keep the logo to about 20% of the QR
               code's width. Smaller is safer.
             </li>
             <li>
@@ -282,7 +300,7 @@ export default function QrCodeLogoPost() {
 
         <div style={{ marginTop: 44 }}>
           <SectionHead label="Keep exploring" title={<>Related <em>tools</em></>} />
-          <RelatedTools slugs={["qr-code-generator", "password-generator", "color-picker"]} />
+          <RelatedTools slugs={["qr-code-generator", "qr-scanner", "password-generator", "color-picker"]} />
         </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />

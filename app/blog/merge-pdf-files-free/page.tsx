@@ -35,7 +35,11 @@ const faqs = [
   },
   {
     q: "How many PDFs can I merge at once?",
-    a: "It depends on the tool. Online mergers usually handle a handful of files comfortably; if you have dozens, merge them in smaller batches and then merge the results. Very large files may also be slower on phones.",
+    a: "With the YATools merger there is no file-count cap — add as many PDFs as you like, and merge them in the order you set. The real limit is your browser's memory: very large files (hundreds of MB in total) may run slowly or fail, so merge those in smaller batches and then merge the results. On phones, stick to modest batches for the same reason.",
+  },
+  {
+    q: "Can I merge password-protected PDFs?",
+    a: "No — the merger rejects password-protected PDFs because it cannot read locked pages. Open the file in your PDF reader with the password you know, then save or print an unlocked copy and merge that instead. Never upload a locked file to a site that promises to strip the password for you.",
   },
   {
     q: "Can I merge JPG or PNG images into a PDF?",
@@ -186,6 +190,23 @@ export default function MergePdfPost() {
               odd when printed.
             </li>
           </ul>
+          <h2>How big will the merged file be?</h2>
+          <p>
+            Merging rearranges pages rather than re-rendering them, so the
+            quality of every page stays exactly as it was — and the file size
+            ends up roughly the sum of the inputs. Ten 2MB PDFs become one
+            ~20MB PDF. That matters because most email services cap
+            attachments around 25MB: a merged file that crosses that line
+            will bounce. If yours is too big, shrink the image-heavy PDFs
+            first with the{" "}
+            <Link href="/tools/compress-pdf">Compress PDF</Link> tool — one
+            honest note, it uses structural compression (unused objects
+            removed, metadata stripped), so text-heavy PDFs shrink well
+            while scanned PDFs, which are really stacks of page images,
+            barely budge. For those, compress the images before they become
+            a PDF.
+          </p>
+
           <h2>A 60-second pre-merge checklist</h2>
           <p>
             Run through this before you hit Merge and you'll avoid 90% of
@@ -207,6 +228,12 @@ export default function MergePdfPost() {
             <li>
               <strong>Size:</strong> if the total is over ~25MB and you're
               emailing it, compress the image-heavy files first.
+            </li>
+            <li>
+              <strong>Junk pages:</strong> pull out blank pages, duplicates,
+              or a scanned cover sheet with the{" "}
+              <Link href="/tools/split-pdf">Split PDF</Link> tool before you
+              merge — a clean merge starts with clean inputs.
             </li>
           </ul>
           <h2>After merging: the 10-second quality check</h2>

@@ -37,6 +37,10 @@ const faqs = [
     a: "When you convert PDFs to Word (or Excel, or PowerPoint) every week as part of your job — paralegals, accountants, administrators — and layout fidelity saves you real cleanup time. For occasional personal use, it's hard to justify the subscription.",
   },
   {
+    q: "Is there a file size limit on free PDF to Word converters?",
+    a: "For YATools' OCR converter, yes: scanned PDFs up to 50 MB, and the OCR engine itself (~15 MB) downloads once on your first run. The text-based converter has no stated MB cap — it reads the file in your browser. If a huge PDF struggles, split it into chapters first and convert those.",
+  },
+  {
     q: "Can free tools handle scanned PDFs?",
     a: "Some can, via OCR. YATools' PDF to Word (OCR) runs OCR in your browser for free. Paid tools generally have faster, more accurate OCR engines — but for a few pages, the free browser option is perfectly serviceable.",
   },
@@ -129,7 +133,7 @@ export default function PdfToWordFreeVsPaidPage() {
                   ["Scanned PDFs (OCR)", "Yes, browser OCR", "Via Google Docs", "Fast, accurate OCR"],
                   ["Speed", "Seconds", "Seconds–minute", "Seconds"],
                   ["Batch conversion", "One at a time", "Manual", "Built-in batch"],
-                  ["File size limits", "Browser memory only", "Generous", "Generous"],
+                  ["File size limits", "OCR tool: 50 MB cap; text tool: browser memory", "Generous", "Generous"],
                 ].map(([label, free, desktop, paid]) => (
                   <tr key={label}>
                     <td style={{ padding: "10px 12px", borderBottom: "1px solid var(--line)", fontWeight: 700 }}>{label}</td>
@@ -179,7 +183,11 @@ export default function PdfToWordFreeVsPaidPage() {
             faster engines, better accuracy on poor scans, and batch
             processing built in. For a few pages, our free{" "}
             <Link href="/tools/pdf-to-word-ocr">PDF to Word (OCR)</Link>{" "}
-            handles it; for an archive, paid makes sense.
+            handles it — up to 50 MB per file, with the OCR engine (~15 MB)
+            downloading once on first use — but note its limits: recognition
+            is tuned for clear printed English, so handwriting and other
+            languages won&apos;t read well, and every result needs a
+            proofread. For an archive, paid makes sense.
           </p>
           <p>
             <strong>Round-trip fidelity.</strong> If the converted Word file
@@ -232,6 +240,22 @@ export default function PdfToWordFreeVsPaidPage() {
             to open the app they already have.
           </p>
 
+          <h2>The 5-minute test before you pay for anything</h2>
+          <p>
+            Don&apos;t decide from marketing pages — decide from one real
+            document. Take the messiest PDF you actually convert (a
+            two-column report, a table-heavy invoice, a scanned page) and
+            run it through the free in-browser converter first. If the text
+            comes out clean and editable, you&apos;re done — paying would
+            buy you nothing. If the tables are mangled, try Google Docs or
+            desktop Word next: both are free and reconstruct layout better
+            than text extraction. Only if the document still comes out wrong
+            in all three free routes should you look at a paid tool — and
+            then judge it on that same document, not on a demo file. Most
+            people discover at step one or two that they never needed to
+            pay at all.
+          </p>
+
           <h2>Our recommendation</h2>
           <p>
             Start free, always. For digital PDFs, try the in-browser{" "}
@@ -239,7 +263,10 @@ export default function PdfToWordFreeVsPaidPage() {
             first — ten seconds, nothing uploaded. For scans, use{" "}
             <Link href="/tools/pdf-to-word-ocr">PDF to Word (OCR)</Link>. If
             the layout comes out mangled and the document matters, try
-            Google Docs or desktop Word before spending a cent. Only reach
+            Google Docs or desktop Word before spending a cent. The full
+            step-by-step for each method is in our{" "}
+            <Link href="/blog/how-to-convert-pdf-to-word-free">how to convert
+            PDF to Word free</Link> guide. Only reach
             for a paid subscription when you&apos;re converting complex
             documents every week and the cleanup time is costing you real
             hours. And whatever you choose, prep the file first:{" "}

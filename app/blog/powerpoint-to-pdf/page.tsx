@@ -33,8 +33,16 @@ const faqs = [
     a: "Yes. In the export dialog, choose the Notes Pages layout (PowerPoint desktop: Options → Publish What → Notes Pages; Google Slides: File → Print settings → choose to include notes). Each slide prints with its notes below it — perfect for handouts.",
   },
   {
+    q: "Why is my exported PDF so big?",
+    a: "Almost always embedded images: a deck full of full-resolution photos exports to a PDF of similar size. Compress pictures inside PowerPoint first (Picture Format → Compress Pictures), or shrink the finished PDF with a compressor — but know that structural compression works best on text-heavy PDFs, while image-heavy or scanned PDFs barely shrink that way and need their images downsampled instead.",
+  },
+  {
     q: "Will animations and videos survive in the PDF?",
     a: "No. PDFs are static pages: animated builds become their final state, and embedded videos become a still frame (sometimes a broken icon). If motion matters, keep the PPTX. For a PDF, freeze the important frames as separate slides before exporting.",
+  },
+  {
+    q: "Can I export only some slides to PDF?",
+    a: "Yes. In PowerPoint's export dialog, open Options and under 'Publish what' choose 'Slides' with a range (for example slides 3–8) instead of 'All'. The same dialog lets you exclude hidden slides. In Google Slides, use File → Print and pick the page range instead.",
   },
   {
     q: "Why doesn't YATools have a PowerPoint to PDF tool?",
@@ -217,6 +225,21 @@ export default function PowerpointToPdfPage() {
             web version is the <em>safer</em> choice.
           </p>
 
+          <h2>Handouts: slides-only, or slides with notes?</h2>
+          <p>
+            The export dialog asks what to publish, and the right answer
+            depends on who gets the PDF. <strong>Slides only</strong> is for
+            audiences and archives — clean pages, nothing extra.{" "}
+            <strong>Notes Pages</strong> puts each slide above its speaker
+            notes, which is what reviewers, students, and anyone who missed
+            the talk actually wants. A third option, the handout grid
+            (several slides per page), saves paper for in-room handouts but
+            makes the text tiny on screen — use it for print, never for
+            email. Decide before you export: re-exporting a 60-slide deck
+            three times because the audience changed is the kind of
+            five-minute job that eats an afternoon.
+          </p>
+
           <h2>The print-to-PDF fallback</h2>
           <p>
             On any device, <strong>File → Print</strong> and choosing a PDF
@@ -269,6 +292,12 @@ export default function PowerpointToPdfPage() {
               <Link href="/tools/text-to-pdf">Text to PDF</Link> — need a title
               page or appendix from scratch? Build clean PDF pages right in
               your browser and merge them in.
+            </li>
+            <li>
+              <Link href="/tools/image-to-pdf">Image to PDF</Link> — have
+              photos, diagrams, or scanned handouts to attach? Bundle them
+              into PDF pages (A4 or Letter, your choice of margins) and
+              merge them behind the deck.
             </li>
             <li>
               <Link href="/blog/excel-to-pdf">Excel to PDF guide</Link> — the
