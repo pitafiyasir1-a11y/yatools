@@ -59,7 +59,7 @@ const faqs = [
   },
   {
     q: "Does resizing reduce file size?",
-    a: "Usually, yes — fewer pixels generally means a smaller file, especially with JPG or WebP output. The tool shows a live output-size estimate under the resized preview before you download, so there are no surprises. Pair it with the Image Compressor if you need the smallest possible file.",
+    a: "Usually, yes — fewer pixels generally means a smaller file, especially with JPG or WebP output. The tool shows a live output-size estimate before you download, so there are no surprises. Pair it with the Image Compressor if you need the smallest possible file.",
   },
   {
     q: "Will upscaling make my image look better?",
@@ -67,15 +67,15 @@ const faqs = [
   },
   {
     q: "How accurate is the live preview?",
-    a: "Pixel-accurate. The preview is the actual resized image rendered in your browser — the same render the download uses — so what you see side-by-side with the original is exactly what you get, including the file-size estimate.",
+    a: "Pixel-accurate. The preview is the actual resized image rendered in your browser — the same render the download uses — so what you see is exactly what you get, including the file-size estimate.",
+  },
+  {
+    q: "What presets are available?",
+    a: "Three groups: Screen (HD 1280 × 720, Full HD 1920 × 1080, 4K 3840 × 2160), Social (Instagram post 1080 × 1080, Instagram story 1080 × 1920, link preview 1200 × 630), and Web (blog 800 × 600, avatar 512 × 512). One click fills in both dimensions.",
   },
   {
     q: "Are my photos uploaded anywhere?",
     a: "Never. The whole resize happens in your browser with the canvas API — your images are never sent to a server, stored, or tracked.",
-  },
-  {
-    q: "How do I resize an image to exact dimensions?",
-    a: "Enter the target width and height, keep the aspect-ratio lock on to avoid stretching, and download — the output matches your numbers precisely.",
   },
 
 ];
@@ -116,13 +116,54 @@ export default function ImageResizerPage() {
         <SectionHead label="About this tool" title={<>About the <em>Image Resizer</em></>} />
         <div style={{ maxWidth: 780 }}>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
-            An image resizer changes a photo's dimensions to exactly what you need. Type the target width and height into this free online tool — or scale by percentage — and download the resized image in seconds. Bloggers fit images to their theme's content width, sellers meet marketplace dimension requirements, developers generate correctly sized assets, and anyone preparing a profile picture gets the exact pixels the platform asks for.
+            An image resizer changes a photo's dimensions to exactly what you need — and this one tells you the truth about the result before you download it. Type the target width and height, or tap a preset from the Screen, Social, or Web groups: Full HD 1920 × 1080, 4K 3840 × 2160, an Instagram post at 1080 × 1080, a story at 1080 × 1920, a link preview at 1200 × 630, a blog image at 800 × 600, or an avatar at 512 × 512. The aspect-ratio lock keeps your photo from stretching — change the width and the height follows — and the live preview shows the original next to the resized result, with the scale percentage and a file-size estimate. Our guide <a href="/blog/resize-image-online-free">how to resize an image online</a> covers the same workflow.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Resizing runs entirely in your browser on the canvas API, with high-quality smoothing, so your photos stay private. You choose the output format — PNG, JPG, or WebP — with a quality slider for JPG and WebP (85% by default); PNG is lossless and ignores the slider. One honest note: shrinking a large photo down always looks great, but enlarging a small one cannot invent detail — upscaling past the original size softens the image, and the tool says so plainly whenever you do it. Each side is capped at 8,000 pixels, which covers every screen and social size with room to spare. See the rest of our <a href="/image-tools">image tools</a> for what comes next — compressing, cropping, or converting the resized file.
           </p>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
-            The aspect-ratio lock keeps your photo from stretching: change the width and the height follows proportionally. The live preview shows the original next to the resized result as you type, so you can judge sharpness before downloading. One honest note: shrinking a large photo down always looks great, but enlarging a small one cannot invent detail — upscaling past the original size softens the image, and no resizer can fix that. All resizing happens in your browser, so your photos stay private.
+            When NOT to use this: if the dimensions are already right and only the file is too big, resizing will not help — <a href="/tools/image-compressor">Image Compressor</a> shrinks the file while keeping the same width and height. And if you need to cut part of the picture out rather than scale the whole thing, <a href="/tools/image-cropper">Image Cropper</a> is the tool for that job.
           </p>
         </div>
 
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead
+          label="Formats & limits"
+          title={<>What you can <em>resize</em></>}
+          sub="Straightforward limits, stated plainly."
+        />
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+            gap: 14,
+          }}
+        >
+          {[
+            {
+              t: "Input",
+              d: "Any image your browser can open — JPG, PNG, WebP, and more. The tool shows the original dimensions the moment you drop the file in.",
+            },
+            {
+              t: "Output formats",
+              d: "PNG, JPG, or WebP. JPG and WebP get a quality slider (85% by default); PNG is lossless, so the slider does not apply to it.",
+            },
+            {
+              t: "Size cap",
+              d: "Each side is capped at 8,000 pixels. 4K (3840 × 2160) presets are fully supported — the cap only bites on extreme poster-size outputs.",
+            },
+            {
+              t: "Live feedback",
+              d: "Side-by-side preview, scale percentage, and an output-size estimate before you download — plus an honest note if you are upscaling.",
+            },
+          ].map((c) => (
+            <div key={c.t} className="card" style={{ padding: 20 }}>
+              <h3 style={{ fontWeight: 800, fontSize: "1rem", marginBottom: 8 }}>{c.t}</h3>
+              <p style={{ color: "var(--text2)", fontSize: "0.9rem", lineHeight: 1.65 }}>{c.d}</p>
+            </div>
+          ))}
+        </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="How it works" title={<>Three steps to the <em>perfect size</em></>} />
@@ -182,39 +223,41 @@ export default function ImageResizerPage() {
         </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
-        <SectionHead label="Examples" title={<>Typical <em>use cases</em></>} />
+        <SectionHead
+          label="Use cases"
+          title={<>Typical <em>use cases</em></>}
+          sub="Four everyday jobs where exact pixels matter."
+        />
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
             gap: 14,
           }}
         >
-          <div className="code-window">
-            <div className="code-bar">
-              <span className="code-dot" style={{ background: "#ff5f57" }} />
-              <span className="code-dot" style={{ background: "#febc2e" }} />
-              <span className="code-dot" style={{ background: "#28c840" }} />
-              <span style={{ marginLeft: 8, color: "#8a887f", fontSize: "0.72rem" }}>og-image.txt</span>
+          {[
+            {
+              t: "Blog hero from a phone photo",
+              d: "A blogger's phone photo is 4032 × 3024 — far too big for a hero image. Lock on, set width to 1200, height follows at 900, download as JPG at 85% — the page loads in a flash.",
+            },
+            {
+              t: "Marketplace square photos",
+              d: "A seller lists a phone case and the marketplace wants square photos. With the lock on, the 1080 × 1080 Instagram-post preset turns every shot into a matching square in seconds.",
+            },
+            {
+              t: "Link preview that actually looks sharp",
+              d: "A writer's article shared with a blurry thumbnail. Resize the cover image to the 1200 × 630 link-preview preset and set it as the og:image — Facebook, X, and LinkedIn all show a crisp card.",
+            },
+            {
+              t: "One avatar, every app",
+              d: "A freelancer wants the same headshot on Fiverr, LinkedIn, and WhatsApp. The 512 × 512 avatar preset gives one square file that fits all three profile circles without re-cropping.",
+            },
+          ].map((c) => (
+            <div key={c.t} className="card" style={{ padding: 20 }}>
+              <h3 style={{ fontWeight: 800, fontSize: "1rem", marginBottom: 8 }}>{c.t}</h3>
+              <p style={{ color: "var(--text2)", fontSize: "0.9rem", lineHeight: 1.65 }}>{c.d}</p>
             </div>
-            <pre>{`Phone photo is 4032 × 3024 —
-far too big for a blog hero.
-Lock ON, set width to 1200 →
-height follows at 900. Download
-as JPG at 85% → loads in a flash.`}</pre>
-          </div>
-          <div className="code-window">
-            <div className="code-bar">
-              <span className="code-dot" style={{ background: "#ff5f57" }} />
-              <span className="code-dot" style={{ background: "#febc2e" }} />
-              <span className="code-dot" style={{ background: "#28c840" }} />
-              <span style={{ marginLeft: 8, color: "#8a887f", fontSize: "0.72rem" }}>marketplace.txt</span>
-            </div>
-            <pre>{`Selling a phone case: marketplace
-wants square photos. Keep the lock ON,
-set width to 1080 → height follows at
-1080. Batch done in seconds.`}</pre>
-          </div>
+          ))}
         </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
@@ -223,7 +266,7 @@ set width to 1080 → height follows at
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="Keep exploring" title={<>Related <em>tools</em></>} />
-        <RelatedTools slugs={["image-compressor", "image-converter", "image-cropper"]} />
+        <RelatedTools slugs={["image-compressor", "image-cropper", "image-converter"]} />
 
         <div style={{ marginTop: 48 }}>
           <ApiCta />

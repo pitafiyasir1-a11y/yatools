@@ -30,7 +30,7 @@ const tool: ToolDef = {
   badge: "Free",
   badgeColor: "green",
   api: null,
-  related: ["image-to-pdf", "image-compressor", "image-converter"],
+  related: ["image-to-pdf", "pdf-to-png-converter", "image-converter"],
 };
 
 function softwareAppJsonLd() {
@@ -71,6 +71,10 @@ const faqs = [
     a: "Pages render as white-background JPEGs at 92% quality. The 2× setting renders each page at double resolution, which stays crisp for presentations and prints. 3× is overkill for screens but useful if the image will be zoomed or printed large.",
   },
   {
+    q: "Why JPG instead of PNG?",
+    a: "JPG is the smaller, share-friendlier choice: at 92% quality a page photo compresses far smaller than a lossless PNG, so it uploads faster to chats, listings, and slides. The trade-off is that JPG is lossy and has no transparency — white backgrounds are baked in. If you need transparency or pixel-perfect quality, use PDF to PNG instead.",
+  },
+  {
     q: "Can I download all pages at once?",
     a: "Yes — the “Download all pages” button saves each page as its own JPG, one after another. Your browser may ask for permission when many downloads start; that's normal. (There's no ZIP option here, so each page is a separate file.)",
   },
@@ -85,10 +89,6 @@ const faqs = [
   {
     q: "My PDF has 200 pages. Will this work?",
     a: "It will, but expect it to take a while — pages render one by one on your device's main thread. For very long documents, try the 1× quality setting first; you can always re-render at higher quality.",
-  },
-  {
-    q: "How do I turn PDF pages into images?",
-    a: "Upload your PDF, preview the rendered pages, and download the ones you need as high-quality JPGs — individually or all together.",
   },
 
 ];
@@ -128,10 +128,13 @@ export default function PdfToJpgPage() {
         <SectionHead label="About this tool" title={<>About the <em>PDF to JPG</em></>} />
         <div style={{ maxWidth: 780 }}>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
-            Converting PDF to JPG turns every page of a document into a shareable image. Upload your PDF to this free online tool and each page renders as a high-quality JPG you can preview, download individually, or grab all at once. Designers extract pages for mockups, sellers turn catalog pages into listing images, students share single pages in chat apps, and anyone who needs a document page inside a presentation gets it without screenshots.
+            Converting PDF to JPG turns every page of a document into a shareable image. Upload your PDF to this free online tool and each page renders as a high-quality JPG you can preview, download individually, or grab all at once with “Download all pages” — each file named yourfile-page-1.jpg, page-2.jpg, and so on. Designers extract pages for mockups, sellers turn catalog pages into listing images, students share single pages in chat apps, and anyone who needs a document page inside a presentation gets it without screenshots.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Quality is a choice you make before rendering: 1× for quick previews, 2× for crisp screens and slides (the default, and the recommended setting), or 3× for print-sized images — each page rendered at 92% JPEG quality on a white background. Higher settings mean bigger files and slower rendering, so a 200-page document is best tried at 1× first. Text stays sharp because pages render at high resolution rather than thumbnail quality, and vector PDFs from Word, PowerPoint, or design tools stay crisp at any setting — though a blurry scan can only ever become a blurry JPG. The conversion runs entirely in your browser with pdf.js, so contracts, statements, and personal documents are never uploaded to a server. JPGs are ideal for sharing and embedding; the format is lossy and bakes in a white background, which is exactly why the files stay small. Find it with the rest of our <a href="/pdf-tools">PDF tools</a>.
           </p>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
-            Text stays sharp because pages render at high resolution rather than thumbnail quality, and you choose which pages to export instead of converting a 200-page document you do not need. The conversion runs entirely in your browser, so contracts, statements, and personal documents are never uploaded to a server. JPGs are ideal for sharing and embedding; if you need transparency or lossless quality, convert to PNG-flavored output through the image converter instead.
+            When NOT to use this: if you need transparency, or pixel-perfect lossless quality for print design work, JPG is the wrong format — <a href="/tools/pdf-to-png-converter">PDF to PNG</a> keeps every pixel exactly and preserves transparent areas. And if you need the whole document as one file rather than separate images, keep the PDF itself: converting a 200-page report into 200 pictures helps nobody.
           </p>
         </div>
 
@@ -156,7 +159,7 @@ export default function PdfToJpgPage() {
             },
             {
               t: "Output",
-              d: "One JPG per page at 92% quality with a white background, named yourfile-page-1.jpg, page-2.jpg, and so on.",
+              d: "One JPG per page at 92% quality with a white background, named yourfile-page-1.jpg, page-2.jpg, and so on. No ZIP — each page downloads as its own file.",
             },
             {
               t: "Quality levels",
@@ -209,19 +212,19 @@ export default function PdfToJpgPage() {
           {[
             {
               t: "Slides from PDFs",
-              d: "Drop a report page into PowerPoint or Google Slides as an image — no screenshot cropping, exact page layout preserved.",
+              d: "A teacher drops one page of a textbook PDF into PowerPoint as an image — no screenshot cropping, exact page layout preserved, text still sharp at 2×.",
             },
             {
               t: "Share on social media",
-              d: "Turn a certificate, poster, or infographic page into a JPG you can post on Instagram, Facebook, or WhatsApp status.",
+              d: "A designer turns the cover page of a portfolio PDF into a JPG and posts it on Instagram — a format the feed actually accepts, unlike a PDF attachment.",
             },
             {
               t: "Embed in chat & docs",
-              d: "Some chats and editors don't accept PDFs. A page-as-JPG pastes straight into WhatsApp, Discord, or a Word document.",
+              d: "A student needs one page of a past paper in a WhatsApp study group. A page-as-JPG pastes straight into the chat; the PDF would not preview at all.",
             },
             {
               t: "Quick previews",
-              d: "Render a 50-page document's pages as images to skim thumbnails fast, then download only the pages you actually need.",
+              d: "An editor renders a 50-page manuscript's pages as images to skim thumbnails fast, then downloads only the three pages that need a second look.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
@@ -237,7 +240,7 @@ export default function PdfToJpgPage() {
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="Keep exploring" title={<>Related <em>tools</em></>} />
-        <RelatedTools slugs={["image-to-pdf", "image-compressor", "image-converter"]} />
+        <RelatedTools slugs={["image-to-pdf", "pdf-to-png-converter", "image-converter"]} />
 
         <div style={{ marginTop: 48 }}>
           <ApiCta />

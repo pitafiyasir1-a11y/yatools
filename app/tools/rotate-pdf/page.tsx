@@ -74,6 +74,10 @@ const faqs = [
     a: "No. Rotation just changes each page's orientation flag — no recompression, no re-rendering. Text, images, and layout are byte-for-byte identical, only turned.",
   },
   {
+    q: "What if different pages need different directions?",
+    a: "Rotate in a few passes: fix the pages that need 90° clockwise first and download, then upload the corrected file and rotate the pages that need the other direction. Rotations stack, so two 90° clicks equal 180°.",
+  },
+  {
     q: "My scanned pages came out sideways. Will this fix them?",
     a: "That's exactly what this is for. Scanners often save pages in the wrong orientation; rotate them once and save a corrected copy. (If every page needs a different direction, rotate in a few passes.)",
   },
@@ -84,10 +88,6 @@ const faqs = [
   {
     q: "What if my PDF is password-protected?",
     a: "Encrypted PDFs can't be processed by the browser, so they're rejected. Open the file with its password and save an unlocked copy first, then rotate.",
-  },
-  {
-    q: "How do I fix a sideways PDF?",
-    a: "Upload it, select the sideways pages, rotate 90 degrees, and download — the fix is lossless and takes seconds.",
   },
 
 ];
@@ -127,10 +127,13 @@ export default function RotatePdfPage() {
         <SectionHead label="About this tool" title={<>About the <em>Rotate PDF</em></>} />
         <div style={{ maxWidth: 780 }}>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
-            Rotating a PDF fixes pages that came out sideways or upside-down — the classic scanned-document problem. Upload your PDF to this free online tool, rotate every page or just the selected ones by 90, 180, or 270 degrees, preview the result, and download the corrected file. Offices fix sideways scans before archiving, students straighten photographed notes, and anyone receiving a landscape-trapped document gets it readable in seconds.
+            Rotating a PDF fixes pages that came out sideways or upside-down — the classic scanned-document problem. Upload your PDF to this free online tool, rotate every page or just the selected ones by 90° clockwise, 90° counter-clockwise, or 180°, and download the corrected file. Rotations stack — two 90° clicks equal 180° — and you can target individual pages with numbers and ranges like 1, 3, 5-8 when only a few scans went wrong. Offices fix sideways scans before archiving, students straighten photographed notes, and anyone receiving a landscape-trapped document gets it readable in seconds. Our guide <a href="/blog/rotate-pdf-free">how to rotate a PDF free</a> shows the same fix on a real file.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Rotation here is lossless: pages are turned at the document level with pdf-lib, changing only each page's orientation flag rather than re-rendering anything, so text stays razor sharp and file size barely changes. If every page needs a different direction, rotate in a few passes — fix one set of pages, download, and rotate the next set. Everything runs in your browser, so your documents are never uploaded, and password-protected PDFs must be unlocked first, since the tool will not bypass document security. It sits with the rest of our <a href="/pdf-tools">PDF tools</a> for whatever the document needs next.
           </p>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
-            Rotation here is lossless: pages are turned at the document level rather than re-rendered, so text stays razor sharp and file size barely changes. You can rotate the whole document at once or target individual pages when only a few scans went wrong. Everything runs in your browser — your documents are never uploaded — and password-protected PDFs must be unlocked first, since the tool will not bypass document security.
+            When NOT to use this: if the problem is unwanted pages rather than wrong angles, rotating changes nothing — <a href="/tools/split-pdf">Split PDF</a> pulls out the pages you actually need. And rotation cannot fix a page whose text is itself upside-down inside the scan; it only turns the whole page, so a mis-scanned page still needs a fresh scan.
           </p>
         </div>
 
@@ -208,19 +211,19 @@ export default function RotatePdfPage() {
           {[
             {
               t: "Fix scanned documents",
-              d: "Scanner output often lands sideways or upside-down. Rotate once and save a corrected copy that reads normally.",
+              d: "An office assistant scans a 30-page contract and every page lands sideways. One 90° clockwise rotation on all pages, and the file reads normally for archiving.",
             },
             {
               t: "Mixed-orientation reports",
-              d: "Landscape charts mixed into a portrait report? Rotate just those pages so the whole document reads in one flow.",
+              d: "A student's report has three landscape charts mixed into portrait pages. She rotates just pages 8, 12, and 15 so the whole document reads in one flow.",
             },
             {
               t: "Phone photos to PDF",
-              d: "Photos taken in landscape mode can export portrait pages. Fix the orientation before sharing or printing.",
+              d: "A field worker photographs site notes in landscape and the PDF export turns them portrait. Rotate the affected pages 90° before sending the report to the office.",
             },
             {
               t: "Presentation handouts",
-              d: "Rotate wide slides back to landscape inside a handout PDF so they print at full size instead of shrunk.",
+              d: "A trainer's wide slides were saved as portrait pages in a handout PDF. Rotating them back to landscape lets them print at full size instead of shrunk.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>

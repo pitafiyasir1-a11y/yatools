@@ -30,7 +30,7 @@ const tool: ToolDef = {
   badge: "Free",
   badgeColor: "green",
   api: null,
-  related: ["qr-code-generator", "word-counter", "image-converter"],
+  related: ["qr-code-generator", "image-to-text", "image-converter"],
 };
 
 function softwareAppJsonLd() {
@@ -80,20 +80,16 @@ const faqs = [
     a: "Get closer so the code fills a good part of the frame, hold steady, and make sure it's evenly lit with no glare. Damaged or very tiny codes scan better from a screenshot than a shaky photo — zoom in and screenshot it first.",
   },
   {
-    q: "Is it free?",
-    a: "Yes — unlimited scans, no sign-up, no ads-in-your-face. Decoding runs on your device, so there's no server cost per scan.",
+    q: "Can it scan barcodes too?",
+    a: "No — this decodes QR codes only. Other barcode types (EAN, Code128, Data Matrix) are not supported, so upload only QR images. A barcode that looks like a QR code at a glance will simply return no result.",
   },
   {
     q: "Is my scanned data private?",
-    a: "Completely. The image is decoded inside your browser with the jsQR library. Your camera feed and photos are never uploaded, recorded, or stored anywhere.",
+    a: "Completely. The image is decoded inside your browser with the jsQR library. Your camera feed and photos are never uploaded, recorded, or stored anywhere, and the camera stops the moment you leave the camera tab.",
   },
   {
     q: "What can I do with the decoded text?",
-    a: "The decoded text or URL is shown in full with a one-click copy button. If it's a link, paste it into your browser; if it's Wi-Fi credentials or contact info, copy it into the right app.",
-  },
-  {
-    q: "How do I scan a QR code without installing an app?",
-    a: "Upload a photo of the code or allow camera access on this page — the code decodes instantly in your browser, no app needed.",
+    a: "The decoded text or URL is shown in full with a one-click copy button. If it's a link, paste it into your browser; if it's Wi-Fi credentials or contact info, copy it into the right app. Links are shown for you to open deliberately rather than auto-launched.",
   },
 
 ];
@@ -133,10 +129,13 @@ export default function QrScannerPage() {
         <SectionHead label="About this tool" title={<>About the <em>QR Code Scanner</em></>} />
         <div style={{ maxWidth: 780 }}>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
-            A QR code scanner reads the data hidden in those pixel squares — no app install required. Upload a photo containing a QR code or point your device's camera at one, and this free online tool decodes it instantly in your browser, revealing the link, text, Wi-Fi credentials, or contact card inside. It is the fastest way to open a QR link on a desktop, where phone cameras cannot help, or to decode a code from a screenshot someone sent you.
+            A QR code scanner reads the data hidden in those pixel squares — no app install required. Upload a photo containing a QR code or point your device's camera at one, and this free online tool decodes it instantly in your browser with the jsQR library, revealing the link, text, Wi-Fi credentials, or contact card inside. It is the fastest way to open a QR link on a desktop, where phone cameras cannot help, or to decode a code from a screenshot someone sent you. Our guide <a href="/blog/scan-qr-code-from-picture">how to scan a QR code from a picture</a> covers the image-upload flow in detail.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Decoding happens entirely on your device: the image is analyzed locally and nothing is uploaded, so scanning codes with personal or sensitive content stays private, and the camera stops the moment you leave the camera tab. The decoded text appears ready to copy, and links are shown for you to open deliberately rather than auto-launched — which matters when a code arrives in a suspicious email. One honest limit: this decodes QR codes only, not other barcode types like EAN, Code128, or Data Matrix. If a code will not scan, try a sharper photo, better lighting, or a tighter crop — damaged or extremely tiny codes defeat every scanner, and a screenshot zoomed in on the code often works where a shaky photo fails.
           </p>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
-            Decoding happens entirely on your device: the image is analyzed locally and nothing is uploaded, so scanning codes with personal or sensitive content stays private. If a code will not scan, try a sharper photo, better lighting, or a tighter crop around the code — damaged or extremely tiny codes defeat every scanner. The decoded text appears ready to copy, and links are shown for you to open deliberately rather than auto-launched.
+            When NOT to use this: if you need to create a code rather than read one, <a href="/tools/qr-code-generator">QR Code Generator</a> builds it for you — this scanner only decodes. And if the code in front of you is a barcode on a product rather than a square QR code, no setting here will read it.
           </p>
         </div>
 
@@ -161,7 +160,7 @@ export default function QrScannerPage() {
             },
             {
               t: "Live camera",
-              d: "Uses your device camera with your permission. Works best with the code filling a good part of the frame, steady and glare-free.",
+              d: "Uses your device camera with your permission. Point at the code, hit “Scan this frame”, and the result appears instantly. Works best with the code filling a good part of the frame, steady and glare-free.",
             },
             {
               t: "QR codes only",
@@ -214,19 +213,19 @@ export default function QrScannerPage() {
           {[
             {
               t: "Codes in screenshots",
-              d: "A QR code inside a screenshot, PDF, or document your camera can't reach? Upload it and decode without printing.",
+              d: "A friend sends a screenshot of a Wi-Fi QR code in a chat. Instead of printing it or pointing a second phone at the screen, she uploads the screenshot and copies the password straight out.",
             },
             {
               t: "Desktop scanning",
-              d: "No phone handy — or the code is on your phone's own screen? Scan it on your desktop with the camera tab.",
+              d: "A QR code arrives by email on a laptop with no phone handy — or the code is on the phone's own screen. The live camera tab scans it from the laptop's webcam.",
             },
             {
               t: "Check before you scan",
-              d: "Suspicious code in an email? Decode it here first to see where the link actually points before opening it.",
+              d: "A suspicious QR code arrives in an email claiming to be a parcel delivery. The owner decodes it here first and sees it points to a lookalike login page — and never opens it.",
             },
             {
               t: "Copy long URLs",
-              d: "QR-encoded links can be long and typo-prone. Decode once, copy exactly, and paste it where it belongs.",
+              d: "A conference poster hides a 90-character registration link behind a QR code. Decode once, copy exactly, and paste it into the browser — no typo-prone retyping.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
@@ -242,7 +241,7 @@ export default function QrScannerPage() {
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="Keep exploring" title={<>Related <em>tools</em></>} />
-        <RelatedTools slugs={["qr-code-generator", "image-converter", "word-counter"]} />
+        <RelatedTools slugs={["qr-code-generator", "image-to-text", "image-converter"]} />
 
         <div style={{ marginTop: 48 }}>
           <ApiCta />

@@ -30,7 +30,7 @@ const tool: ToolDef = {
   badge: "Free",
   badgeColor: "green",
   api: null,
-  related: ["text-to-pdf", "pdf-to-jpg", "merge-pdf", "image-to-text", "image-compressor"],
+  related: ["text-to-pdf", "pdf-to-jpg", "merge-pdf"],
 };
 
 function softwareAppJsonLd() {
@@ -91,14 +91,6 @@ const faqs = [
     q: "Can I scan multiple pages into one PDF?",
     a: "Yes. Scan each page with your phone camera — on iPhone use the Notes app, tap the camera icon and choose Scan Documents; on Android use Google Drive's Scan option or your camera app's scan mode — save the scans as images, upload them here in order, and download one combined PDF. No app install or sign-up needed.",
   },
-  {
-    q: "How do I combine multiple JPGs into one PDF?",
-    a: "Upload all your images, drag them into order, pick page size and orientation, and convert — they merge into a single PDF document.",
-  },
-  {
-    q: "How do I scan multiple pages into one PDF?",
-    a: "Photograph or scan each page with your phone, upload all the images here in page order, and convert — every photo becomes one page of a single PDF. It's a free multi-page scanner alternative with no app to install and no sign-up; fit-to-image page size keeps scans at their exact dimensions, and your images never leave your device.",
-  },
 
 ];
 
@@ -137,10 +129,13 @@ export default function ImageToPdfPage() {
         <SectionHead label="About this tool" title={<>About the <em>Image to PDF</em></>} />
         <div style={{ maxWidth: 780 }}>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
-            An image to PDF converter bundles your photos into a single, properly paginated document. Upload JPG, PNG, or WebP images to this free online tool, arrange them in the order you want, choose the page size, orientation, and margins, and download one clean PDF. Students compile scanned assignment pages, professionals assemble photo documentation, travelers merge boarding passes and bookings, and artists build simple portfolios — all without desktop software. It is also the simplest way to scan multiple pages into one PDF: photograph each page with your phone, upload the scans, and download a single document — handy for receipts, forms, notes, and job or visa applications.
+            An image to PDF converter bundles your photos into a single, properly paginated document — one image per page, in the order you choose. Upload JPG, PNG, or WebP images to this free online tool, arrange them with the arrow buttons, choose the page size, orientation, and margins, and download one clean PDF. It is also the simplest way to scan multiple pages into one PDF: photograph each page with your phone, upload the scans, and download a single document — handy for receipts, forms, notes, and job or visa applications. Students compile scanned assignment pages, professionals assemble photo documentation, travellers merge boarding passes and bookings, and artists build simple portfolios — all without desktop software.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Each image is scaled to fit its page without distortion and never upscaled beyond its own pixels, so the output looks no worse than the original photo. JPEGs embed at 92% quality while PNG and WebP stay lossless as PNG, and “fit to image” makes every page exactly the size of its photo for scans that must not be cropped or scaled. Orientation can be portrait, landscape, or auto — auto matches each image's own shape — and margins come in none, small, and large. The preview shows exactly how the final PDF will look, so margins and orientation are never a surprise. Because the PDF is assembled entirely in your browser with jsPDF, your photos are never uploaded to a server — handy for IDs, receipts, and anything personal. The output is a standard PDF that opens everywhere, alongside the rest of our <a href="/pdf-tools">PDF tools</a>.
           </p>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
-            Each image gets its own page by default, scaled to fit without distortion, and you can reorder pages by dragging before converting. The preview shows exactly how the final PDF will look, so margins and orientation are never a surprise. Because the PDF is assembled entirely in your browser, your photos are never uploaded to a server — handy for IDs, receipts, and anything personal. The output is a standard PDF that opens everywhere.
+            When NOT to use this: if you already have a PDF and need the pages back out as images, this tool runs the wrong way — <a href="/tools/pdf-to-jpg">PDF to JPG</a> turns each page into a picture instead. And if your source is typed text rather than photos, <a href="/tools/text-to-pdf">Text to PDF</a> builds a proper typeset document with headings and page numbers instead of one photo per page.
           </p>
         </div>
 
@@ -165,7 +160,7 @@ export default function ImageToPdfPage() {
             },
             {
               t: "Output",
-              d: "A standard .pdf: A4 or Letter pages, or “fit to image” for pages that match each photo exactly.",
+              d: "A standard .pdf: A4 or Letter pages, or “fit to image” for pages that match each photo exactly. Orientation is portrait, landscape, or auto per image.",
             },
             {
               t: "Quality",
@@ -217,20 +212,20 @@ export default function ImageToPdfPage() {
         >
           {[
             {
-              t: "Phone scans of documents",
-              d: "Photographed receipts, certificates, or ID cards become one tidy PDF you can attach to emails and forms.",
+              t: "Visa application packet",
+              d: "An applicant photographs her passport, bank statement, and invitation letter, uploads the scans in order, and downloads one PDF to attach to the visa portal — no scanner, no app.",
             },
             {
-              t: "Portfolio & assignments",
-              d: "Students and designers: bundle artwork photos or assignment pages into a single file for submission.",
+              t: "Assignment pages from a notebook",
+              d: "A student photographs six handwritten assignment pages, orders the thumbnails, picks A4 portrait, and submits a single PDF instead of six loose photos.",
             },
             {
-              t: "Photo albums",
-              d: "Turn event photos into a shareable PDF album that anyone can open — no photo app required on the other end.",
+              t: "Signed paperwork, filed same day",
+              d: "A shop owner photographs each signed page of a supplier contract, exports one PDF with fit-to-image pages, and emails it to the other party within minutes.",
             },
             {
-              t: "Signed paperwork",
-              d: "Photograph each signed page of a contract, order them, and export a single PDF to file or send to the other party.",
+              t: "Photo album anyone can open",
+              d: "A family turns event photos into a shareable PDF album — one photo per page — that grandparents can open on any phone without a photo app.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
