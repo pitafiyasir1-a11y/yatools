@@ -34,7 +34,7 @@ function softwareAppJsonLd(t: ToolDef) {
 export const metadata = pageMeta({
   title: "Audio to Text Free Online — Transcribe Audio to Text Converter",
   description:
-    "Transcribe audio to text free online — upload MP3, WAV, or M4A, paste a YouTube link, or dictate with your mic. Fast, private, no sign-up. Try it now!",
+    "Transcribe YouTube videos to text free online — paste a link and get a transcript with timestamps. Mic dictation works in your browser too. File upload is currently unavailable. No sign-up. Try it now!",
   path: "/tools/audio-to-text",
   keywords: [
     "audio to text",
@@ -51,8 +51,8 @@ export const metadata = pageMeta({
 
 const STEPS = [
   {
-    title: "Upload your audio",
-    text: "Choose an MP3, WAV, M4A, OGG or FLAC file up to 25 MB — paste a YouTube link instead, or dictate with your microphone.",
+    title: "Paste a YouTube link",
+    text: "Use the YouTube link tab — paste a youtube.com or youtu.be URL and the video's audio is fetched and transcribed. This is the working path right now.",
   },
   {
     title: "Pick language & model",
@@ -65,83 +65,73 @@ const STEPS = [
 ];
 
 const LIMITS: [string, string][] = [
-  ["Accepted files", "MP3, WAV, M4A, OGG, FLAC (audio/*)"],
-  ["YouTube", "Paste a youtube.com or youtu.be link — the audio is fetched and transcribed"],
+  ["YouTube (works now)", "Paste a youtube.com or youtu.be link — the audio is fetched and transcribed"],
+  ["File upload", "Currently unavailable — the upstream service rejects uploads. Use the YouTube link or mic dictation instead."],
+  ["Accepted files", "MP3, WAV, M4A, OGG, FLAC — when upload returns, max 25 MB per file"],
   ["Max file size", "25 MB per upload"],
   ["Models", "Turbo (fast) · Accurate (more careful) · English (tuned for English)"],
   ["Languages", "Auto-detect, English, Urdu, Arabic, Hindi, Spanish, French"],
   ["Timestamps", "Optional SRT subtitle file"],
   ["Translate", "Optional one-step translation of any transcript to English"],
+  ["Mic dictation", "Browser speech recognition (Chrome/Edge) — nothing is uploaded"],
   [
     "Processing",
-    "Synchronous — about a minute max. Very long audio can time out; split it into shorter clips",
+    "About a minute max. Very long audio can time out; split it into shorter clips",
   ],
 ];
 
 const USE_CASES = [
   {
-    title: "Lecture notes",
-    text: "Turn recorded lectures into searchable text you can study from.",
+    title: "Lecture notes from YouTube",
+    text: "A student finds a two-hour physics lecture on YouTube the night before an exam. She pastes the link and searches the transcript for 'thermodynamics' instead of scrubbing through the video.",
   },
   {
-    title: "Interviews",
-    text: "Transcribe interviews for articles, research, or podcast show notes.",
+    title: "Interview quotes for an article",
+    text: "A campus journalist records a 20-minute interview, uploads the video to YouTube as unlisted, and transcribes it here — then lifts exact quotes instead of replaying the recording five times.",
   },
   {
-    title: "Voice messages",
-    text: "Convert long voice notes into text you can skim, quote, and save.",
+    title: "Podcast show notes",
+    text: "A podcaster publishes each episode as a video, transcribes it with timestamps, and turns the SRT output into captions and a written summary for listeners who prefer reading.",
   },
   {
-    title: "Meeting records",
-    text: "Keep written records of meetings without typing everything out.",
-  },
-  {
-    title: "Video captions",
-    text: "Generate an SRT file to caption your videos.",
+    title: "Voice notes, dictated live",
+    text: "A field researcher with no audio file to upload opens the dictation tab and speaks her observations straight into the microphone — the browser transcribes as she talks, and she copies the text into her report.",
   },
 ];
 
 const FAQS = [
   {
-    q: "Is audio transcription free?",
-    a: "Yes. Upload a file and get your transcript without signing up or paying anything.",
+    q: "Why does file upload fail right now?",
+    a: "File upload is currently broken: the upstream service rejects uploads, so the tool returns an error instead of a transcript — this has been the case since November 2026. Use the YouTube link tab, which works, or the microphone dictation tab.",
+  },
+  {
+    q: "Can I transcribe a YouTube video to text for free?",
+    a: "Yes — this is the reliable way to use the tool right now. Paste the video URL in the YouTube link tab and the audio is fetched and transcribed automatically. Only transcribe videos you have the right to use.",
   },
   {
     q: "Which languages are supported?",
-    a: "Auto-detect plus English, Urdu, Arabic, Hindi, Spanish and French. Pick a language for better accuracy, or leave it on auto-detect.",
+    a: "Auto-detect plus English, Urdu, Arabic, Hindi, Spanish and French. Pick a language for better accuracy, or leave it on auto-detect. You can also translate any transcript to English in one step.",
   },
   {
     q: "What is the difference between Turbo, Accurate, and English?",
     a: "Turbo returns your transcript faster. Accurate spends more time for a more careful result, which helps with difficult or noisy audio. English is tuned specifically for English-language audio.",
   },
   {
-    q: "My file timed out — what now?",
-    a: "Very long recordings can exceed the processing window. Split the audio into shorter clips and transcribe each one separately.",
+    q: "My transcription timed out — what now?",
+    a: "Very long recordings can exceed the processing window. Split the audio into shorter clips and transcribe each one separately — or, for a YouTube video, try a shorter video.",
   },
   {
     q: "Can I dictate with my microphone instead?",
-    a: "Yes — switch to the dictation tab. It uses your browser's built-in speech recognition, so it works in Chrome and Edge (not Firefox), and nothing is uploaded.",
+    a: "Yes — switch to the dictation tab. It uses your browser's built-in speech recognition, so it works in Chrome and Edge (not Firefox), and nothing is uploaded. It transcribes as you speak — the best fallback while file upload is down.",
   },
   {
-    q: "Can I transcribe a YouTube video?",
-    a: "Yes — switch to the YouTube link tab and paste the video URL. The video's audio is fetched and transcribed automatically. Only transcribe videos you have the right to use.",
-  },
-  {
-    q: "Do you keep my audio?",
-    a: "No. Files are processed in real time and never stored on our servers.",
-  },
-  {
-    q: "Can I transcribe a YouTube video to text for free?",
-    a: "Yes. Paste the YouTube link and the tool pulls the video's audio and transcribes it — handy for lectures, interviews, and podcasts published as video.",
-  },
-  {
-    q: "What audio file formats can I transcribe?",
-    a: "MP3, WAV, and M4A are all supported. If your recording is in another format, convert it first or use the microphone dictation mode to speak the content directly.",
+    q: "Can I get captions for my video?",
+    a: "Yes. Enable timestamps before transcribing and download the result as an .srt subtitle file, which you can attach to the video on YouTube or in an editor.",
   },
 
 ];
 
-const RELATED_SLUGS: string[] = ["text-to-speech", "text-to-pdf", "image-to-text"];
+const RELATED_SLUGS: string[] = ["text-to-speech", "whatsapp-voice-note-to-text", "image-to-text"];
 
 export default function AudioToTextPage() {
   return (
@@ -195,7 +185,7 @@ export default function AudioToTextPage() {
         <h1 className="hero-title mt-4">
           Free Audio to <em>Text</em> Online
         </h1>
-        <p className="sec-sub mx-auto mt-4">A free audio to text converter: upload a recording, paste a YouTube link, or dictate live — get accurate transcripts in minutes.</p>
+        <p className="sec-sub mx-auto mt-4">A free audio to text converter: paste a YouTube link to transcribe a video&apos;s audio, or dictate live with your mic — get accurate transcripts in minutes. File upload is currently unavailable.</p>
       </header>
 
       <section className="card p-5 sm:p-8 md:p-10" aria-label="Transcription tool">
@@ -216,10 +206,13 @@ export default function AudioToTextPage() {
         </h2>
         <div className="card p-6 mt-6">
           <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            An audio to text converter turns spoken words into written text you can edit, search, and share. Upload an MP3, WAV, or M4A recording and this free online transcription tool converts it to text automatically — or skip the file entirely and paste a YouTube link to transcribe a video's audio straight from the page. Students transcribe lectures, journalists turn interviews into quotable copy, podcasters generate show notes, and creators make captions from voice notes, all without installing software or creating an account.
+            An audio to text converter turns spoken words into written text you can edit, search, and share — and the way to use this one right now is the YouTube link tab. Paste a youtube.com or youtu.be link and the video&apos;s audio is fetched and transcribed automatically, with three models: Turbo for speed, Accurate for difficult audio, and English, tuned for English speech. Students transcribe lectures, journalists turn interviews into quotable copy, and podcasters generate show notes and SRT captions — all without installing software or creating an account. Browse the rest of the audio workflow on the <Link href="/audio-tools">audio tools hub</Link>.
           </p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            Choose between Turbo, Accurate, and English transcription modes depending on whether you need speed or precision, and if the cloud transcription service is ever temporarily unavailable, a built-in microphone dictation mode keeps you working right in the browser. Long files can take several minutes and very large uploads may time out — splitting a two-hour recording into parts is the reliable workaround. Your audio is processed for transcription and never kept or shared.
+            One honest limitation: file upload is currently broken — the upstream transcription service rejects uploads, so an MP3 or WAV dropped into the upload tab returns an error instead of a transcript. Until that path is fixed, don&apos;t plan a workflow around it: use the YouTube tab for published videos, or the microphone dictation tab, which runs on your browser&apos;s built-in speech recognition in Chrome and Edge and uploads nothing at all. Seven languages are supported — auto-detect plus English, Urdu, Arabic, Hindi, Spanish, and French — with optional one-step translation to English. Long recordings can time out, so split a two-hour recording into parts; your audio is never kept or shared.
+          </p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
+            When NOT to use this: if you need a word-perfect transcript of a noisy, multi-speaker recording for legal or medical records, no automatic transcriber is the right tool — get a human transcriptionist. And if what you actually need is the reverse direction, spoken audio from written text, use the <Link href="/tools/text-to-speech">Text to Speech</Link> tool instead.
           </p>
         </div>
       </section>

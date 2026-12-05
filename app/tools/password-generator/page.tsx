@@ -30,14 +30,14 @@ function softwareAppJsonLd() {
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Web",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    description: "Generate strong random passwords free online with crypto-grade randomness. Custom length, symbols, and memorable options. Nothing stored, ever. Try now!",
+    description: "Generate strong random passwords free online with crypto-grade randomness. Custom length and character sets. Nothing stored, ever. Try now!",
   };
 }
 
 export const metadata = pageMeta({
   title: "Random Password Generator — Free, Strong & Secure Online",
   description:
-    "Generate strong random passwords free online with crypto-grade randomness. Custom length, symbols, and memorable options. Nothing stored, ever. Try now!",
+    "Generate strong random passwords free online with crypto-grade randomness. Custom length and character sets. Nothing stored, ever. Try now!",
   path: "/tools/password-generator",
   keywords: [
     "random password generator",
@@ -60,15 +60,19 @@ const faqs = [
   },
   {
     q: "What do the strength labels mean?",
-    a: "Strength is estimated from entropy: password length × log₂ of the possible-character pool. Under 40 bits is Weak, 60+ is Good, and 100+ bits (e.g. 16+ characters from all four sets) is Excellent — far beyond what brute force can touch.",
+    a: "Strength is estimated from entropy: password length × log₂ of the possible-character pool. Under 40 bits is Weak, under 60 is Fair, under 80 is Good, under 100 is Strong, and 100+ bits (e.g. 16+ characters from all four sets) is Excellent.",
   },
   {
     q: "What length should I use?",
-    a: "16 characters from all four sets (≈105 bits of entropy) is a strong default for important accounts. For Wi-Fi or shared secrets people must type, 12 characters without ambiguous symbols is a good balance. Longer is always better if a password manager fills it in.",
+    a: "16 characters from all four sets (≈104 bits of entropy) is a strong default for important accounts. For Wi-Fi or secrets people must type, 12 characters without symbols is a good balance. Longer is always better if a password manager fills it in.",
   },
   {
     q: "Should I use the symbols option?",
-    a: "Yes when the site allows it — symbols expand the character pool from 62 to 88+ characters, adding roughly 8 bits of entropy at the same length. Some older systems reject certain symbols; if a site complains, regenerate without symbols.",
+    a: "Yes when the site allows it — symbols expand the character pool from 62 to 89 characters, adding roughly 8 bits of entropy at the same length. Some older systems reject certain symbols; if a site complains, regenerate without them.",
+  },
+  {
+    q: "Why would I exclude ambiguous characters?",
+    a: "The letters I and l, the digit 1, and the letter O and digit 0 look identical in many fonts. If a password will be printed or read aloud, excluding them (the Il1O0 option) prevents mistyped logins — at a tiny cost in entropy, since the pool only shrinks by five characters.",
   },
   {
     q: "How do I create a strong random password for free?",
@@ -114,38 +118,22 @@ export default function PasswordGeneratorPage() {
         <SectionHead label="About this tool" title={<>About the <em>Password Generator</em></>} />
         <div style={{ maxWidth: 780 }}>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
-            A password generator creates truly random passwords that no human would ever invent — and that is exactly the point. This free online tool uses your browser's cryptographic random number generator, the same grade of randomness operating systems use for security keys, to build passwords of any length with uppercase, lowercase, numbers, and symbols. Use a unique 16-plus-character password for every account and a password manager to remember them; that single habit defeats the vast majority of account-takeover attacks.
+            A password generator creates truly random passwords that no human would ever invent — and that is exactly the point. This free online tool uses your browser&apos;s cryptographic random number generator, crypto.getRandomValues, with rejection sampling so no character is favoured, to build passwords from 6 to 64 characters long. Pick any combination of uppercase, lowercase, digits, and 27 symbols, and every set you select is guaranteed to appear at least once. The default 16-character password from all four sets carries about 104 bits of entropy, with a live strength meter.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Length matters more than cleverness: a 20-character lowercase-only password (~94 bits) beats an 8-character mixed one (~53 bits), because every extra character multiplies the guessing effort. The habit that matters most is uniqueness — use a different random password for every account and keep them in a password manager, so one site&apos;s breach never unlocks the rest. Generation happens entirely on your device: nothing is sent, logged, or stored. Find more utilities like this on the <a href="/developer-tools">developer tools hub</a>.
           </p>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
-            The strength meter labels each password so you can see the difference length makes — every extra character multiplies the guessing effort enormously. Prefer something typable? The memorable mode builds pronounceable passwords that are easier to dictate over the phone. Generation happens entirely on your device: your passwords are never sent anywhere, never logged, and never stored, which is precisely how a password tool should behave.
+            When NOT to use this: if the password has to be read aloud or typed from a printed slip — a guest Wi-Fi password, for example — don&apos;t generate a 20-character string full of symbols. Generate a 12-character password with symbols off and ambiguous characters excluded, then turn it into a scannable code with the <a href="/tools/qr-code-generator">QR Code Generator</a>. This tool can&apos;t tell you whether a password you already use has leaked — if you get a breach notice, generate a fresh unique password here and never reuse the old one.
           </p>
         </div>
 
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
-        <SectionHead label="How it works" title={<>Three steps to a <em>strong password</em></>} />
-        <Steps
-          steps={[
-            {
-              title: "Set length & sets",
-              text: "Drag the slider (6–64 characters) and toggle uppercase, lowercase, digits, and symbols. Excluding ambiguous characters is optional.",
-            },
-            {
-              title: "Generate",
-              text: "Each password uses crypto-grade randomness with no modulo bias, and always includes at least one character from every set you selected.",
-            },
-            {
-              title: "Copy & store",
-              text: "Copy it into a password manager. Never reuse passwords across sites — a breach on one site shouldn't unlock the rest.",
-            },
-          ]}
-        />
-
-        <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead
-          label="Good to know"
-          title={<>How <em>strength</em> works</>}
-          sub="Honest numbers, not marketing — what actually makes a password hard to crack."
+          label="Formats & limits"
+          title={<>What you can <em>generate</em></>}
+          sub="Straightforward limits, stated plainly."
         />
         <div
           style={{
@@ -157,7 +145,7 @@ export default function PasswordGeneratorPage() {
           {[
             {
               t: "Entropy, not cleverness",
-              d: "Strength = length × log₂(pool size). A random 16-character password from all sets has ~105 bits of entropy — no pattern to guess, no dictionary to try. That's what the meter measures.",
+              d: "Strength = length × log₂(pool size). A random 16-character password from all four sets has ~104 bits of entropy — no pattern to guess, no dictionary to try. That's what the meter measures.",
             },
             {
               t: "Length beats complexity",
@@ -180,41 +168,60 @@ export default function PasswordGeneratorPage() {
         </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
-        <SectionHead label="Examples" title={<>Sensible <em>defaults</em></>} />
+        <SectionHead label="How it works" title={<>Three steps to a <em>strong password</em></>} />
+        <Steps
+          steps={[
+            {
+              title: "Set length & sets",
+              text: "Drag the slider (6–64 characters) and toggle uppercase, lowercase, digits, and symbols. Excluding ambiguous characters is optional.",
+            },
+            {
+              title: "Generate",
+              text: "Each password uses crypto-grade randomness with no modulo bias, and always includes at least one character from every set you selected.",
+            },
+            {
+              title: "Copy & store",
+              text: "Copy it into a password manager. Never reuse passwords across sites — a breach on one site shouldn't unlock the rest.",
+            },
+          ]}
+        />
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead
+          label="Use cases"
+          title={<>When a fresh password <em>matters</em></>}
+          sub="One unique password per account — starting with these."
+        />
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
             gap: 14,
           }}
         >
-          <div className="code-window">
-            <div className="code-bar">
-              <span className="code-dot" style={{ background: "#ff5f57" }} />
-              <span className="code-dot" style={{ background: "#febc2e" }} />
-              <span className="code-dot" style={{ background: "#28c840" }} />
-              <span style={{ marginLeft: 8, color: "#8a887f", fontSize: "0.72rem" }}>important-accounts.txt</span>
+          {[
+            {
+              t: "A brand-new email account",
+              d: "Someone creating their first Gmail account generates a 20-character password from all four sets and saves it in a password manager — the inbox that resets every other account deserves the strongest lock of all.",
+            },
+            {
+              t: "A café's guest Wi-Fi",
+              d: "A café owner needs a guest Wi-Fi password people can type first time. She generates a 12-character password with symbols off and ambiguous characters excluded, prints it on the counter card, and changes it every few months.",
+            },
+            {
+              t: "After a breach notice",
+              d: "A user gets an email saying his password appeared in a data breach. Instead of tweaking one letter of the old password, he generates a fresh unique 16-character replacement — and checks whether the old one was reused anywhere else.",
+            },
+            {
+              t: "A weekend housesitter",
+              d: "Parents going away for the weekend share the streaming login with the housesitter. They generate a readable 12-character password for the stay, then change it the day they return — the sitter never keeps access.",
+            },
+          ].map((c) => (
+            <div key={c.t} className="card" style={{ padding: 20 }}>
+              <h3 style={{ fontWeight: 800, fontSize: "1rem", marginBottom: 8 }}>{c.t}</h3>
+              <p style={{ color: "var(--text2)", fontSize: "0.9rem", lineHeight: 1.65 }}>{c.d}</p>
             </div>
-            <pre>{`Length: 20 · all four sets on
-≈ 131 bits of entropy → Excellent
-
-Use for: email, banking, cloud,
-password manager master password.`}</pre>
-          </div>
-          <div className="code-window">
-            <div className="code-bar">
-              <span className="code-dot" style={{ background: "#ff5f57" }} />
-              <span className="code-dot" style={{ background: "#febc2e" }} />
-              <span className="code-dot" style={{ background: "#28c840" }} />
-              <span style={{ marginLeft: 8, color: "#8a887f", fontSize: "0.72rem" }}>shared-secrets.txt</span>
-            </div>
-            <pre>{`Length: 12 · symbols off,
-exclude ambiguous on
-≈ 71 bits → Good, easy to read out
-
-Use for: Wi-Fi, shared docs,
-temporary access codes.`}</pre>
-          </div>
+          ))}
         </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
@@ -223,7 +230,7 @@ temporary access codes.`}</pre>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="Keep exploring" title={<>Related <em>tools</em></>} />
-        <RelatedTools slugs={["qr-code-generator", "base64-encoder-decoder", "word-counter"]} />
+        <RelatedTools slugs={["qr-code-generator", "base64-encoder-decoder", "jwt-decoder"]} />
 
         <div style={{ marginTop: 48 }}>
           <ApiCta />
