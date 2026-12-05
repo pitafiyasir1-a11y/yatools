@@ -51,33 +51,32 @@ export const metadata = pageMeta({
 const faqs = [
   {
     q: "Which cases are supported?",
-    a: "Nine: UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, kebab-case, and aLtErNaTiNg. Pick a chip and the result updates live as you type.",
-  },
+    a: "Nine: UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, kebab-case, and aLtErNaTiNg. Pick a chip and the result updates live as you type — there is no convert button to press.",
+  }
   {
-    q: "How does Title Case handle small words?",
-    a: "This converter capitalizes the first letter of every word (AP-style exceptions like “and”/“the” are not applied). For headlines that need strict style-guide casing, review the result once — it takes seconds.",
-  },
+    q: "How does Title Case actually work here?",
+    a: "It lowercases the whole text first, then capitalizes the first letter of every word — including small words like “and” and “the”. There are no style-guide exceptions, so “the lord of the rings” becomes “The Lord Of The Rings”. For headlines that need strict AP or Chicago casing, review the result once — it takes seconds.",
+  }
   {
-    q: "What's the difference between camelCase and PascalCase?",
-    a: "Both smash words together with each word capitalized, except the first: camelCase starts lowercase (used for JavaScript variables and functions), PascalCase starts uppercase (used for classes and components).",
-  },
+    q: "What’s the difference between camelCase and PascalCase?",
+    a: "Both smash words together with each word capitalized, except the first: camelCase starts lowercase (used for JavaScript variables and functions), PascalCase starts uppercase (used for classes and components). Both lowercase the rest of each word, so NASA becomes Nasa inside a camelCase or PascalCase name — restore acronyms by hand afterwards.",
+  }
   {
     q: "When would I use snake_case or kebab-case?",
     a: "snake_case is the convention for Python variables, database columns, and file names. kebab-case is standard for URLs, CSS classes, and HTML attributes. Converting by hand is error-prone — paste and convert instead.",
-  },
+  }
+  {
+    q: "What happens to acronyms and numbers?",
+    a: "Conversion is deterministic and lowercases word interiors: NASA becomes Nasa in Title Case, camelCase, and PascalCase, while UPPERCASE and lowercase change the letters but keep the meaning obvious. Numbers and punctuation pass through untouched. One review pass after converting catches every acronym worth restoring.",
+  }
   {
     q: "Is my text private?",
     a: "Yes. Conversion runs entirely in your browser — nothing is uploaded or stored, so proprietary code and unpublished drafts stay on your device.",
-  },
-  {
-    q: "How do I convert text to uppercase online?",
-    a: "Paste your text, hit the UPPERCASE button, and copy the result — the whole block converts instantly with no sign-up.",
-  },
+  }
   {
     q: "Can I convert variable names to snake_case or kebab-case?",
-    a: "Yes. Paste identifiers like myVariableName and convert to snake_case for Python or kebab-case for CSS classes and URLs — the converter handles the word boundaries for you.",
-  },
-
+    a: "Yes. Paste identifiers like myVariableName and convert to snake_case for Python or kebab-case for CSS classes and URLs — the converter handles the word boundaries for you. It splits words on anything that is not a letter or digit, so “userProfileData”, “user-profile-data”, and “user profile data” all convert cleanly.",
+  }
 ];
 
 export default function CaseConverterPage() {
@@ -115,12 +114,9 @@ export default function CaseConverterPage() {
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="About this tool" title={<>About the <em>Case Converter</em></>} />
         <div style={{ maxWidth: 780 }}>
-          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
-            A case converter switches your text between naming and formatting styles in one click. Paste any text into this free online tool and convert it to UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, kebab-case, or CONSTANT_CASE. Writers fix shouty headlines, developers rename variables to match a codebase convention, SEO editors normalize title tags, and data cleaners standardize spreadsheet columns — all without retyping a word.
-          </p>
-          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
-            Title Case follows proper headline rules, keeping small words like and and the lowercase unless they lead the title. The programming cases each have a home: camelCase for JavaScript variables, PascalCase for class names, snake_case for Python and databases, kebab-case for URLs and CSS classes. Conversion is instant and runs entirely in your browser, so drafts, code, and client copy never leave your device.
-          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>A case converter switches your text between naming and formatting styles in one click. Paste any text into this free online tool and convert it to UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, kebab-case, or aLtErNaTiNg — nine cases, live as you type, with no convert button to press. Writers fix shouty headlines, developers rename variables to match a codebase convention, SEO editors normalize title tags, and data cleaners standardize spreadsheet columns — all without retyping a word.</p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>Each case has a home: camelCase for JavaScript variables, PascalCase for class and component names, snake_case for Python and database columns, kebab-case for URLs and CSS classes, Title Case for headings, Sentence case for body copy. Title Case here capitalizes the first letter of every word — small words included — so check headlines that need strict style-guide casing. Conversion is instant and runs entirely in your browser, so drafts, code, and client copy never leave your device.</p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginTop: 14 }}>When NOT to use this: if you need a full URL slug — lowercase, hyphenated, and stripped of special characters and stop words — kebab-case alone is only half the job. Use the <a href="/tools/slug-generator">Slug Generator</a> instead, which builds the whole slug. And for counting words or characters in the text you just converted, the <a href="/tools/word-counter">Word Counter</a> is the next stop.</p>
         </div>
 
 
@@ -130,24 +126,24 @@ export default function CaseConverterPage() {
           steps={[
             {
               title: "Paste your text",
-              text: "A headline, a variable name, a paragraph — any text works. No sign-up, no upload.",
+              text: "A headline, a variable name, a paragraph — any text works. No sign-up, no upload, and the result updates live as you type or edit.",
             },
             {
               title: "Pick a case",
-              text: "Tap one of the nine case chips. The output updates live as you type or edit.",
+              text: "Tap one of the nine case chips — UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, kebab-case, or aLtErNaTiNg. The output switches instantly.",
             },
             {
               title: "Copy the result",
-              text: "One click copies the converted text to your clipboard, ready to paste into code, docs, or designs.",
+              text: "One click copies the converted text to your clipboard, ready to paste into code, docs, or designs. Switch chips to compare cases before you settle.",
             },
           ]}
         />
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead
-          label="Good to know"
-          title={<>When to use <em>each case</em></>}
-          sub="The right casing in the right place — a quick cheat sheet."
+          label="Formats & limits"
+          title={<>Formats & <em>limits</em></>}
+          sub="Nine cases, and the edge cases to watch."
         />
         <div
           style={{
@@ -158,6 +154,10 @@ export default function CaseConverterPage() {
         >
           {[
             {
+              t: "All nine cases",
+              d: "UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, kebab-case, and aLtErNaTiNg — each with a live example under its chip, updating as you type.",
+            },
+            {
               t: "Code & identifiers",
               d: "camelCase for JavaScript variables, PascalCase for classes and React components, snake_case for Python and database fields, kebab-case for CSS classes and URL slugs.",
             },
@@ -166,12 +166,8 @@ export default function CaseConverterPage() {
               d: "Title Case for headings and titles, Sentence case for body copy and UI labels, UPPERCASE sparingly — for warnings or short labels, never paragraphs.",
             },
             {
-              t: "Data cleanup",
-              d: "Normalizing messy spreadsheet exports? Convert a whole column to consistent casing in seconds instead of retyping — then verify edge cases like acronyms.",
-            },
-            {
               t: "Watch the edge cases",
-              d: "Acronyms (NASA → Nasa in Title Case) and apostrophes need a glance after conversion. The tool is deterministic, so one review pass catches everything.",
+              d: "Acronyms (NASA → Nasa in Title Case) and apostrophes need a glance after conversion, and Title Case capitalizes every word with no small-word exceptions. The tool is deterministic, so one review pass catches everything.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
@@ -219,12 +215,46 @@ THE QUICK BROWN FOX  →  The quick brown fox
         </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead label="Use cases" title={<>When casing <em>matters</em></>} sub="Four jobs where one click beats retyping." />
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+            gap: 14,
+          }}
+        >
+          {[
+            {
+              t: "Renaming a JavaScript variable",
+              d: "A developer inherits a codebase where a variable is described as “user profile data” in a comment and needs it as code. She pastes it, taps camelCase, and gets userProfileData — then does the same for twelve more names in a minute.",
+            },
+            {
+              t: "Standardizing database columns",
+              d: "A data analyst gets a spreadsheet export with columns like “FirstName”, “first name”, and “FIRST-NAME”. He converts the header row to snake_case and the import stops failing on mismatched column names.",
+            },
+            {
+              t: "Fixing a shouty headline",
+              d: "A blogger pastes a draft headline typed in all caps into the converter, taps Title Case, and gets a clean headline — then fixes the one acronym the converter lowercased before publishing.",
+            },
+            {
+              t: "Naming CSS classes",
+              d: "A front-end developer writing a new component needs class names from design labels like “User Profile Card”. Kebab-case gives her user-profile-card, ready to paste into the stylesheet.",
+            },
+          ].map((c) => (
+            <div key={c.t} className="card" style={{ padding: 20 }}>
+              <h3 style={{ fontWeight: 800, fontSize: "1rem", marginBottom: 8 }}>{c.t}</h3>
+              <p style={{ color: "var(--text2)", fontSize: "0.9rem", lineHeight: 1.65 }}>{c.d}</p>
+            </div>
+          ))}
+        </div>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="FAQ" title={<>Case converter <em>questions</em></>} />
         <FaqList faqs={faqs} />
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="Keep exploring" title={<>Related <em>tools</em></>} />
-        <RelatedTools slugs={["word-counter", "text-to-pdf", "json-formatter"]} />
+        <RelatedTools slugs={["word-counter", "slug-generator", "fancy-text-generator"]} />
 
         <div style={{ marginTop: 48 }}>
           <ApiCta />

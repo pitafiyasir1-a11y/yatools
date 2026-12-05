@@ -28,49 +28,48 @@ export const metadata = pageMeta({
 
 const FAQS = [
   {
-    q: "Where does the movie and TV data come from?",
-    a: "Results come from a movie and TV database index. When that index is unreachable, the tool falls back to TVMaze (CC BY-SA) data — in that case results are TV shows only, and the page tells you so.",
-  },
+    "q": "Where does the movie and TV data come from?",
+    "a": "Results come from a movie and TV database index, reached through YATools’ own proxy. When that index is unreachable, the tool falls back to TVMaze data (© TVMaze, licensed CC BY-SA) — in that case results are TV shows only, and the page tells you so."
+  }
   {
-    q: "Why do I sometimes only see TV shows?",
-    a: "That is fallback mode: the main index was temporarily down, so results are served TV-only from TVMaze. Movie results return automatically once the main index is back — no action needed.",
-  },
+    "q": "Why do I sometimes only see TV shows?",
+    "a": "That is fallback mode: the main index was temporarily down, so results are served TV-only from TVMaze. Movie results return automatically once the main index is back — no action needed. The page shows a notice explaining the switch."
+  }
   {
-    q: "Are the ratings accurate?",
-    a: "Ratings come from the source databases and shift over time as more people vote. Treat them as a useful guide for picking what to watch — not as a final verdict on quality.",
-  },
+    "q": "What exactly does each result show?",
+    "a": "Where the source provides them: title, type (movie or TV), release year, a rating out of 10, a poster image, cast, a link to the title’s page, an IMDb link, and a Watch direct button. Some titles have gaps where the source database has no poster or rating."
+  }
   {
-    q: "Can I watch movies or shows here?",
-    a: "No. This is a search and discovery tool — the \u201cView details\u201d link takes you to the title's page on the source database for cast, synopsis, and more.",
-  },
+    "q": "What is the 50-search daily limit?",
+    "a": "50 searches per day per IP address. Exceeding it returns HTTP 429 with a Retry-After header, and the page tells you to come back tomorrow. Normal browsing never hits it."
+  }
   {
-    q: "Is it free? Do I need an account?",
-    a: "Yes, it is free, and no account is needed — 50 searches per day keeps it fast for everyone.",
-  },
+    "q": "How long can my search be?",
+    "a": "100 characters at most, and partial titles work — “Dune” is enough, and so is “Breaking”. If a title has several versions, compare the year and type to pick the right one."
+  }
   {
-    q: "Can I search movies and TV shows in one place for free?",
-    a: "Yes. One search covers both films and series, returning ratings, cast, posters, and summaries together — no account needed.",
-  },
+    "q": "Are the ratings accurate?",
+    "a": "Ratings come from the source databases and shift over time as more people vote. Treat them as a useful guide for picking what to watch — not as a final verdict on quality. A 7.2 you love beats an 8.5 you abandon after twenty minutes."
+  }
   {
-    q: "What does the Watch direct button do?",
-    a: "It takes you directly toward streaming and watch options for that title, so you go from deciding to watching without hunting across sites.",
-  },
-
+    "q": "What do the Watch direct and View details buttons do?",
+    "a": "Watch direct takes you toward streaming and watch options for that title, so you go from deciding to watching without hunting across sites. View details (and the IMDb link, where present) opens the title’s page on the source database for the full cast, synopsis, and more. Nothing streams on YATools itself — this is a search and discovery tool."
+  }
 ];
 
 const STEPS = [
   {
-    title: "Type a title",
-    text: "Enter a movie or show name — partial titles work, so \u201cDune\u201d is enough.",
-  },
+    "title": "Type a title",
+    "text": "Enter a movie or show name — partial titles work, so “Dune” is enough. The query can be up to 100 characters."
+  }
   {
-    title: "Browse the results",
-    text: "Compare posters, release years, types, and ratings to make sure you found the right title.",
-  },
+    "title": "Browse the results",
+    "text": "Compare posters, release years, types, and ratings to make sure you found the right title — especially when a name has a remake or a same-name show."
+  }
   {
-    title: "Open details",
-    text: "Follow \u201cView details\u201d for the full cast, synopsis, and more on the source page.",
-  },
+    "title": "Open details",
+    "text": "Follow “View details” for the full cast, synopsis, and more on the source page, use the IMDb link where present, or hit “▶ Watch direct” to head toward streaming options."
+  }
 ];
 
 const PARAMS = [
@@ -120,25 +119,21 @@ const CURL_EXAMPLE = `curl "https://yatools-tan.vercel.app/api/v1/msearch?q=Brea
 
 const USE_CASES = [
   {
-    title: "Plan movie night",
-    text: "Check ratings and runtimes before committing two hours to a film nobody has heard of.",
-  },
+    "title": "Friday movie night, two hours on the line",
+    "text": "A couple has one evening free and three films on their list. They search each title, compare the ratings and years, and pick the 8.1 over the 6.4 — then hit Watch direct instead of opening five streaming apps to find it."
+  }
   {
-    title: "Identify a title fast",
-    text: "Half-remember a show from years ago? A partial title search usually finds it in seconds.",
-  },
+    "title": "A film-studies essay",
+    "text": "A student writing about 1970s cinema needs the exact release year and lead cast of a film she half-remembers. One partial-title search gives her the year, the cast list, and the source page to cite."
+  }
   {
-    title: "Research for content",
-    text: "Grab posters, release years, and ratings when writing reviews, articles, or video scripts.",
-  },
+    "title": "A reviewer’s script notes",
+    "text": "A YouTuber scripting a review pulls the poster, release year, rating, and cast for six films in one sitting, so every fact in the script matches the database instead of a half-remembered trailer."
+  }
   {
-    title: "Settle trivia debates",
-    text: "Look up exact release years and cast lists to end \u201cwait, which year was that?\u201d arguments.",
-  },
-  {
-    title: "Avoid the duds",
-    text: "A quick ratings check separates genuine hidden gems from well-marketed disappointments.",
-  },
+    "title": "Settling the trivia argument",
+    "text": "At a family dinner, two cousins argue over which year a show first aired. One search ends it: the year is right there in the result, along with the cast list that proves who starred in it."
+  }
 ];
 
 const crumbs = [
@@ -219,7 +214,11 @@ function RelatedGrid({ related }: { related: ToolDef[] }) {
   );
 }
 
-const RELATED_SLUGS: string[] = ["qr-code-generator", "text-to-image", "ai-image-generator"];
+const RELATED_SLUGS: string[] = [
+  "video-converter",
+  "video-to-gif-converter",
+  "universal-downloader",
+];
 
 export default function MovieTvSearchPage() {
   const related = RELATED_SLUGS
@@ -292,12 +291,42 @@ export default function MovieTvSearchPage() {
           About the <em>Movie &amp; TV Search</em>
         </h2>
         <div className="card p-6 mt-6">
-          <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            A movie and TV search tool answers the only question that matters on movie night: what should we watch? Type a title into this free search engine and get the essentials in one view — the poster, the plot summary, audience and critic ratings, and the full cast list, so you can judge a film before committing two hours to it. It covers both movies and TV series, which means one search settles whether that show your friend recommended is worth the binge.
-          </p>
-          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            Each result now includes cast details plus a Watch direct button that takes you straight toward streaming options, cutting out the usual tab-hopping between databases. Data comes from open movie and TV databases, with a TV-focused fallback keeping results flowing when the primary source is slow. Use it to settle trivia debates, build a watchlist from ratings, check who that familiar actor is, or find what to watch next based on what you already love — free, with no account.
-          </p>
+          <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>A movie and TV search tool answers the only question that matters on movie night: what should we watch? Type a title into this free search and get the essentials in one view — the poster, the plot summary, the rating out of 10, and the cast list — so you can judge a film before committing two hours to it. It covers both movies and TV series in one search, which means one query settles whether that show your friend recommended is worth the binge.</p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>Each result also carries a Watch direct button that heads straight toward streaming options, plus links to the title’s page on the source database and to IMDb where available — cutting out the usual tab-hopping between databases. The data comes from a movie and TV database index, with a TV-focused fallback (TVMaze, CC BY-SA) keeping results flowing when the primary source is slow. Searches are free with no account, up to 50 per day per IP address, and YATools does not store your searches.</p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>When NOT to use this: if you have already found something to watch and want to keep it — a clip, a trailer, or a full video — search finds titles, it does not save video. Use the <Link href="/tools/universal-downloader">Universal Downloader</Link> for that. And if a title is missing entirely, check the spelling and the year: the index only knows what its source databases list.</p>
+        </div>
+      </section>
+
+      <section className="mt-14">
+        <p className="sec-label">Formats &amp; limits</p>
+        <h2 className="sec-title">
+          Formats &amp; <em>limits</em>
+        </h2>
+        <div className="grid md:grid-cols-2 gap-4 mt-6">
+            <div className="card p-6">
+              <h3 className="font-bold">Your search</h3>
+              <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+                One title per search, up to 100 characters. Partial titles work — “Dune” or “Breaking” is enough — and one search covers both movies and TV shows.
+              </p>
+            </div>
+            <div className="card p-6">
+              <h3 className="font-bold">What each result shows</h3>
+              <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+                Title, type, year, rating out of 10, poster, cast, and links — View details, IMDb, and Watch direct — wherever the source provides them. Gaps mean the source has no data for that title.
+              </p>
+            </div>
+            <div className="card p-6">
+              <h3 className="font-bold">Daily limit</h3>
+              <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+                50 searches per day per IP address. Go over it and the API answers HTTP 429 with a Retry-After header — normal use never comes close.
+              </p>
+            </div>
+            <div className="card p-6">
+              <h3 className="font-bold">Fallback mode</h3>
+              <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+                If the main index is down, results come from TVMaze instead — TV shows only, marked tvOnly. Movie results return automatically once the main index is back.
+              </p>
+            </div>
         </div>
       </section>
 

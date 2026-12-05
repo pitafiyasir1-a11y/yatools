@@ -29,58 +29,66 @@ export const metadata = pageMeta({
 
 const FAQS = [
   {
-    "q": "Is this AI quiz generator really free?",
-    "a": "Yes — free with no sign-up. Enter any topic, pick the question type and difficulty, and get a quiz back in seconds."
-  },
+    "q": "What happens when the free AI service hits its daily limit?",
+    "a": "This generator runs on the free Pollinations text API, which has a daily quota per IP address. When it is spent, the page shows an error saying the limit is hit and resets at midnight UTC — so come back after midnight UTC. There is no account to create and no way to pay for more."
+  }
   {
-    "q": "Can I play the quiz on the page?",
-    "a": "Yes. Tap an answer for each question and the page tells you right away whether you got it right. When you finish, press “See my score” for your total."
-  },
+    "q": "How long can my topic be?",
+    "a": "500 characters at most — the box shows a character count as you type, and anything past 500 is cut off. A topic works best as one or two sentences, like “photosynthesis for a Year 9 biology class”. Do not paste a whole chapter — only the topic line is read."
+  }
   {
-    "q": "Are the AI quiz answers always right?",
-    "a": "Usually, but not always. AI can write a plausible-looking wrong answer, especially on niche or fast-changing topics — always check the answers before using a quiz for a class, a test, or a competition."
-  },
+    "q": "Why only 5 or 10 questions — and only multiple choice or true/false?",
+    "a": "Those are the only options the tool offers: multiple choice with four options (A–D), true/false, or a mix of the two; easy, medium, or hard difficulty; and 5 or 10 questions. There is no fill-in-the-blank, matching, or short-answer mode,"
+  }
   {
-    "q": "What topics can I quiz on?",
-    "a": "Anything you can describe: school subjects, history, science, sports, movies, programming, languages, general knowledge — if you can name it, the generator can quiz on it."
-  },
+    "q": "How does scoring work?",
+    "a": "Tap an answer for each question and the page tells you immediately whether it is right. The “See my score” button stays disabled until every question is answered, then it shows your total out of 5 or 10. Scores are not saved anywhere, so copy the quiz into your own document if you need a record."
+  }
   {
-    "q": "Can I use the quiz in my class or on my site?",
-    "a": "Yes. Copy it or download it as a .txt file and use it wherever you like. Just verify the answers first — the quiz is only as good as its key."
+    "q": "Can I trust the answers for a real exam or competition?",
+    "a": "No — verify the answer key first. The AI usually gets straightforward questions right, but it can write a confident-sounding wrong answer, especially on niche topics, recent events, or questions with two defensible answers. Check each answer against a textbook or a reliable source before the quiz counts for anything."
+  }
+  {
+    "q": "What do I get when I download the quiz?",
+    "a": "A plain .txt file containing the quiz exactly as the AI wrote it — questions, options, and answers in text form. There is no PDF export or share link, so paste the text into Google Docs, Word, or your slides app to format it."
+  }
+  {
+    "q": "Why did my quiz come back as plain text instead of clickable questions?",
+    "a": "Occasionally the AI returns the quiz in a format the page cannot parse into clickable questions. The page then shows the raw text instead, with the same copy and download buttons — press generate again for a fresh attempt."
   }
 ];
 
 const STEPS = [
   {
     "title": "Enter a topic",
-    "text": "Anything works — “the solar system”, “basic Python”, “World War II”."
-  },
+    "text": "Type a topic in up to 500 characters — “the solar system”, “basic Python”, “World War II”. A focused topic gives a focused quiz; “science” gives a scattered one."
+  }
   {
     "title": "Pick type, difficulty, length",
-    "text": "Multiple choice, true/false, or mixed; easy, medium, or hard; 5 or 10 questions."
-  },
+    "text": "Multiple choice (four options, A–D), true/false, or a mix; easy, medium, or hard; 5 or 10 questions. The defaults — multiple choice, medium, 5 questions — suit most revision sessions."
+  }
   {
     "title": "Play it, then copy or download",
-    "text": "Tap answers on the page, check your score, then copy the quiz or save it as a .txt file."
+    "text": "Tap answers on the page, watch each one mark right or wrong instantly, then press “See my score” for your total. Copy the quiz or save it as a .txt file to use in class, in a group chat, or on paper."
   }
 ];
 
 const USE_CASES = [
   {
-    "title": "Teachers and tutors",
-    "text": "A quick practice quiz on today's lesson, in seconds — no worksheet to design."
-  },
+    "title": "A teacher’s Monday starter",
+    "text": "A Year 9 biology teacher needs a 10-question medium mixed quiz on photosynthesis for Monday’s first lesson. She types the topic on Sunday evening, downloads the .txt file, and prints it."
+  }
   {
-    "title": "Students revising",
-    "text": "Turn a chapter into a quiz and test yourself instead of re-reading it."
-  },
+    "title": "A medical student revising",
+    "text": "Between lectures, a medical student turns each cardiology chapter heading into a 5-question hard quiz and plays it on her phone. Getting a question wrong tells her exactly which page to re-read."
+  }
   {
-    "title": "Trivia nights",
-    "text": "Fresh questions on any theme — movies, sports, music, geography — ready to read out."
-  },
+    "title": "A pub quiz host",
+    "text": "A trivia-night host needs fresh questions on 90s movies that his regulars have not heard before. He generates a 10-question easy mixed quiz and checks the answer key against IMDb before the night starts."
+  }
   {
-    "title": "Trainers and onboarding",
-    "text": "Check that a new hire actually absorbed the material with a short quiz."
+    "title": "A warehouse safety check",
+    "text": "A new-hire trainer needs proof that four warehouse starters understood the safety briefing. He makes a 5-question easy true/false quiz on the rules — lifting, forklifts, fire exits — and only signs off staff who score 5 out of 5."
   }
 ];
 
@@ -165,7 +173,7 @@ function RelatedGrid({ related }: { related: ToolDef[] }) {
 const RELATED_SLUGS: string[] = [
   "ai-chatbot",
   "ai-writer",
-  "ai-code-generator"
+  "ai-code-generator",
 ];
 
 const CODE_EXAMPLE = `// Call the free AI text API from JavaScript
@@ -248,12 +256,42 @@ export default function AiQuizGeneratorPage() {
           About the <em>AI Quiz Generator</em>
         </h2>
         <div className="card p-6 mt-6">
-          <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            You name the topic — this free AI quiz generator writes the quiz. Pick multiple choice, true/false, or a mix, set the difficulty, and get 5 or 10 questions with a full answer key in seconds, with no sign-up. Teachers get a practice quiz for today&apos;s lesson, students get a way to test themselves instead of re-reading, and trivia hosts get fresh questions on any theme.
-          </p>
-          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            The quiz plays right on the page: tap an answer, see instantly whether it&apos;s right, and get your score at the end. Copy it or download it as a .txt file to use anywhere. One honest limit: AI can write a confident-sounding wrong answer, so verify the key before the quiz counts for anything.
-          </p>
+          <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>You name the topic — this free AI quiz generator writes the quiz. Pick multiple choice with four options, true/false, or a mix, set the difficulty to easy, medium, or hard, and get 5 or 10 questions with a full answer key in seconds, with no sign-up. The quiz plays right on the page: tap an answer, see instantly whether it is right, and get your score at the end. Teachers get a practice quiz for today’s lesson, students get a way to test themselves instead of re-reading, and trivia hosts get fresh questions on any theme.</p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>The questions are written by a free text-AI service (Pollinations), which keeps the tool free but comes with one real limit: the service has a daily quota per IP address, and when it is spent the generator stops until midnight UTC. Generate important quizzes earlier in the day rather than at the last minute. And one honest warning: AI can write a confident-sounding wrong answer, so verify the key before the quiz counts for anything.</p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>When NOT to use this: if you need study notes, a summary, or an explanation of a topic rather than questions about it, a quiz is the wrong shape — use the <Link href="/tools/ai-writer">AI Writer</Link> to draft the notes first, then turn them into a quiz here. And if you want an open-ended chat about a subject, the <Link href="/tools/ai-chatbot">AI Chatbot</Link> is the better fit.</p>
+        </div>
+      </section>
+
+      <section className="mt-14">
+        <p className="sec-label">Formats &amp; limits</p>
+        <h2 className="sec-title">
+          Formats &amp; <em>limits</em>
+        </h2>
+        <div className="grid md:grid-cols-2 gap-4 mt-6">
+            <div className="card p-6">
+              <h3 className="font-bold">Your topic</h3>
+              <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+                Up to 500 characters, counted live as you type. One or two sentences work best — only the topic line is read.
+              </p>
+            </div>
+            <div className="card p-6">
+              <h3 className="font-bold">Question types</h3>
+              <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+                Multiple choice with four options (A–D), true/false, or a mix of both. No fill-in-the-blank, matching, or short-answer questions.
+              </p>
+            </div>
+            <div className="card p-6">
+              <h3 className="font-bold">Length & difficulty</h3>
+              <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+                5 or 10 questions; easy, medium, or hard. The same topic at hard difficulty asks for specifics a beginner quiz skips.
+              </p>
+            </div>
+            <div className="card p-6">
+              <h3 className="font-bold">Daily AI limit</h3>
+              <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+                The free text-AI service has a daily quota per IP address. When it is spent you will see a limit message until the midnight UTC reset.
+              </p>
+            </div>
         </div>
       </section>
 

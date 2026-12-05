@@ -29,58 +29,66 @@ export const metadata = pageMeta({
 
 const FAQS = [
   {
-    "q": "Is this AI caption generator really free?",
-    "a": "Yes — free with no sign-up. Describe your post, pick a platform and a tone, and get 3 or 5 captions back in seconds."
-  },
+    "q": "What happens when the free AI service hits its daily limit?",
+    "a": "This generator runs on the free Pollinations text API, which has a daily quota per IP address. When it is spent, the page shows an error saying the limit is hit and resets at midnight UTC. There is no account to create and no way to pay for more."
+  }
   {
-    "q": "Which platforms does it write for?",
-    "a": "Instagram, Facebook, TikTok, X (Twitter), and LinkedIn. The wording and hashtag style change per platform — short and punchy for TikTok, more polished for LinkedIn."
-  },
+    "q": "How long can my post description be?",
+    "a": "500 characters at most — the box shows a character count as you type, and anything past 500 is cut off. One or two sentences is enough: say what is in the photo or video and what the post is for. The generator never sees your photo, so the caption is only as specific as the words you type."
+  }
   {
-    "q": "Do the captions include hashtags?",
-    "a": "Yes — every caption comes with 3–5 relevant hashtags. Check them before posting: AI sometimes picks a hashtag that means something different from what you intended."
-  },
+    "q": "Can it write a caption from my photo?",
+    "a": "No. This tool only reads the description you type — it never sees your image. Describe the photo clearly: who is in it, where it was taken, and the mood. If you want AI to actually look at a photo and describe what is in it, use the AI Vision Chat instead."
+  }
   {
-    "q": "Can I use the captions for my business?",
-    "a": "Yes. Copy the one you like and post it. Read it in your own voice first — a caption that sounds like you always performs better than one that sounds like a template."
-  },
+    "q": "Why 3 or 5 captions, and why 1–2 sentences each?",
+    "a": "Those are the tool’s only options: 3 or 5 captions per run, each 1–2 sentences followed by 3–5 relevant hashtags. If none fits, press “New captions, same post” for a fresh set, or change the tone."
+  }
   {
-    "q": "How do I get more caption ideas?",
-    "a": "Press “New captions, same post” for a fresh set, or change the tone — the same photo can be funny, professional, or inspirational, and each angle gives a different caption."
+    "q": "Which tone should I pick?",
+    "a": "Funny for casual and personal posts; professional and polished for business posts and LinkedIn; inspirational for milestones and announcements; short & punchy — under 25 words each — for TikTok and X, where long captions get skipped. Read the result in your own voice before posting: a caption that sounds like you outperforms one that sounds like a template."
+  }
+  {
+    "q": "Should I trust the hashtags it picks?",
+    "a": "Check them before posting. The AI usually picks relevant tags, but it sometimes chooses a hashtag that means something different from what you intended — or one dominated by unrelated content. A quick tap on the tag before you post saves an embarrassing mismatch."
+  }
+  {
+    "q": "How do captions change between platforms?",
+    "a": "The wording and hashtag style change with the platform you pick — short and punchy for TikTok, more polished for LinkedIn, conversational for Facebook and Instagram. Generate for the platform you are actually posting to."
   }
 ];
 
 const STEPS = [
   {
     "title": "Describe your post",
-    "text": "A sentence is enough — what is in the photo or video, and what is it for?"
-  },
+    "text": "A sentence is enough — what is in the photo or video, and what is it for? “Sunset photo from our Clifton beach picnic, celebrating our first 100 orders” beats “beach photo” every time."
+  }
   {
     "title": "Pick platform and tone",
-    "text": "Instagram, Facebook, TikTok, X, or LinkedIn; funny, professional, inspirational, or short and punchy."
-  },
+    "text": "Instagram, Facebook, TikTok, X, or LinkedIn; funny, professional, inspirational, or short and punchy (under 25 words each). The same description reads differently on LinkedIn than on TikTok — pick the platform you are actually posting to."
+  }
   {
     "title": "Copy your favourite",
-    "text": "Each caption has its own copy button — or copy them all, or download them as a .txt file."
+    "text": "Each caption has its own copy button, so you take exactly the one you like — or copy them all, or download them as a .txt file. Press “New captions, same post” for a fresh set without retyping."
   }
 ];
 
 const USE_CASES = [
   {
-    "title": "Creators and influencers",
-    "text": "A caption for every post, in your tone, without staring at a blank box for twenty minutes."
-  },
+    "title": "A home baker’s launch post",
+    "text": "A baker posts a photo of her Eid cupcake boxes on Instagram and needs a caption that sounds like her, not a template. She describes the photo, picks funny, and chooses the one caption of the three that mentions the pistachio topping."
+  }
   {
-    "title": "Small businesses",
-    "text": "Launch posts, product photos, and offers with captions that actually sound finished."
-  },
+    "title": "A fitness coach’s client win",
+    "text": "A coach posts a client’s transformation photo (with permission) on Facebook and wants an inspirational caption that celebrates the client without sounding like an ad. He generates five and picks the one that names the 12-week programme."
+  }
   {
-    "title": "Social media managers",
-    "text": "Five options per post means you can schedule a week of content in one sitting."
-  },
+    "title": "A clothing shop’s week of posts",
+    "text": "A social media manager for a small clothing shop has five product photos to schedule. She generates 5 captions per photo in one sitting and pastes one per scheduled post all week."
+  }
   {
-    "title": "Anyone stuck for words",
-    "text": "Birthdays, travel photos, gym posts — describe it once, pick the one that feels right."
+    "title": "A graduation photo, five minutes",
+    "text": "A student posting graduation photos on TikTok wants something short and punchy, not a paragraph. She picks the short tone, copies the under-25-word caption she likes, and posts before the moment passes."
   }
 ];
 
@@ -165,7 +173,7 @@ function RelatedGrid({ related }: { related: ToolDef[] }) {
 const RELATED_SLUGS: string[] = [
   "ai-writer",
   "ai-chatbot",
-  "ai-logo-generator"
+  "fancy-text-generator",
 ];
 
 const CODE_EXAMPLE = `// Call the free AI text API from JavaScript
@@ -248,12 +256,42 @@ export default function AiCaptionGeneratorPage() {
           About the <em>AI Caption Generator</em>
         </h2>
         <div className="card p-6 mt-6">
-          <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            You describe the post — this free AI caption generator writes the caption. Pick your platform (Instagram, Facebook, TikTok, X, or LinkedIn) and a tone (funny, professional, inspirational, or short and punchy), and get 3 or 5 captions with hashtags in seconds, with no sign-up. Creators skip the blank-box stare, small businesses get finished-sounding launch posts, and social media managers can draft a week of content in one sitting.
-          </p>
-          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            Every caption has its own copy button, so you take exactly the one you like — or copy them all, or download them as a .txt file. One honest limit: AI captions are a first draft. Read each one in your own voice and check the hashtags before it goes live, because a caption that sounds like you always performs better than one that sounds like a template.
-          </p>
+          <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>You describe the post — this free AI caption generator writes the caption. Pick your platform — Instagram, Facebook, TikTok, X, or LinkedIn — and a tone — funny, professional, inspirational, or short and punchy — and get 3 or 5 captions with hashtags in seconds, with no sign-up. Creators skip the blank-box stare, and social media managers can draft a week of content in one sitting.</p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>Every caption is 1–2 sentences followed by 3–5 hashtags, and every one has its own copy button, so you take exactly the one you like — or copy them all, or download them as a .txt file. The captions are written by a free text-AI service (Pollinations), which has a daily quota per IP address: when it is spent, the generator pauses until midnight UTC. It never sees your photo, so name the details that matter in your description.</p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>When NOT to use this: if you need more than a caption — a full post, a product description, or a blog intro — use the <Link href="/tools/ai-writer">AI Writer</Link> instead. And if you want AI to look at the photo itself and tell you what is in it, that is the <Link href="/tools/ai-vision-chat">AI Vision Chat</Link>, not this tool.</p>
+        </div>
+      </section>
+
+      <section className="mt-14">
+        <p className="sec-label">Formats &amp; limits</p>
+        <h2 className="sec-title">
+          Formats &amp; <em>limits</em>
+        </h2>
+        <div className="grid md:grid-cols-2 gap-4 mt-6">
+            <div className="card p-6">
+              <h3 className="font-bold">Your description</h3>
+              <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+                Up to 500 characters, counted live. Say what is in the photo or video and what the post is for — the tool never sees the image, so vague input gives vague captions.
+              </p>
+            </div>
+            <div className="card p-6">
+              <h3 className="font-bold">Platforms</h3>
+              <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+                Instagram, Facebook, TikTok, X (Twitter), and LinkedIn. Wording and hashtag style change per platform — short and punchy for TikTok, more polished for LinkedIn.
+              </p>
+            </div>
+            <div className="card p-6">
+              <h3 className="font-bold">Tones</h3>
+              <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+                Funny, professional, inspirational, or short & punchy. Short captions stay under 25 words each — built for TikTok and X, where long captions get skipped.
+              </p>
+            </div>
+            <div className="card p-6">
+              <h3 className="font-bold">Output & daily limit</h3>
+              <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+                3 or 5 captions per run, each 1–2 sentences plus 3–5 hashtags. Copy one, copy all, or download a .txt file. The free AI service has a daily per-IP quota that resets at midnight UTC.
+              </p>
+            </div>
         </div>
       </section>
 
