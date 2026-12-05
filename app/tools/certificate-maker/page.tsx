@@ -52,27 +52,27 @@ const faqs = [
   {
     q: "Is this an official certificate?",
     a: "No. This is a novelty certificate — not an official credential. It has no academic, legal, or professional value. It is for fun, jokes, parties, and personal use only.",
-  }
+  },
   {
     q: "Can I use this for a job application or qualification?",
     a: "Absolutely not. Presenting a novelty certificate as a real qualification can have serious consequences, from losing a job offer to legal trouble. For real credentials, always go through accredited schools, universities, or certification bodies.",
-  }
+  },
   {
     q: "What formats can I download my certificate in?",
     a: "PDF (best for printing — an A4 landscape page made with jsPDF), PNG (high-quality image), and JPG (smaller file, at 0.95 quality, easy to share on WhatsApp or social media).",
-  }
+  },
   {
     q: "How many certificates can I make?",
     a: "As many as you like — certificates are drawn instantly in your browser, so there is no daily limit and you don’t need an account.",
-  }
+  },
   {
     q: "What can I put on the certificate?",
     a: "Any recipient name, achievement text, date, and signature line you like. The date field defaults to today, and the signature line is optional. Tip: avoid using the names or logos of real universities or institutions — the certificate should never look like it’s from an organization it isn’t.",
-  }
+  },
   {
     q: "Is my name stored anywhere?",
     a: "No. The certificate is drawn on a canvas in your browser and your inputs are used only to draw it — nothing is stored or reused. Feel free to use nicknames if you prefer.",
-  }
+  },
   {
     q: "Can I make a funny certificate for a friend for free?",
     a: "Absolutely. Add their name and a joke achievement, pick a style, and download it — a perfect gag gift, as long as it stays clearly for fun.",

@@ -52,27 +52,27 @@ const faqs = [
   {
     q: "What can I ask about my image?",
     a: "Almost anything you can see: describe the scene, read text on signs or documents, identify objects, plants, or landmarks, transcribe handwriting, or ask what someone is doing. Keep questions to what’s visible in the image for the best answers.",
-  }
+  },
   {
     q: "What image formats and sizes are supported?",
     a: "JPG, PNG, WebP, and GIF up to 5MB. If your photo is larger, compress it or take a screenshot of the part you care about before uploading. Your question itself is limited to 500 characters.",
-  }
+  },
   {
     q: "Is my image stored or used for training?",
     a: "Your image is sent to the AI vision API only to generate the answer to your question. It is not stored by YATools. Don’t upload sensitive photos — IDs, credit cards, private documents, or anything you wouldn’t share.",
-  }
+  },
   {
     q: "Can I ask follow-up questions about the same image?",
     a: "Yes. After the first answer, the image stays loaded — just type another question and hit Ask. Each follow-up is answered with the same image in context, and each one counts toward your daily limit.",
-  }
+  },
   {
     q: "How accurate are the answers?",
     a: "Very good for everyday photos — scenes, objects, readable text. The AI can still misread small or blurry text, miscount objects, or misidentify obscure things. Treat answers as a smart best guess and double-check anything important.",
-  }
+  },
   {
     q: "How many questions can I ask?",
     a: "10 free questions per day per IP address — a fair-use limit so the free tier stays available for everyone. The counter resets daily, no account needed.",
-  }
+  },
   {
     q: "Why did I get an error, or no answer at all?",
     a: "Be honest with yourself here: this tool’s vision backend has been unreliable — it times out and goes down for stretches, and when it does, no question gets an answer no matter how good the photo is. If you see an error, wait and try again later rather than re-uploading the same image; retries burn your daily questions. If you only need the text in a photo read out, the Image to Text tool is a simpler job that does not depend on the chat backend.",

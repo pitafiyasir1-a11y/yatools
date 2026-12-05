@@ -52,27 +52,27 @@ const faqs = [
   {
     q: "Which cases are supported?",
     a: "Nine: UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, kebab-case, and aLtErNaTiNg. Pick a chip and the result updates live as you type — there is no convert button to press.",
-  }
+  },
   {
     q: "How does Title Case actually work here?",
     a: "It lowercases the whole text first, then capitalizes the first letter of every word — including small words like “and” and “the”. There are no style-guide exceptions, so “the lord of the rings” becomes “The Lord Of The Rings”. For headlines that need strict AP or Chicago casing, review the result once — it takes seconds.",
-  }
+  },
   {
     q: "What’s the difference between camelCase and PascalCase?",
     a: "Both smash words together with each word capitalized, except the first: camelCase starts lowercase (used for JavaScript variables and functions), PascalCase starts uppercase (used for classes and components). Both lowercase the rest of each word, so NASA becomes Nasa inside a camelCase or PascalCase name — restore acronyms by hand afterwards.",
-  }
+  },
   {
     q: "When would I use snake_case or kebab-case?",
     a: "snake_case is the convention for Python variables, database columns, and file names. kebab-case is standard for URLs, CSS classes, and HTML attributes. Converting by hand is error-prone — paste and convert instead.",
-  }
+  },
   {
     q: "What happens to acronyms and numbers?",
     a: "Conversion is deterministic and lowercases word interiors: NASA becomes Nasa in Title Case, camelCase, and PascalCase, while UPPERCASE and lowercase change the letters but keep the meaning obvious. Numbers and punctuation pass through untouched. One review pass after converting catches every acronym worth restoring.",
-  }
+  },
   {
     q: "Is my text private?",
     a: "Yes. Conversion runs entirely in your browser — nothing is uploaded or stored, so proprietary code and unpublished drafts stay on your device.",
-  }
+  },
   {
     q: "Can I convert variable names to snake_case or kebab-case?",
     a: "Yes. Paste identifiers like myVariableName and convert to snake_case for Python or kebab-case for CSS classes and URLs — the converter handles the word boundaries for you. It splits words on anything that is not a letter or digit, so “userProfileData”, “user-profile-data”, and “user profile data” all convert cleanly.",

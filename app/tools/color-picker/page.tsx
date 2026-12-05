@@ -52,27 +52,27 @@ const faqs = [
   {
     q: "How do I copy a color code?",
     a: "Pick a color with the visual picker or type a hex code, then hit Copy next to the HEX, RGB, or HSL value. The exact string (e.g. rgb(224, 38, 60)) lands on your clipboard, ready to paste into CSS. The picker opens on YATools’ own brand red, #e0263c.",
-  }
+  },
   {
     q: "What hex formats are accepted?",
     a: "Both 6-digit (#e0263c) and 3-digit shorthand (#e24, which expands to #ee2244), with or without the leading #. Anything else shows a friendly error instead of guessing.",
-  }
+  },
   {
     q: "How are tints and shades generated?",
     a: "Tints mix your color toward white and shades toward black in four even steps (20%, 40%, 60%, 80%). Click any swatch to make it the active color and build a full scale from it.",
-  }
+  },
   {
     q: "What does the “readable text” hint mean?",
     a: "It computes the color’s relative luminance and tells you whether near-black or white text stays legible on top of it — the same contrast logic behind WCAG accessibility guidelines. Aim for strong contrast for body text.",
-  }
+  },
   {
     q: "What are the curated palettes?",
     a: "Six starter sets you can click straight into the picker: Neubrutalist (the YATools cream, ink, red, lime, and blue), Sunset, Ocean, Forest, Pastel, and Warm paper. Click any swatch to make it the active color, then build tints and shades from it.",
-  }
+  },
   {
     q: "Is my color history stored anywhere?",
     a: "There is no history to store. The picker runs entirely in your browser with no uploads, no cookies, and no tracking — close the tab and your picks are gone, which is the point: your brand colors stay yours.",
-  }
+  },
   {
     q: "Can I copy HEX, RGB, and HSL codes at once?",
     a: "Yes. Pick or enter any color and all three formats appear together, each with its own copy button — grab whichever your project needs.",
