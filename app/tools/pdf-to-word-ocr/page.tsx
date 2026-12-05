@@ -74,7 +74,7 @@ const faqs = [
   },
   {
     q: "How long does it take?",
-    a: "The first run downloads the OCR engine (about 15 MB), then it's cached and later runs start instantly. After that, expect roughly 10–30 seconds per page depending on your device — a 10-page scan takes a few minutes. Keep the tab open while it works.",
+    a: "The first run downloads the OCR engine (about 15 MB), then it's cached and later runs start instantly. After that, expect roughly 10–30 seconds per page — a 10-page scan takes a few minutes.",
   },
   {
     q: "Can I convert only some pages?",
@@ -82,7 +82,7 @@ const faqs = [
   },
   {
     q: "Will the Word file keep the original layout?",
-    a: "No. The output is editable text with page headings — not a pixel-perfect layout clone. OCR reads the words; it does not recreate fonts, columns, tables, or images. For faithful layout, scan quality text extraction is not the right approach; this tool is for getting the words editable.",
+    a: "No. The output is editable text with page headings — not a pixel-perfect layout clone. OCR reads the words; it does not recreate fonts, columns, tables, or images. This tool is for getting the words editable, not for cloning the layout.",
   },
 ];
 
@@ -164,6 +164,20 @@ export default function PdfToWordOcrPage() {
         </p>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead label="About this tool" title={<>About the <em>Scanned PDF to Word Converter</em></>} />
+        <div style={{ maxWidth: 780 }}>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            A scanned PDF is not a document — it is a stack of photographs of one. There is no text inside for a normal converter to extract, which is why pasting a scan into the regular PDF to Word tool returns nothing. This OCR version reads the pictures instead: pdf.js renders each page at 150 DPI, and the tesseract.js engine (English language data) recognizes the characters on it, page by page, with live progress like “OCR page 3 of 12…”. The recognized text is then built into a genuine, editable .docx with page headings and paragraphs — a file that opens and edits cleanly in Word, Google Docs, and LibreOffice. Files up to 50 MB are accepted, you can convert all pages or a range like 1-5, 8, and the ~15 MB OCR engine downloads once and is cached, so later runs start instantly. Expect roughly 10–30 seconds per page, so a 10-page scan takes a few minutes — keep the tab open while it works.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Accuracy is a property of your scan, not a promise of the tool: clean, high-contrast, straight scans of printed English convert very well, while skewed pages, small fonts, blurry phone photos, handwriting, and complex tables will have errors. The output is editable text, not a layout clone: OCR reads the words and does not recreate fonts, columns, tables, or images. Recognition is tuned for clear printed English; other languages and stylized fonts will not read well. And because rendering and OCR run entirely in your browser, contracts, medical forms, and personal records never leave your device.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
+            When NOT to use this: if you can select the text in your PDF with your mouse, it is a text-based PDF — use the <a href="/tools/pdf-to-word-converter">faster PDF to Word converter</a> instead, which extracts the exact text in seconds with no OCR errors. If you have a single image rather than a PDF, the <a href="/tools/image-to-text">Image to Text tool</a> reads it directly. And if your scan is mostly handwriting, no OCR tool here will read it reliably — retyping the key passages is the honest answer.
+          </p>
+        </div>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead
           label="Formats & limits"
           title={<>What this OCR converter <em>does</em></>}
@@ -235,28 +249,20 @@ export default function PdfToWordOcrPage() {
         >
           {[
             {
-              t: "Digitize paper archives",
-              d: "Filing cabinets of printed reports, letters, and records become searchable, editable Word files instead of dusty paper.",
+              t: "Solicitor reusing an old contract",
+              d: "The original Word file is gone and only a signed scan survives. OCR turns it back into an editable document the solicitor can amend for the renewal instead of retyping ten pages.",
             },
             {
-              t: "Reuse old contracts",
-              d: "The original Word file is gone and only a scan survives? OCR it back into an editable document you can amend.",
+              t: "Student quoting a scanned chapter",
+              d: "A textbook chapter exists only as a library scan. Converting it to Word gives the student text to highlight, annotate, and quote properly in an assignment.",
             },
             {
-              t: "Study from scanned books",
-              d: "Turn scanned textbook chapters into text you can highlight, annotate, and quote in your own notes.",
+              t: "Shopkeeper recovering invoice lines",
+              d: "A supplier's scanned invoices hold line items needed for the accounts. OCR pulls the descriptions and amounts into Word instead of retyping numbers by hand.",
             },
             {
-              t: "Process photographed forms",
-              d: "Snap a form with your phone, merge the photos into a PDF, and convert the whole batch to editable text at once.",
-            },
-            {
-              t: "Quote old invoices",
-              d: "Pull line items out of scanned invoices into Word instead of retyping numbers and descriptions by hand.",
-            },
-            {
-              t: "Accessibility",
-              d: "A screen reader can't read a picture of text. Converting the scan to real text makes the content accessible again.",
+              t: "Archivist digitizing paper records",
+              d: "A cabinet of printed annual reports becomes searchable, editable Word files — the archive stops being paper nobody can search and starts being text anyone can find.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>

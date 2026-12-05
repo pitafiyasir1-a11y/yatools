@@ -62,7 +62,7 @@ const faqs = [
   },
   {
     q: "What quality will the images be?",
-    a: "Sheets are captured at double resolution so small numbers stay readable. Pick Medium for small files, High (recommended) for sharing, or Maximum for the sharpest result.",
+    a: "Sheets are captured at double resolution so small numbers stay readable. Pick Medium (0.7) for small files, High (0.9, recommended) for sharing, or Maximum (0.98) for the sharpest result.",
   },
   {
     q: "Can the numbers be edited in the JPG?",
@@ -71,6 +71,10 @@ const faqs = [
   {
     q: "Is my spreadsheet uploaded anywhere?",
     a: "Never. Reading and image capture happen entirely on your device. Your file is discarded the moment you leave the page.",
+  },
+  {
+    q: "Can I convert just one sheet?",
+    a: "Yes. Switch between the sheet tabs, pick the sheet you need, and capture only that one — or capture all sheets at once and download the ones you want. Each image is named after your file plus the sheet name.",
   },
 ];
 
@@ -137,6 +141,20 @@ export default function ExcelToJpgPage() {
         </PrivacyNote>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead label="About this tool" title={<>About the <em>Excel to JPG Converter</em></>} />
+        <div style={{ maxWidth: 780 }}>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Spreadsheets are terrible to share. Messaging apps mangle .xlsx attachments, marketplaces only accept images, and a slide deck will reflow a pasted table mid-presentation. This converter solves that by turning each sheet of your workbook into its own JPG image, entirely in your browser. The SheetJS library reads your .xlsx, .xls, or .csv file, each sheet is laid out as a clean table, and html2canvas captures it at double resolution so small numbers stay readable when the image is zoomed. You pick the quality — Medium (0.7) for small files, High (0.9, the recommended balance) for sharing, or Maximum (0.98) for the sharpest result — then capture one sheet or all of them at once. Every image downloads with a filename built from your file name plus the sheet name, so a workbook with January, February, and March tabs becomes three clearly named images.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            The trade-off is the whole point: a JPG is a picture of the table, not a spreadsheet. Values cannot be selected, copied, or recalculated, and any formulas show as their results — which is exactly why it works for proof. You can show a balance, a score, or a price list without handing over the editable workbook. Password-protected workbooks cannot be opened at all, and because everything happens on your device, salary sheets, fee records, and business figures never touch a server.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
+            When NOT to use this: if anyone needs to edit, copy, or recalculate the numbers, do not convert — send the original spreadsheet instead. If you need a print-ready document rather than an image, the <a href="/tools/excel-to-pdf-converter">Excel to PDF converter</a> is the right tool. And if the document is a Word file, not a spreadsheet, use the <a href="/tools/word-to-jpg-converter">Word to JPG converter</a> — this one only reads spreadsheet files.
+          </p>
+        </div>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead
           label="Formats & limits"
           title={<>What this converter <em>produces</em></>}
@@ -160,7 +178,7 @@ export default function ExcelToJpgPage() {
             },
             {
               t: "You control the quality",
-              d: "Three JPEG quality levels. High is the sweet spot for sharing; Maximum if the image will be printed or zoomed.",
+              d: "Three JPEG quality levels: Medium (0.7), High (0.9, recommended), Maximum (0.98). High is the sweet spot for sharing; Maximum if the image will be printed or zoomed.",
             },
             {
               t: "Pictures, not spreadsheets",
@@ -208,24 +226,20 @@ export default function ExcelToJpgPage() {
         >
           {[
             {
-              t: "Share data on chat",
-              d: "Messaging apps don't take .xlsx files gracefully. Convert the sheet and send it like any photo.",
+              t: "Shopkeeper sharing a price list",
+              d: "A mobile-accessories seller updates his price sheet in Excel, converts it, and sends the JPG in the shop's WhatsApp group — every customer sees the same prices, and nobody can edit them.",
             },
             {
-              t: "Embed tables in slides",
-              d: "Drop a sheet image into PowerPoint or Canva — it keeps its formatting and never reflows mid-presentation.",
+              t: "Teacher posting an exam timetable",
+              d: "A school teacher converts the exam-schedule sheet to a JPG and posts it in the class group, where parents open it like any photo instead of downloading a spreadsheet.",
             },
             {
-              t: "Post price lists online",
-              d: "Marketplaces and forums usually only allow image uploads. A sheet JPG is the universal workaround.",
+              t: "Accountant proving a balance",
+              d: "A client asks for proof of a closing balance. The accountant sends a JPG of the summary sheet — the figure is visible, but the full editable workbook with every transaction stays private.",
             },
             {
-              t: "Show proof, not the file",
-              d: "Need to prove a balance or a score without handing over the editable workbook? An image shows it read-only.",
-            },
-            {
-              t: "Quick visual archives",
-              d: "Snapshot daily reports and dashboards as dated images — lightweight, viewable anywhere, no Excel needed.",
+              t: "Organizer embedding a schedule",
+              d: "An event organizer drops a JPG of the day's schedule into a slide deck — it keeps its formatting, never reflows mid-presentation, and displays on any machine without Excel.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>

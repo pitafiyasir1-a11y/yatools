@@ -144,6 +144,20 @@ export default function HtmlToMarkdownPage() {
         </PrivacyNote>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead label="About this tool" title={<>About the <em>HTML to Markdown Converter</em></>} />
+        <div style={{ maxWidth: 780 }}>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            HTML is a publishing format; Markdown is a reading format. When you copy a web article, an email, or a Google Docs export, you get hundreds of lines of divs, spans, font tags, and inline styles wrapped around a few paragraphs of actual content. This converter strips all of that away. It parses your markup with the browser&apos;s own DOM engine, drops scripts, styles, and page chrome, and turns what is left into clean Markdown: headings become #, links become [text](url), lists become - items, nested lists indent two spaces per level so the hierarchy survives, and simple tables become Markdown table syntax. Paste once and the Markdown appears instantly — edit the HTML and the output follows with zero clicks.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            What you get is content and structure, not a pixel copy: Markdown has no fonts or colors by design, so styling is intentionally left out, and complex tables with merged cells come out simplified because no clean Markdown equivalent exists. Word and Google Docs exports are the best use case of all — their HTML is famously bloated, and this tool is the fastest way to rescue the structure from it. Conversion is fully local, so proprietary docs, client emails, and internal pages never leave your device, and the result pastes cleanly into notes apps, READMEs, and AI chats, which all read Markdown far better than raw HTML.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
+            When NOT to use this: if you write in Markdown and need HTML out, you have the direction backwards — use the <a href="/tools/markdown-to-html-converter">Markdown to HTML converter</a> instead. And if you need the page to look identical — same fonts, colors, and layout — no Markdown tool can do that; Markdown is plain text by design, so keep the original HTML for anything where the visual design matters.
+          </p>
+        </div>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead
           label="Formats & limits"
           title={<>What this tool <em>handles</em></>}
@@ -199,28 +213,20 @@ export default function HtmlToMarkdownPage() {
         >
           {[
             {
-              t: "Save web articles",
-              d: "Turn a page's HTML into clean Markdown for your notes app — readable forever, without the ads and menus.",
+              t: "Researcher saving web articles",
+              d: "A researcher copies a long guide into her notes app as clean Markdown — readable forever, searchable, and free of the ads, menus, and cookie banners the page came with.",
             },
             {
-              t: "Migrate a CMS",
-              d: "Moving from an HTML-based site to a static generator? Convert article markup to Markdown in bulk.",
+              t: "Developer migrating a CMS",
+              d: "Moving a blog from an HTML-based CMS to a static site generator, a developer converts each article's markup to Markdown so the new site's content files are plain text, not HTML soup.",
             },
             {
-              t: "Clean email HTML",
-              d: "Newsletter HTML is bloated with tables and inline styles. Convert the text content to Markdown for archiving.",
+              t: "Analyst cleaning a Docs export",
+              d: "A Google Docs report exports as bloated HTML full of font tags and spans. Before pasting it into an AI chat for a summary, the analyst converts it — LLMs read Markdown far better than raw HTML.",
             },
             {
-              t: "Write documentation",
-              d: "Prototype docs in a visual editor, then convert to Markdown for GitHub, GitBook, or your docs site.",
-            },
-            {
-              t: "Feed AI tools",
-              d: "LLMs read Markdown far better than raw HTML. Convert a page before pasting it into a chat for cleaner summaries.",
-            },
-            {
-              t: "Newsletter archives",
-              d: "Email HTML is the messiest HTML there is. Convert campaign code into readable Markdown to archive what you actually sent — without the table soup.",
+              t: "Support writer moving docs to GitHub",
+              d: "A help-center article drafted in a visual editor becomes Markdown for the GitHub docs repo, where the team reviews changes as clean text diffs instead of HTML noise.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>

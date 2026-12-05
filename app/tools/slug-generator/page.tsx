@@ -58,15 +58,15 @@ const faqs = [
   },
   {
     q: "Why hyphens instead of spaces or underscores?",
-    a: "Spaces break URLs and must be encoded as %20. Google treats hyphens as word separators but joins underscore_words together, so hyphens are the SEO-safe default.",
+    a: "Spaces break URLs and must be encoded as %20. Google treats hyphens as word separators but joins underscore_words together, so hyphens are the SEO-safe default. Underscores are offered here only because some older systems require them.",
   },
   {
     q: "How are accents and special characters handled?",
-    a: "Accented letters are transliterated (é → e, ü → u) and everything that isn't a letter or number becomes the separator. The result is pure ASCII — safe in every browser and server.",
+    a: "Accented letters are transliterated (é → e, ü → u) using Unicode NFD normalization, and everything that isn't a letter or number becomes the separator. Repeated separators collapse into one, and leading or trailing separators are stripped — the result is pure ASCII, safe in every browser and server.",
   },
   {
     q: "Should I limit the slug length?",
-    a: "Short slugs rank and share better. Set a max length (around 50–60 characters) to cut long headlines down to their core keywords automatically.",
+    a: "Short slugs rank and share better. Set a max length (around 50–60 characters) to cut long headlines down to their core keywords automatically. Trimming cuts at the limit and strips any trailing separator, so you never get a slug ending in a stray hyphen.",
   },
   {
     q: "Is my headline uploaded anywhere?",
@@ -74,7 +74,7 @@ const faqs = [
   },
   {
     q: "Can I generate slugs in bulk?",
-    a: "This tool converts one headline at a time, live as you type. For hundreds of titles, generate each slug and paste it into your spreadsheet or CMS — it takes seconds per title.",
+    a: "This tool converts one headline at a time, live as you type. For hundreds of titles, generate each slug and paste it into your spreadsheet or CMS — it takes seconds per title, and the formatting stays consistent because the same rules apply every time.",
   },
   {
     q: "Do slugs affect Google rankings?",
@@ -144,6 +144,20 @@ export default function SlugPage() {
         </PrivacyNote>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead label="About this tool" title={<>About the <em>Slug Generator</em></>} />
+        <div style={{ maxWidth: 780 }}>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            A URL slug is the readable tail of a link — the part after the last slash that tells a human what the page is about before they click. This free slug generator turns any headline into that tail, live as you type: it lowercases everything, transliterates accented letters to plain ASCII (é becomes e, ü becomes u), swaps anything that is not a letter or number for your chosen separator, collapses repeated separators into one, and strips any separator left hanging at the start or end. Paste “10 Best Biryani Spots in Karachi!” and you get 10-best-biryani-spots-in-karachi — no %20-encoded spaces, no stray punctuation, nothing a server will choke on.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Hyphens are the default for a reason: Google reads them as word separators, while underscores join words together, so a hyphenated slug keeps your keywords visible to search engines and readable to people sharing the link in a chat. The optional length cap trims long headlines down to their core keywords — set it around 50–60 characters and the tool cuts at the limit, then tidies any trailing hyphen away. Everything runs as a small string function in your browser, so unpublished headlines, product names, and draft titles never leave your device.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
+            When NOT to use this: if you need to keep a full URL working — its query strings, reserved characters, and percent-encoding intact — a slug generator is the wrong tool, because it strips those characters instead of encoding them. Use the <a href="/tools/url-encoder-decoder">URL encoder</a> for that. And if you are building a whole site&apos;s URL structure rather than slugging one title, decide your pattern (dates, categories, or plain slugs) first — this tool formats one headline at a time, it does not plan your information architecture.
+          </p>
+        </div>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead
           label="Formats & limits"
           title={<>What this tool <em>handles</em></>}
@@ -163,15 +177,15 @@ export default function SlugPage() {
             },
             {
               t: "Accent transliteration",
-              d: "é becomes e, ü becomes u, and other accented characters are normalized to plain ASCII so the slug works everywhere.",
+              d: "é becomes e, ü becomes u: Unicode NFD normalization strips diacritics, so the slug is pure ASCII and works on every server.",
             },
             {
               t: "Two separators",
-              d: "Hyphens are the SEO default; switch to underscores if your system requires them. Duplicates collapse automatically.",
+              d: "Hyphens are the SEO default; switch to underscores if your system requires them. Duplicates collapse automatically and leading or trailing separators are stripped.",
             },
             {
               t: "Optional length cap",
-              d: "Set a max length to auto-trim long headlines. Trimming cuts at the limit and strips any trailing separator.",
+              d: "Set a max length to auto-trim long headlines. Trimming cuts at the limit and strips any trailing separator, so the slug never ends in a hyphen.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
@@ -199,28 +213,20 @@ export default function SlugPage() {
         >
           {[
             {
-              t: "Blog publishing",
-              d: "Turn every article headline into a clean, keyword-rich permalink in seconds instead of hand-editing URLs.",
+              t: "Food blogger publishing weekly",
+              d: "A Karachi food blogger pastes “10 Best Biryani Spots in Karachi (2026 Edition!)” and gets a clean permalink in seconds — no hand-editing the URL in WordPress for every post.",
             },
             {
-              t: "E-commerce products",
-              d: "Product names with sizes, colors, and symbols become tidy slugs your store URLs can safely carry.",
+              t: "Online store adding products",
+              d: "A seller lists “Men's Leather Wallet — Brown (Large)” and needs a store URL that survives sharing. The slug drops the apostrophe, the dash, and the brackets into one tidy hyphenated path.",
             },
             {
-              t: "Documentation pages",
-              d: "Generate predictable anchor-style slugs for docs headings so links stay short and shareable.",
+              t: "Docs writer naming pages",
+              d: "Writing API reference pages, a developer generates predictable slugs from section headings so deep links stay short, stable, and easy to paste into support replies.",
             },
             {
-              t: "Bulk imports",
-              d: "Migrating hundreds of pages? Generate each slug here and paste it into your CSV — consistent formatting, zero typos.",
-            },
-            {
-              t: "Social sharing",
-              d: "Short readable slugs look trustworthy when pasted into posts and chats — no %20-encoded messes.",
-            },
-            {
-              t: "YouTube and podcast episodes",
-              d: "Episode titles with episode numbers and guest names become tidy slugs for show-notes pages — easy to say on air and easy to remember.",
+              t: "Podcaster sharing episodes",
+              d: "An episode titled “Ep. 42: Starting a Business in Pakistan ft. Ayesha Khan” becomes a short slug for the show-notes page — easy to say on air and easy to remember.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>

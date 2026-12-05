@@ -144,6 +144,20 @@ export default function MarkdownToHtmlPage() {
         </PrivacyNote>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead label="About this tool" title={<>About the <em>Markdown to HTML Converter</em></>} />
+        <div style={{ maxWidth: 780 }}>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Markdown is the fastest way to write structured text — a # for a heading, ** for bold, a dash for a list item — but plenty of places still want HTML: WordPress text blocks, email tools, help centers, and wikis that never learned Markdown. This converter bridges the two. Type or paste Markdown on the left and the right panel renders it live, with a source tab that shows the exact HTML underneath, ready to copy with one click. The parser is hand-written for this page, with no npm packages or CDN scripts, so it loads fast and keeps working offline once the page is open. It handles the core syntax you actually write every day: headings h1–h6, bold, italic, strikethrough, inline code, fenced code blocks, links, images, bullet and numbered lists, blockquotes, and horizontal rules — and a sample document is pre-loaded so you can see the result before typing a word.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Because the conversion is plain JavaScript in your browser, drafts, private notes, and unpublished articles never leave your device, and there is no length limit — a full README or a whole chapter converts as easily as a paragraph. Two honest limits: tables are not part of this lightweight parser, so table syntax will not render (write the HTML by hand for those), and code blocks come out as plain pre/code markup with no syntax highlighting classes — run the HTML through a highlighter afterwards if you want colored code.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
+            When NOT to use this: if your document is already HTML and you want the Markdown version, you have the direction backwards — use the <a href="/tools/html-to-markdown-converter">HTML to Markdown converter</a> instead. And if your page depends on tables, footnotes, or styled code, this lightweight parser will leave gaps; a full Markdown editor is the better tool for those documents.
+          </p>
+        </div>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead
           label="Formats & limits"
           title={<>What this tool <em>handles</em></>}
@@ -199,28 +213,20 @@ export default function MarkdownToHtmlPage() {
         >
           {[
             {
-              t: "Blog publishing",
-              d: "Draft posts in Markdown, then paste the generated HTML into WordPress or any CMS that accepts raw markup.",
+              t: "Blogger publishing on WordPress",
+              d: "A blogger drafts a post in Markdown — fast, no mouse — then pastes the generated HTML into a WordPress custom HTML block instead of re-formatting every heading by hand.",
             },
             {
-              t: "README files",
-              d: "Preview how your GitHub README will look and grab the HTML version for wikis that don't render Markdown.",
+              t: "Open-source maintainer and the wiki",
+              d: "A project's README renders fine on GitHub, but the company wiki only accepts HTML. The maintainer pastes the README here and grabs the HTML version for the wiki in one go.",
             },
             {
-              t: "Email newsletters",
-              d: "Write the newsletter in easy Markdown, convert, and drop the HTML into your email tool's code block.",
+              t: "Newsletter writer on deadline",
+              d: "A weekly newsletter is written in easy Markdown, converted, and dropped into the email tool's code block — headings and lists intact, no fiddling with the email editor's formatting toolbar.",
             },
             {
-              t: "Learn Markdown",
-              d: "The live preview is the fastest way to learn the syntax — type, see the result, and the rules stick.",
-            },
-            {
-              t: "Documentation",
-              d: "Author docs in Markdown and export clean HTML snippets for help centers and knowledge bases.",
-            },
-            {
-              t: "Forums and wikis",
-              d: "Many forums, internal wikis, and ticketing systems accept raw HTML but not Markdown. Write comfortably in Markdown here, then paste the generated markup where it is needed.",
+              t: "Student learning Markdown",
+              d: "A student types # Heading and **bold** and watches the preview change instantly — the live feedback is the fastest way to learn the syntax, and the rules stick.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>

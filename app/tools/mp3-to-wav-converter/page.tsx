@@ -30,7 +30,7 @@ const tool: ToolDef = {
   badgeColor: "green",
   api: null,
   related: [
-    "wav-to-mp3-converter",
+    "audio-cutter",
     "mp4-to-mp3-converter",
     "audio-to-mp3"
 ],
@@ -124,6 +124,20 @@ export default function Mp3ToWavPage() {
         <PrivacyNote>
           Decoding and encoding run 100% in your browser. Your MP3 is never uploaded, stored, or seen by anyone.
         </PrivacyNote>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead label="About this tool" title={<>About the <em>MP3 to WAV Converter</em></>} />
+        <div style={{ maxWidth: 780 }}>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            MP3 is a delivery format: it throws away audio data to make files small, which is perfect for streaming and terrible for editing. WAV is the opposite — plain 16-bit PCM, every sample stored exactly, no compression, no further loss. This converter decodes your MP3 and re-encodes it as uncompressed WAV with ffmpeg.wasm, entirely in your browser, so the file never leaves your device. The conversion engine (~30 MB) loads once per visit, and afterwards you can listen to the WAV right on the page before downloading it. Expect the output to be roughly ten times the MP3 — about 10 MB per minute at CD quality — which is why MP3 files are capped at ~10 MB here, roughly ten minutes of music. Most songs fit comfortably: a 3-minute track at 192 kbps is about 4 MB in and about 40 MB out. If you want the full walkthrough, our <a href="/blog/mp3-to-wav-converter-free">MP3 to WAV guide</a> covers the same steps with examples.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            The honest part first: converting cannot improve sound quality. MP3 already removed some audio data, and WAV cannot put it back — what it does is preserve exactly what is left, so every edit afterwards starts from the best copy possible. That is why editors, DAWs, and samplers prefer WAV: every cut and effect works on real samples, and re-exporting never degrades the way re-saving MP3 does. Keep the original sample rate unless a project demands otherwise — 44.1 kHz for CD burning, 48 kHz for video and studio work. Upsampling adds no quality; it only matches a spec.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
+            When NOT to use this: if your goal is a smaller file, you have the direction backwards — use the <a href="/tools/audio-to-mp3">Audio to MP3 converter</a> instead, which turns WAV, FLAC, and other audio files into MP3. If your MP3 is over ~10 MB, trim it first with the <a href="/tools/audio-cutter">Audio Cutter</a> and convert the part you need. And if your audio is trapped inside a video file, the <a href="/tools/mp4-to-mp3-converter">MP4 to MP3 converter</a> extracts it first — this tool only accepts .mp3 files.
+          </p>
+        </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead

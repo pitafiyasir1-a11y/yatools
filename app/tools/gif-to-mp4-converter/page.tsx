@@ -33,7 +33,7 @@ const tool: ToolDef = {
   related: [
     "video-to-gif-converter",
     "mp4-to-mp3-converter",
-    "image-converter"
+    "video-converter"
 ],
 };
 
@@ -71,6 +71,10 @@ const faqs = [
   {
     q: "Is there a size limit?",
     a: "About 100 MB per GIF. That's generous — most GIFs are well under it. If yours is bigger, it's almost certainly worth converting.",
+  },
+  {
+    q: "Can I convert several GIFs at once?",
+    a: "One GIF at a time. Each conversion is quick, and the page shows the exact before-and-after sizes for every file, so repeat the three steps for the next one.",
   },
 ];
 
@@ -132,6 +136,20 @@ export default function GifToMp4Page() {
         </PrivacyNote>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead label="About this tool" title={<>About the <em>GIF to MP4 Converter</em></>} />
+        <div style={{ maxWidth: 780 }}>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            GIF is one of the least efficient video formats ever made: it stores every frame as a full image, limited to 256 colors, with no real compression between frames. That is why a ten-second reaction clip can weigh 30 MB. This converter re-encodes the same animation as an H.264 MP4 with ffmpeg.wasm, running entirely in your browser — libx264 at CRF 20 with the veryfast preset, yuv420p color for universal playback, and faststart enabled so the video streams instantly on the web. The result is typically 5–10× smaller, and it usually looks better too, because MP4 keeps full color where GIF banded every gradient into 256 steps. The first run downloads the ~30 MB video engine once; after that, conversions are instant and local, and the page shows the exact before-and-after sizes.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            You control the trade-off. Keep the original frame rate and size for a faithful copy, or drop to 15 fps and downscale to 720p or 480p for an even smaller file — handy when the clip only needs to play in a chat window. Files up to about 100 MB are accepted, which covers nearly every GIF in the wild. One honest limit: MP4 has no transparency, so a GIF with a see-through background comes out with those areas solid, usually black. And because the work happens on your device, memes made from personal photos and internal screen recordings never pass through a server.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
+            When NOT to use this: if your GIF has a transparent background that must stay transparent, do not convert — keep it as a GIF or a PNG sequence. If you need the opposite direction, a video turned into a GIF, use the <a href="/tools/video-to-gif-converter">Video to GIF converter</a> (there is also a guide on that in our <a href="/blog/video-to-gif-converter-online-free">video-to-GIF blog post</a>). And if you only need the sound from a video file, the <a href="/tools/mp4-to-mp3-converter">MP4 to MP3 converter</a> is the right tool — this one handles silent GIF animation only.
+          </p>
+        </div>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead
           label="Formats & limits"
           title={<>What you can <em>convert</em></>}
@@ -151,7 +169,7 @@ export default function GifToMp4Page() {
             },
             {
               t: "Output",
-              d: "H.264 MP4 with faststart enabled — streams instantly on the web and plays on every phone and social app.",
+              d: "H.264 MP4 (libx264, CRF 20, yuv420p) with faststart enabled — streams instantly on the web and plays on every phone and social app.",
             },
             {
               t: "Dramatic savings",
@@ -218,14 +236,6 @@ export default function GifToMp4Page() {
               t: "Product demos & tutorials",
               d: "Screen-capture GIFs balloon fast. Convert them to MP4 for crisp, small demo clips you can email or host anywhere.",
             },
-            {
-              t: "Save phone storage",
-              d: "That folder of reaction GIFs? Convert the keepers to MP4 and reclaim real space without losing the animation.",
-            },
-            {
-              t: "Private conversion",
-              d: "No server ever sees your GIF — handy for memes made from personal photos or internal company screen recordings.",
-            },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
               <h3 style={{ fontWeight: 800, fontSize: "1rem", marginBottom: 8 }}>{c.t}</h3>
@@ -240,7 +250,7 @@ export default function GifToMp4Page() {
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="Keep exploring" title={<>Related <em>tools</em></>} />
-        <RelatedTools slugs={["video-to-gif-converter", "mp4-to-mp3-converter", "image-converter"]} />
+        <RelatedTools slugs={["video-to-gif-converter", "mp4-to-mp3-converter", "video-converter"]} />
 
         <div style={{ marginTop: 48 }}>
           <ApiCta />

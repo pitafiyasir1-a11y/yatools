@@ -54,7 +54,7 @@ export const metadata = pageMeta({
 const faqs = [
   {
     q: "How does the conversion work?",
-    a: "Your .docx is rendered right in your browser and turned into a PDF on the spot — click “Download PDF” and the file saves to your device. A “Print / Save as PDF” option is also there if you prefer the print dialog. No servers, no uploads, no waiting in a queue.",
+    a: "Your .docx is rendered right in your browser with the docx-preview library and turned into a PDF on the spot — click “Download PDF” and the file saves to your device. A “Print / Save as PDF” option is also there if you prefer the print dialog. No servers, no uploads, no waiting in a queue.",
   },
   {
     q: "Will the PDF look like my Word document?",
@@ -71,6 +71,14 @@ const faqs = [
   {
     q: "Is my document uploaded anywhere?",
     a: "Never. Rendering and PDF creation happen entirely on your device. The document is discarded the moment you leave the page.",
+  },
+  {
+    q: "Why can't I select or copy text in the downloaded PDF?",
+    a: "The “Download PDF” button saves each page as an image inside the PDF, so it looks exactly like the preview but the text isn't selectable. If you need selectable, copyable text, use the “Print / Save as PDF” button instead and choose “Save as PDF” in the print dialog — that route keeps the text real.",
+  },
+  {
+    q: "Can I convert several Word files at once?",
+    a: "One document at a time. Convert each .docx, then combine the resulting PDFs into a single file with the Merge PDF tool if you need one document at the end.",
   },
 ];
 
@@ -97,7 +105,7 @@ const howTo = {
       "@type": "HowToStep",
       position: 3,
       name: "Download your PDF",
-      text: "Click “Download PDF” and the PDF saves straight to your device.",
+      text: "Click “Download PDF” for a PDF that looks exactly like the preview, or use “Print / Save as PDF” if you need selectable text.",
     },
   ],
 };
@@ -137,6 +145,20 @@ export default function WordToPdfPage() {
         </PrivacyNote>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead label="About this tool" title={<>About the <em>Word to PDF Converter</em></>} />
+        <div style={{ maxWidth: 780 }}>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            A Word file is editable by design — and that is exactly why it is the wrong format to send. Fonts shift, layouts reflow, and the wording can be quietly changed before anyone signs it. This converter turns a modern .docx into a fixed PDF right in your browser, using the docx-preview library to render your document on screen first so you can check it before downloading. Headings, paragraphs, tables, lists, images, and page breaks carry over cleanly for typical documents, and you need no Word install, no Microsoft account, and no upload — the file never leaves your device.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            There are two ways out, and the difference matters. “Download PDF” saves a real PDF whose pages look exactly like the preview — but those pages are rendered as images, so the text inside is not selectable or copyable. If you need selectable text — for a recruiter who copies details from a resume, or a portal that extracts text — use “Print / Save as PDF” instead and choose “Save as PDF” in the print dialog; that route keeps the text real. Two more honest limits: only modern .docx files are supported (old .doc and password-protected documents need re-saving first), and extremely complex layouts with floating objects or intricate headers and footers may render slightly differently than in desktop Word.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
+            When NOT to use this: if you have a PDF and need the Word file back, this is the wrong direction — use the <a href="/tools/pdf-to-word-converter">PDF to Word converter</a> instead. If you want a picture of a Word document to post or share as an image, the <a href="/tools/word-to-jpg-converter">Word to JPG converter</a> is the right tool. And if your document must stay editable after sending, do not convert it at all — send the .docx.
+          </p>
+        </div>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead
           label="Formats & limits"
           title={<>What this converter <em>handles</em></>}
@@ -156,7 +178,7 @@ export default function WordToPdfPage() {
             },
             {
               t: "Output: downloadable PDF",
-              d: "Click “Download PDF” and a real .pdf file saves to your device — pages rendered exactly like the preview. No print dialog needed (that option exists too).",
+              d: "Click “Download PDF” and a real .pdf file saves to your device — pages look exactly like the preview, but are rendered as images, so the text isn't selectable. For selectable text, use “Print / Save as PDF” instead.",
             },
             {
               t: "Faithful for normal documents",
@@ -164,7 +186,7 @@ export default function WordToPdfPage() {
             },
             {
               t: "No limits, no queue",
-              d: "No file-size cap on our side, no daily quota, no account. Convert as many documents as you like.",
+              d: "No file-size cap on our side, no daily quota, no account. Convert as many documents as you like, one at a time.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
@@ -188,7 +210,7 @@ export default function WordToPdfPage() {
             },
             {
               title: "Download the PDF",
-              text: "Hit “Download PDF” and the file saves straight to your device. Done.",
+              text: "Hit “Download PDF” for a PDF that matches the preview, or “Print / Save as PDF” if you need selectable text.",
             },
           ]}
         />
@@ -208,24 +230,20 @@ export default function WordToPdfPage() {
         >
           {[
             {
-              t: "Job applications",
-              d: "Resumes and cover letters land better as PDFs — they look identical on every recruiter's screen, no font surprises.",
+              t: "Job applicant sending a resume",
+              d: "A graduate emails her resume and cover letter as PDFs — they look identical on every recruiter's screen, with no font surprises and no accidental edits.",
             },
             {
-              t: "Official submissions",
-              d: "Government portals, universities, and courts usually demand PDF. Convert your Word draft in seconds.",
+              t: "Student submitting to a portal",
+              d: "A university submission portal accepts PDF only. The student converts the assignment .docx in seconds instead of hunting for Word on a shared computer.",
             },
             {
-              t: "Sharing without edits",
-              d: "Send a contract or proposal as a PDF so the wording can't be quietly changed before it's signed.",
+              t: "Freelancer sending a contract",
+              d: "A designer sends a project proposal as a PDF so the scope and price can't be quietly changed before the client signs it.",
             },
             {
-              t: "No Word installed",
-              d: "Someone sent you a .docx and your machine has no office suite? Convert and read it as a PDF instead.",
-            },
-            {
-              t: "Printing anywhere",
-              d: "PDFs print consistently at copy shops and office printers; .docx files can reflow on unfamiliar machines.",
+              t: "Shop owner printing a price list",
+              d: "A price list printed at a copy shop from a .docx can reflow on an unfamiliar machine. As a PDF it prints exactly as designed, every time.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
