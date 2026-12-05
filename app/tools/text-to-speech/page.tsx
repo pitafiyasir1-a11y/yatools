@@ -51,24 +51,24 @@ export const metadata = pageMeta({
 const STEPS = [
   {
     title: "Type or paste your text",
-    text: "Up to 12,000 characters — long text is split into chunks automatically and merged into a single MP3.",
+    text: "Up to 12,000 characters — long text is split at sentence boundaries into ~900-character chunks automatically and merged into a single MP3.",
   },
   {
     title: "Choose a voice",
-    text: "Browse voices grouped by language and pick the one that fits.",
+    text: "Browse voices grouped by language — including Urdu — and pick the one that fits your script before you generate.",
   },
   {
-    title: "Tune & generate",
-    text: "Adjust pitch and speed, hit Generate, then play or download the MP3.",
+    title: "Tune, generate & download",
+    text: "Adjust pitch and speed from −100 to +100, hit Generate, listen in the browser, then download the MP3.",
   },
 ];
 
 const LIMITS: [string, string][] = [
-  ["Text length", "Up to 12,000 characters — auto-split into ~900-char chunks, merged into one MP3"],
-  ["Daily limit", "30 generations per day; long text uses one per ~900-character chunk"],
-  ["Output", "MP3 audio"],
+  ["Text length", "Up to 12,000 characters per run — auto-split into ~900-char chunks, merged into one MP3"],
+  ["Daily limit", "30 generations per day per IP; long text uses one generation per ~900-character chunk, so a full 12,000-character document can use up most of a day's allowance"],
+  ["Output", "MP3 audio, downloaded to your device"],
   ["Pitch & rate", "−100 to +100 each"],
-  ["Voices", "Multiple voices, grouped by language"],
+  ["Voices", "Multiple AI voices, grouped by language, including Urdu"],
   [
     "Browser voice (offline fallback)",
     "If generation fails, your browser can read the text aloud instead (no download in that mode)",
@@ -81,68 +81,56 @@ const LIMITS: [string, string][] = [
 
 const USE_CASES = [
   {
-    title: "Video narration",
-    text: "Generate voiceovers for reels, shorts, and explainers without a microphone.",
+    title: "YouTube narration without a mic",
+    text: "A faceless-channel creator pastes her video script, picks an English voice, and downloads the MP3 to lay under her footage — a full voiceover with no microphone, no recording room, and no retakes.",
   },
   {
-    title: "Urdu voiceovers",
-    text: "Create Urdu narration for content aimed at Pakistani audiences.",
+    title: "Urdu voiceovers for local audiences",
+    text: "A Pakistani creator writes his script in Urdu, generates the narration in a Urdu voice, and drops it into a TikTok explainer aimed at viewers back home — no need to hire a voice artist for a 60-second clip.",
   },
   {
-    title: "Accessibility",
-    text: "Turn articles and notes into audio for listening on the go.",
+    title: "Listening to long reads on the go",
+    text: "A student pastes a 10-page article the night before an exam, downloads the MP3, and listens to it on the bus the next morning — turning dead travel time into revision.",
   },
   {
-    title: "Language practice",
-    text: "Hear how sentences sound in another language while you study.",
-  },
-  {
-    title: "Prototyping",
-    text: "Add placeholder narration to demos and presentations in seconds.",
+    title: "Hearing pronunciation while learning",
+    text: "An English learner types out sentences she keeps mispronouncing, generates them in a native-sounding voice, and replays them until the rhythm sticks — faster than guessing from a dictionary.",
   },
 ];
 
 const FAQS = [
   {
     q: "Is text-to-speech free?",
-    a: "Yes. Type your text, pick a voice, and download the MP3 without signing up or paying anything.",
-  },
-  {
-    q: "Is this an AI text to speech tool?",
-    a: "Yes — the voices are AI-generated and sound natural in multiple languages, including Urdu. Type your text, pick a voice, and download the MP3 free, with no sign-up and no login.",
+    a: "Yes — no sign-up, no login, no payment. But it is not unlimited: the free voice service allows 30 generations per day per IP, and long text uses one generation per ~900-character chunk. A full 12,000-character document can use up most of a day's allowance, and the counter resets the next day.",
   },
   {
     q: "How much text can I convert at once?",
-    a: "Up to 12,000 characters in one go. The tool splits long text at sentence boundaries into ~900-character chunks, generates them all in parallel, and merges them into a single MP3 download.",
+    a: "Up to 12,000 characters in one go. The tool splits long text at sentence boundaries into ~900-character chunks, generates them in parallel, and merges them into a single MP3 download — so a full article or script comes back as one file, not a dozen pieces.",
+  },
+  {
+    q: "What happens if I hit the daily limit?",
+    a: "Generation stops with a limit message until the counter resets the next day. If you still need audio right away, the browser-voice fallback on the same page can read your text aloud using the voices built into your device — it just can't download an MP3.",
   },
   {
     q: "What is browser voice (offline fallback)?",
-    a: "If the voice API can't generate your audio, the tool falls back to your browser's built-in speech. It reads the text aloud right on the page — but there is no MP3 download in that mode.",
+    a: "If the voice service can't generate your audio — the daily limit is reached or the service is down — the tool falls back to your browser's built-in speech. It reads the text aloud right on the page and works offline on most devices, but there is no MP3 download in that mode and the voice choice is smaller.",
   },
   {
     q: "Can I use the MP3 in my videos?",
-    a: "Yes — the audio downloads to your device and you can use it in your own videos and projects.",
+    a: "Yes — the audio downloads to your device and you can use it in your own videos and projects. The terms are free for personal, non-commercial use, so commercial client work is outside what this free service covers.",
   },
   {
-    q: "Do you store my text?",
-    a: "No. Text is processed in real time and never stored on our servers.",
-  },
-  {
-    q: "Is there a free text to speech tool with no strict character limit?",
-    a: "This one converts up to 12,000 characters per run — long articles, full scripts, and study guides — by automatically chunking the text and joining the audio.",
-  },
-  {
-    q: "Can I download the generated audio as an MP3?",
-    a: "Yes. After conversion you can download the full narration as an MP3, ready to drop into a video editor, podcast workflow, or music player.",
+    q: "Which languages and voices are available?",
+    a: "Voices are grouped by language and include Urdu alongside English and others. The exact list depends on what the voice service returns when the page loads — if voices fail to load, the browser-voice fallback offers whatever voices your device has installed.",
   },
   {
     q: "Does text to speech work offline?",
-    a: "If the online voice service is unavailable, the tool falls back to your browser's built-in voices, which work offline on most devices — the voice selection is smaller but it keeps you going.",
+    a: "Only the fallback does. The AI voices need the online voice service; if it is unavailable, the tool switches to your browser's built-in voices, which work offline on most devices — the voice selection is smaller but it keeps you going.",
   },
 
 ];
 
-const RELATED_SLUGS: string[] = ["audio-to-text", "text-to-pdf", "word-counter"];
+const RELATED_SLUGS: string[] = ["audio-to-text", "audio-cutter", "word-counter"];
 
 export default function TextToSpeechPage() {
   return (
@@ -217,10 +205,13 @@ export default function TextToSpeechPage() {
         </h2>
         <div className="card p-6 mt-6">
           <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            A text to speech tool reads your words aloud with AI-generated, natural-sounding voices — and this free online TTS converter handles up to 12,000 characters in one go by automatically splitting long text into chunks and stitching the audio back together. Paste an article, a script, or study notes, choose a voice, and listen instantly in the browser or download the result as an MP3 for later. Creators voice their videos, language learners hear correct pronunciation, busy readers turn long articles into audio, and accessibility users get any text read aloud.
+            A text to speech tool reads your words aloud with AI-generated, natural-sounding voices — and this free online TTS converter handles up to 12,000 characters in one go by automatically splitting long text at sentence boundaries into ~900-character chunks, generating them in parallel, and stitching the audio back into a single MP3. Paste an article, a script, or study notes, choose a voice grouped by language — including Urdu — tune the pitch and speed, and listen instantly in the browser or download the result for later. Creators voice their videos without a microphone, language learners hear correct pronunciation, busy readers turn long articles into audio, and accessibility users get any text read aloud.
           </p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            If the cloud voice service is ever unreachable, an offline browser-voice fallback speaks your text using the voices built into your device, so the tool keeps working with no connection to the voice API. Short texts convert in seconds; a full 12,000-character document takes longer as each chunk is synthesized in turn. Your text is sent only to generate the audio and is never stored, and you can freely use the MP3s in your own videos and projects.
+            The honest limit: the free voice service behind this tool allows 30 generations a day per IP, and each ~900-character chunk counts as one generation — so a short paragraph costs almost nothing, while a full 12,000-character document can use up most of a day&apos;s allowance. If the service is unreachable or the limit is reached, an offline browser-voice fallback speaks your text using your device's built-in voices — just without an MP3 download. Your text is sent only to generate the audio and is never stored. Browse the full set of voice tools in the <a href="/audio-tools">audio tools hub</a>.
+          </p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
+            When NOT to use this: if you need hours of narration every day, a real-time conversation voice, or a singing voice, a free daily-capped service is the wrong fit — a paid TTS service with a proper plan is. And if you already have audio and need the words back, that is the reverse job: use <a href="/tools/audio-to-text">Audio to Text</a> instead.
           </p>
         </div>
       </section>
