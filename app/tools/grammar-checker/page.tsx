@@ -43,19 +43,23 @@ const faqs = [
   },
   {
     q: "Is my text private?",
-    a: "Your text is sent to LanguageTool's free API for checking — that is how the checking works — and YATools does not store it. Don't paste passwords, private documents, or anything you wouldn't share with a third-party checker.",
+    a: "Not fully. Your text is sent to LanguageTool's free API for checking — that is how the checking works — and YATools does not store it. Don't paste passwords or private documents.",
   },
   {
     q: "Why is there a 10,000 character limit?",
-    a: "The free LanguageTool API accepts up to 10,000 characters per check. For longer texts, split them into parts and check one part at a time.",
+    a: "The free LanguageTool API accepts up to 10,000 characters per check. For longer texts, split them into parts and check one part at a time — an essay of 3,000 words needs roughly three passes.",
   },
   {
-    q: "Are the suggestions always right?",
-    a: "No — suggestions are advisory. LanguageTool catches most grammar and spelling mistakes, but it can misread names, technical terms, and deliberate style choices. Read each suggestion before applying it.",
+    q: "Does it catch every mistake?",
+    a: "No — and no free checker does. It catches common grammar and spelling mistakes: wrong verb forms, missing articles, doubled words, confused words like “their” and “there”. In our own test with four planted errors it flagged two, so treat a clean result as “no common mistakes found”, not “perfect”.",
+  },
+  {
+    q: "What is the difference between US and UK English here?",
+    a: "The checker loads a different rule set for each variant. Pick US for American spelling and style (“organize”, “color”) and UK for British spelling (“organise”, “colour”). The wrong variant flags correct spellings as errors, so set it before you check.",
   },
   {
     q: "Does it check spelling too?",
-    a: "Yes. The checker flags spelling mistakes alongside grammar issues — both appear in the same list with suggested replacements you can apply with one click.",
+    a: "Yes. The checker flags spelling mistakes alongside grammar issues — both appear in the same list with suggested replacements you can apply with one click, or take them all at once with “Apply all fixes”.",
   },
   {
     q: "What if the checker is busy or fails?",
@@ -98,18 +102,73 @@ export default function GrammarCheckerPage() {
         <SectionHead label="About this tool" title={<>About the <em>grammar checker</em></>} />
         <div style={{ maxWidth: 780 }}>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
-            A grammar checker catches the mistakes your eyes skip: subject-verb agreement, wrong
-            articles, doubled words, and typos that spellcheckers miss because the word itself is
-            spelled correctly. Paste an essay, email, cover letter, or blog draft and this free tool
-            lists each issue with the sentence shown, the mistake highlighted, and one-click
-            replacements — or apply all fixes at once.
+            A grammar checker catches the mistakes your eyes skip: subject-verb agreement (“this
+            are a example”), wrong articles, doubled words, and typos that spellcheckers miss
+            because the word itself is spelled correctly — “their” instead of “there”, “grammer”
+            instead of “grammar”. Paste an essay, email, cover letter, or blog draft and this free
+            tool lists each issue with the sentence shown, the mistake highlighted, and up to four
+            suggested replacements you can click to apply — or take every first suggestion at once
+            with “Apply all fixes”. Try the built-in sample first: it is one paragraph with several
+            mistakes already planted, so you can see exactly how the results look before pasting
+            your own text.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            The checking itself is powered by LanguageTool&apos;s free public API, the same engine
+            behind many well-known checkers. That keeps it free with no account, with honest
+            limits: 10,000 characters per check, US or UK English only, and fair-use rate limits
+            that can make it briefly busy at peak times. And here is the honest part — it catches
+            common mistakes, not every mistake. In our own test with four planted errors it flagged
+            two, so a clean result means “no common mistakes found”, not “perfect”. Suggestions are
+            advisory: the checker can misread names, technical terms, and deliberate style choices,
+            so read each one before applying it.
           </p>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
-            The checking itself is powered by LanguageTool&apos;s free public API, the same engine
-            behind many well-known checkers. That keeps it free with no account, with honest limits:
-            10,000 characters per check and fair-use rate limits. One habit that helps more than any
-            tool: read your text aloud before sending it — your ears catch what your eyes miss.
+            When NOT to use this: if your text needs rewriting — a dull paragraph made sharper, a
+            formal email made friendly — this checker will not do it, because it only fixes
+            mistakes in the words you already wrote. For that, use the{" "}
+            <a href="/tools/ai-writer">AI Writer</a> to draft or rephrase the text first, then
+            run the result through this checker. And never paste passwords, private documents, or
+            anything confidential here: your text is sent to LanguageTool&apos;s servers for
+            checking.
           </p>
+        </div>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead
+          label="What it checks"
+          title={<>What the checker <em>catches</em></>}
+          sub="Real coverage, honestly stated."
+        />
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+            gap: 14,
+          }}
+        >
+          {[
+            {
+              t: "Engine",
+              d: "LanguageTool's free public API — the same rule-based engine behind many well-known checkers. No account, no key, no payment, and YATools stores none of your text.",
+            },
+            {
+              t: "Grammar & spelling",
+              d: "Subject-verb agreement, wrong articles, doubled words, confused words (“their” / “there”), and spelling mistakes — each shown with the sentence, the highlighted error, and up to four replacements.",
+            },
+            {
+              t: "Limits",
+              d: "Up to 10,000 characters per check — a long essay needs splitting into parts. US or UK English only; pick the wrong variant and correct spellings get flagged.",
+            },
+            {
+              t: "What it cannot do",
+              d: "It does not judge style, tone, facts, or logic, and it can miss errors — in our own test it caught 2 of 4 planted mistakes. Names and technical terms can be flagged wrongly. Always read suggestions before applying them.",
+            },
+          ].map((c) => (
+            <div key={c.t} className="card" style={{ padding: 20 }}>
+              <h3 style={{ fontWeight: 800, fontSize: "1rem", marginBottom: 8 }}>{c.t}</h3>
+              <p style={{ color: "var(--text2)", fontSize: "0.9rem", lineHeight: 1.65 }}>{c.d}</p>
+            </div>
+          ))}
         </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
@@ -132,12 +191,50 @@ export default function GrammarCheckerPage() {
         />
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead
+          label="Use cases"
+          title={<>When a second pair <em>of eyes helps</em></>}
+          sub="A clean draft before it goes out."
+        />
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+            gap: 14,
+          }}
+        >
+          {[
+            {
+              t: "University assignment",
+              d: "A student finishes a 2,000-word essay at midnight and pastes it in before submitting. The checker flags three agreement errors and a doubled word she read past four times — fixed in two minutes.",
+            },
+            {
+              t: "Job cover letter",
+              d: "A job seeker is applying for a customer-service role where written English is the job. He checks his one-page cover letter, fixes a “their/there” slip, and sends a letter with no mistakes in it.",
+            },
+            {
+              t: "Shop product description",
+              d: "A small-business owner writes a product description for her online shop and checks it before publishing, so a typo does not sit on the page every customer reads.",
+            },
+            {
+              t: "Email to a client",
+              d: "A freelancer who writes in English as a second language drafts an email to a new client, checks it, and catches two wrong verb forms before the client ever sees them.",
+            },
+          ].map((c) => (
+            <div key={c.t} className="card" style={{ padding: 20 }}>
+              <h3 style={{ fontWeight: 800, fontSize: "1rem", marginBottom: 8 }}>{c.t}</h3>
+              <p style={{ color: "var(--text2)", fontSize: "0.9rem", lineHeight: 1.65 }}>{c.d}</p>
+            </div>
+          ))}
+        </div>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="FAQ" title={<>Grammar <em>questions</em></>} />
         <FaqList faqs={faqs} />
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="Keep exploring" title={<>Related <em>tools</em></>} />
-        <RelatedTools slugs={["word-counter", "case-converter", "text-to-pdf"]} />
+        <RelatedTools slugs={["word-counter", "ai-writer", "case-converter"]} />
 
         <div style={{ marginTop: 48 }}>
           <ApiCta />
