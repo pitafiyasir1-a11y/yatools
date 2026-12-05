@@ -133,10 +133,8 @@ export default function PdfToPowerpointPage() {
           </p>
           <p>
             <strong>Step 1 — turn the pages into images.</strong> Use our{" "}
-            <Link href="/tools/pdf-to-jpg">PDF to JPG</Link> or{" "}
-            <Link href="/tools/pdf-to-png-converter">PDF to PNG</Link> tool (both run in
-            your browser, nothing uploaded). PNG is sharper for text-heavy
-            pages; JPG keeps file sizes smaller for photo-heavy decks.
+            <Link href="/tools/pdf-to-jpg">PDF to JPG</Link> tool (it runs in
+            your browser, nothing uploaded).
           </p>
           <p>
             <strong>Step 2 — match the slide size to the page.</strong> Before
@@ -278,7 +276,7 @@ export default function PdfToPowerpointPage() {
 
         <div style={{ marginTop: 44 }}>
           <SectionHead label="Keep exploring" title={<>Related <em>tools</em></>} />
-          <RelatedTools slugs={["pdf-to-jpg", "pdf-to-png-converter", "image-to-text", "text-to-pdf"]} />
+          <RelatedTools slugs={["pdf-to-jpg", "split-pdf", "image-to-text", "text-to-pdf"]} />
         </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />

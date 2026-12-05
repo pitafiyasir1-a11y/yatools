@@ -189,9 +189,7 @@ export default function PdfToExcelPage() {
           </p>
           <p>
             The clean workflow: rasterize the page to an image with our{" "}
-            <Link href="/tools/pdf-to-jpg">PDF to JPG</Link> or{" "}
-            <Link href="/tools/pdf-to-png-converter">PDF to PNG</Link> tool (PNG is
-            sharper for text), then run it through our{" "}
+            <Link href="/tools/pdf-to-jpg">PDF to JPG</Link> tool, then run it through our{" "}
             <Link href="/tools/image-to-text">Image to Text</Link> tool to pull
             the text out in your browser. Then paste that text into a
             spreadsheet and split it into columns. It&apos;s manual, but for a
@@ -249,8 +247,8 @@ export default function PdfToExcelPage() {
               Turn PDF pages into sharp images in your browser, then OCR them — the first step for scanned tables.
             </p>
           </div>
-          <Link href="/tools/pdf-to-png-converter" className="btn btn-primary">
-            Open PDF to PNG →
+          <Link href="/tools/pdf-to-jpg" className="btn btn-primary">
+            Open PDF to JPG →
           </Link>
         </div>
 

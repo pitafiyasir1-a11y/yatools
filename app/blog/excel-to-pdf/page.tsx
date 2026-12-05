@@ -37,8 +37,8 @@ const faqs = [
     a: "In Excel: Page Layout tab → Print Titles → Rows to repeat at top, and select your header row. In Google Sheets: File → Download → PDF → under the headers section, check 'Repeat row headers on each page'. This is the single biggest readability upgrade for multi-page sheets.",
   },
   {
-    q: "Why doesn't YATools have an Excel-to-PDF tool?",
-    a: "Because spreadsheet-to-PDF conversion is really print-layout rendering, and the only engines that do it faithfully are the ones inside Excel, Sheets, and LibreOffice. There is no genuine free in-browser converter we could ship that wouldn't just mangle your columns. The built-in Export menu is already the right tool.",
+    q: "Does YATools have an Excel-to-PDF converter?",
+    a: "Yes — with one honest caveat. Our free Excel to PDF Converter renders your spreadsheet pages as images inside a PDF: the layout is preserved, but the text isn't selectable. If you need selectable text you can copy out of the PDF, use the print-to-PDF methods above (Excel's Export or Google Sheets' Download as PDF), or the tool's own Print / Save as PDF option, which keeps the table as real, selectable text.",
   },
 ];
 
@@ -232,15 +232,20 @@ export default function ExcelToPdfPage() {
             </li>
           </ul>
 
-          <h2>Why we won&apos;t ship a fake converter</h2>
+          <h2>When to use our in-browser converter — and when not to</h2>
           <p>
             Spreadsheet-to-PDF is print rendering, and the only engines that
-            do it faithfully live inside Excel, Sheets, and LibreOffice.
-            There&apos;s no genuine free in-browser XLSX-to-PDF renderer —
-            any site offering one is running your financial spreadsheets
-            through their server farm. If you wouldn&apos;t email the file to
-            a stranger, don&apos;t upload it to a converter. The Export menu
-            is already the right tool, and it&apos;s private.
+            do it faithfully live inside Excel, Sheets, and LibreOffice —
+            which is why the methods above are still the gold standard for
+            anything that matters. Our free{" "}
+            <Link href="/tools/excel-to-pdf-converter">Excel to PDF Converter</Link>{" "}
+            covers the quick case: it renders your spreadsheet pages as images
+            inside a PDF, right in your browser, nothing uploaded. The layout
+            is preserved, but the text isn&apos;t selectable — so use its
+            Print / Save as PDF option (or the Export menus above) when you
+            need selectable text. If you wouldn&apos;t email the file to a
+            stranger, don&apos;t upload it to a server-side converter either:
+            the Export menu is already the right tool, and it&apos;s private.
           </p>
 
           <h2>After the export: keep the PDF useful</h2>
@@ -293,7 +298,7 @@ export default function ExcelToPdfPage() {
 
         <div style={{ marginTop: 44 }}>
           <SectionHead label="Keep exploring" title={<>Related <em>tools</em></>} />
-          <RelatedTools slugs={["merge-pdf", "compress-pdf", "text-to-pdf"]} />
+          <RelatedTools slugs={["excel-to-pdf-converter", "merge-pdf", "compress-pdf", "text-to-pdf"]} />
         </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />

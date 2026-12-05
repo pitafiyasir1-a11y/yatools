@@ -34,8 +34,16 @@ const faqs = [
     a: "Ask the sender. This is the legitimate path, and it's usually the fastest: a quick message gets you the password or an unlocked copy. There is no honest tool that can open someone else's protected document for you — that's what the password is for.",
   },
   {
+    q: "Can I unlock a PDF on my phone?",
+    a: "For an owner-password file (opens fine, but won't print or copy), yes: open it in Chrome on Android or in the Files app on iPhone, use Share → Print, and save as PDF — the new copy drops the restrictions. For a true open password, you still need the password itself; no phone trick bypasses encryption.",
+  },
+  {
     q: "Is it legal to remove a PDF password?",
     a: "Removing a password from a document you own or have explicit permission to unlock is fine. Removing protection from someone else's document without permission — or to bypass a paywall, license, or distribution restriction — is not. When in doubt, ask the document's owner.",
+  },
+  {
+    q: "Does unlocking remove the password permanently?",
+    a: "The print-to-PDF route creates a brand-new, unrestricted copy — the original file keeps its password, so keep or delete it deliberately. Re-exporting from Word or Google Docs likewise makes a fresh file without protection. Nothing here edits the locked original in place.",
   },
   {
     q: "Why shouldn't I just upload my PDF to a free unlocker site?",
@@ -184,7 +192,10 @@ export default function UnlockPdfGuidePage() {
               you own, open it in Chrome or Edge, press Ctrl/Cmd+P, and choose
               &ldquo;Save as PDF.&rdquo; The fresh copy won&apos;t carry the
               restrictions. (This only drops permissions — it does nothing for
-              a true open password, which is exactly how it should be.)
+              a true open password, which is exactly how it should be.) One
+              tradeoff to know: a printed copy is a fresh render, so clickable
+              links and bookmarks from the original may not survive — check
+              the new file before you send it on.
             </li>
           </ul>
 
@@ -256,6 +267,20 @@ export default function UnlockPdfGuidePage() {
             license term, or distribution restriction, is not. When in doubt,
             ask the document&apos;s owner. It&apos;s usually faster than any
             technical route anyway.
+          </p>
+
+          <h2>After unlocking: the 30-second check</h2>
+          <p>
+            Before you file the unlocked copy away, open it and check three
+            things: every page is there (a bad print-to-PDF can drop the last
+            page), the text selects and copies normally now, and any pages
+            that matter most — the signature page, the totals page — look
+            right. If anything is missing, go back to the source: re-export
+            from Word or Google Docs rather than re-printing a damaged copy.
+            And once you have a good unlocked file, keep it organized — our{" "}
+            <Link href="/blog/merge-pdf-files-free">how to merge PDF files
+            free</Link> guide shows how to combine it with related documents
+            into one tidy file instead of five loose attachments.
           </p>
 
           <h2>Once it&apos;s unlocked, work with it safely</h2>

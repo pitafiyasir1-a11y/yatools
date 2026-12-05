@@ -37,8 +37,8 @@ const faqs = [
     a: "Not for anything sensitive. You're handing your complete document — contracts, resumes, invoices — to a stranger's server. For private documents, prefer tools that run on your own machine: desktop Word, LibreOffice, or Google's converter inside your own account.",
   },
   {
-    q: "Why doesn't YATools have a PDF to Word tool?",
-    a: "Because there's no genuine free client-side engine that does it well. Real PDF→Word conversion means reconstructing flowing paragraphs from fixed-position text fragments — server farms handle it, and free sites handle it by keeping your file. We'd rather point you at the honest options than ship a fake converter.",
+    q: "Does YATools have a PDF to Word converter?",
+    a: "Yes — for text-based PDFs. Our free PDF to Word Converter extracts the text into a genuine, editable .docx right in your browser, page by page, with nothing uploaded. It preserves the words and page order, not the pixel-perfect layout — tables, columns, and exact fonts don't transfer. For scanned PDFs (photos of pages), use our PDF to Word OCR tool instead, which reads the text from the images first.",
   },
 ];
 
@@ -123,11 +123,14 @@ export default function PdfToWordPage() {
           </p>
           <p>
             This is also why there&apos;s no genuine free client-side
-            (in-browser) engine for it. Good reconstruction is heavy,
-            server-side work. That&apos;s why we don&apos;t offer a fake
-            &ldquo;PDF to Word&rdquo; button here — anything we could run in
-            your browser would just extract raw text lines and call it a
-            conversion.
+            (in-browser) engine for layout-perfect conversion. Good
+            reconstruction is heavy, server-side work. What an in-browser tool
+            can honestly do is extract the editable text — which is exactly
+            what our{" "}
+            <Link href="/tools/pdf-to-word-converter">PDF to Word Converter</Link>{" "}
+            does (see Method 4 below): real .docx, real words, no layout
+            clone. Anything claiming a one-click pixel-perfect conversion in
+            your browser is overselling it.
           </p>
 
           <h2>Method 1: Google Docs (best genuinely free option)</h2>
@@ -173,6 +176,22 @@ export default function PdfToWordPage() {
           <p>
             This is the option we point privacy-conscious readers at: nothing
             is uploaded anywhere, ever.
+          </p>
+
+          <h2>Method 4: YATools in-browser converter (text-based PDFs)</h2>
+          <p>
+            For a text-based PDF, the fastest private route is our own{" "}
+            <Link href="/tools/pdf-to-word-converter">PDF to Word Converter</Link>:
+            drop the PDF in, and it extracts the text page by page into a
+            genuine, editable .docx — nothing uploaded, nothing kept. Each page
+            starts with a &ldquo;Page N&rdquo; heading so you can trace every
+            paragraph back to where it came from, and you see a preview of the
+            first page before downloading. The honest limit is the same one
+            this whole guide is about: you get the words, not the layout.
+            Multi-column pages, tables, and exact fonts don&apos;t transfer
+            pixel-perfectly. For scanned PDFs, use our{" "}
+            <Link href="/tools/pdf-to-word-ocr">PDF to Word OCR</Link> tool
+            instead — it reads the text out of the page images first.
           </p>
 
           <h2>Scanned PDFs need OCR first</h2>
@@ -259,7 +278,7 @@ export default function PdfToWordPage() {
 
         <div style={{ marginTop: 44 }}>
           <SectionHead label="Keep exploring" title={<>Related <em>tools</em></>} />
-          <RelatedTools slugs={["merge-pdf", "split-pdf", "compress-pdf", "text-to-pdf"]} />
+          <RelatedTools slugs={["pdf-to-word-converter", "merge-pdf", "split-pdf", "compress-pdf"]} />
         </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
