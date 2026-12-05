@@ -67,7 +67,7 @@ export default function Page() {
         <Crumbs items={crumbs} />
         <div className="max-w-3xl">
           <BrandImage
-            src="/logo-full.png"
+            src="/logo-lockup.png"
             alt="YATools — All Tools, One Place"
             width={220}
             height={65}

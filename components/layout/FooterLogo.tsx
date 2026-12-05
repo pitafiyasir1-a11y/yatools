@@ -3,9 +3,9 @@
 import { useState } from "react";
 
 /**
- * Footer brand lockup. Tries the owner's full logo (/logo-full.png, uploaded
- * separately via GitHub web UI); falls back to the text lockup if absent.
- * Never renders a broken image.
+ * Footer brand lockup. Uses the small lockup (/logo-lockup.png, 440px,
+ * 174 KB) instead of the 1 MB /logo-full.png (kept only for the OG image);
+ * falls back to the text lockup if absent. Never renders a broken image.
  */
 export default function FooterLogo() {
   const [logoOk, setLogoOk] = useState(true);
@@ -29,7 +29,7 @@ export default function FooterLogo() {
 
   return (
     <img
-      src="/logo-full.png"
+      src="/logo-lockup.png"
       alt="YATools — All Tools, One Place"
       width={190}
       height={56}
