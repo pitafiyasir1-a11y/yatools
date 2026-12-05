@@ -37,6 +37,10 @@ const faqs = [
     a: "Usually one of three things: low source resolution, a background color similar to the subject, or fine detail like hair against a busy backdrop. Start with the highest-resolution original you have, and keep reading for edge-cleanup tips.",
   },
   {
+    q: "Can I remove a background on my phone?",
+    a: "Yes — the tool runs in a mobile browser with no app install. The one thing to plan for is the first-run AI model download (~85 MB): do it once on Wi-Fi and it stays cached, so later removals on the go start instantly. Large phone photos also take a few seconds longer to process than on a laptop.",
+  },
+  {
     q: "Can AI remove backgrounds from any photo?",
     a: "Almost any photo with a distinguishable subject: people, pets, products, cars. It struggles most with camouflage-like situations — a brown dog on a brown couch, glass objects, or heavy motion blur. Clear contrast between subject and background gives the best results.",
   },
@@ -118,7 +122,8 @@ export default function HowToRemoveBackgroundWithAiPage() {
           <p>
             Go to the{" "}
             <Link href="/tools/background-remover">Background Remover</Link>{" "}
-            and drop your image in. On your first visit, the tool downloads
+            and drop your image in — JPG, PNG, or WebP, up to about 10 MB.
+            On your first visit, the tool downloads
             the AI model (~85MB) — you&apos;ll see a progress bar. This is a
             one-time download; afterwards the model is cached and removals
             start almost instantly. Everything runs on your device: no
@@ -144,6 +149,22 @@ export default function HowToRemoveBackgroundWithAiPage() {
             <Link href="/tools/image-compressor">Image Compressor</Link>{" "}
             afterwards — it shrinks the file while keeping the transparency
             intact.
+          </p>
+
+          <h2>Where this actually gets used</h2>
+          <p>
+            Background removal is one of those tools that sounds niche until
+            you need it weekly. Online sellers cut products onto clean white
+            backgrounds for listings — a photo taken on a kitchen table
+            becomes a store-ready product shot. Creators cut themselves out
+            of photos for YouTube thumbnails and presentation slides.
+            Students and job seekers clean up profile pictures taken against
+            a messy room. And anyone making a poster or invitation starts
+            from a cutout, then drops it onto a background that actually
+            matches the design instead of whatever happened to be behind
+            them. If that sounds like you, the fastest workflow is: cut out
+            once, save the transparent PNG, and reuse it everywhere — the
+            same cutout works in a listing, a thumbnail, and a slide deck.
           </p>
 
           <h2>Pro tips for clean cuts</h2>
@@ -195,7 +216,11 @@ export default function HowToRemoveBackgroundWithAiPage() {
             on the transparent PNG. Two minutes of touch-up on an AI cutout
             beats twenty minutes of manual selection from scratch — let the
             AI do the bulk work and reserve your effort for the edges it
-            missed.
+            missed. And if your only copy of the photo is small to begin
+            with, run it through the{" "}
+            <Link href="/tools/image-upscaler">AI Image Upscaler</Link>{" "}
+            first: it enlarges photos 2x at full resolution and outputs a
+            PNG, giving the segmentation model more pixels to work with.
           </p>
 
           <h2>Common mistakes to avoid</h2>
@@ -227,9 +252,11 @@ export default function HowToRemoveBackgroundWithAiPage() {
           <p>
             Transparent PNGs are the raw material of modern graphics: product
             listings on clean white, YouTube thumbnails, presentation slides,
-            profile pictures, memes. Combine cutouts with our{" "}
-            <Link href="/tools/text-to-image">Text to Image</Link> generator
-            for quick social graphics, or drop finished images into{" "}
+            profile pictures, memes. For matching quote cards and posters,
+            our <Link href="/tools/text-to-image">Text to Image</Link> tool
+            turns your words into styled graphics (six canvas sizes, export
+            as PNG) — use it alongside your cutouts for a consistent social
+            feed. Or drop finished images into{" "}
             <Link href="/tools/image-to-pdf">Image to PDF</Link> to bundle
             them into a shareable catalog or portfolio.
           </p>

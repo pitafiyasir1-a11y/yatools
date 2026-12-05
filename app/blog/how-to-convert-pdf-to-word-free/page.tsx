@@ -37,6 +37,10 @@ const faqs = [
     a: "It depends on where your file goes. Server-based converters upload your entire document to someone else's machine. In-browser converters like ours never upload anything — the file stays on your device, which is the safe choice for resumes, contracts, and invoices.",
   },
   {
+    q: "Is there a file size limit on free PDF to Word converters?",
+    a: "For YATools' OCR converter, yes: scanned PDFs up to 50 MB. The text-based converter has no stated MB cap — it reads the file in your browser, so the practical limit is your device's memory. Either way, splitting a giant PDF into chapters first makes conversion faster and more reliable.",
+  },
+  {
     q: "Why does my converted Word file look different from the PDF?",
     a: "PDFs store characters at exact positions; Word stores flowing text. Converting means reconstructing paragraphs from those fixed positions, which is genuinely hard. Text-based converters prioritize editable text over pixel-perfect layout — that's the honest tradeoff of every free converter.",
   },
@@ -136,8 +140,14 @@ export default function HowToConvertPdfToWordFreePage() {
             runs OCR directly in your browser and produces an editable .docx
             from scanned pages. It&apos;s slower than text extraction — OCR
             has to &ldquo;read&rdquo; every letter in every image — so give
-            large scans a minute or two. For best results, make sure the scan
-            itself is clean: straight pages, decent lighting, no shadows.
+            large scans a minute or two. Three facts from the tool itself:
+            it accepts scanned PDFs up to 50 MB, the OCR engine (~15 MB)
+            downloads once on your first run and is then cached, and
+            recognition is tuned for clear printed English — handwriting,
+            other languages, and stylized fonts won&apos;t read well, and
+            the result always needs a proofread. For best results, make sure
+            the scan itself is clean: straight pages, decent lighting, no
+            shadows.
           </p>
 
           <h2>Method 3: Google Docs (best layout reconstruction, free)</h2>
@@ -170,6 +180,21 @@ export default function HowToConvertPdfToWordFreePage() {
             and never uploads anything.
           </p>
 
+          <h2>The 10-second test: which tool do you need?</h2>
+          <p>
+            Before you pick a method, run this check: open the PDF and try
+            to select a sentence with your mouse. If the text highlights,
+            it&apos;s a digital PDF — use Method 1, the fast text converter.
+            If nothing selects and the page behaves like a picture, it&apos;s
+            a scan — use Method 2, the OCR tool. This one test saves the
+            most common frustration in PDF conversion: feeding a scanned
+            file to a text extractor and getting an empty document back.
+            The same rule applies to mixed PDFs (a digital report with a few
+            scanned pages stapled in): the text pages convert cleanly, the
+            scanned pages come out blank, and the OCR tool is the fix for
+            those pages.
+          </p>
+
           <h2>Which method should you pick?</h2>
           <p>
             Here&apos;s the quick decision tree. Digital PDF, just need the
@@ -179,7 +204,10 @@ export default function HowToConvertPdfToWordFreePage() {
             <Link href="/tools/pdf-to-word-ocr">PDF to Word (OCR)</Link>.
             Complex layout that must look right? Google Docs or desktop Word.
             Sensitive document? Anything in-browser or offline — never a
-            server-based free site.
+            server-based free site. Still torn between free and paid? Our{" "}
+            <Link href="/blog/pdf-to-word-free-vs-paid">free vs paid PDF to
+            Word comparison</Link> lays out exactly where paying earns its
+            money and where free wins outright.
           </p>
 
           <h2>When the text comes out garbled: the cleanup workflow</h2>

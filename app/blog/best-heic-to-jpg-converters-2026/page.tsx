@@ -37,6 +37,10 @@ const faqs = [
     a: "Yes: Settings → Camera → Formats → Most Compatible. New photos will save as JPG. This doesn't convert your existing HEIC photos, and HEIC does save storage space — so only switch if JPG compatibility matters more to you than file size.",
   },
   {
+    q: "What if my HEIC file won't convert?",
+    a: "A few HEIC variants — 10-bit photos and files from certain third-party encoders — can't be decoded in a browser. If yours fails in an online converter, open it in the Photos app on your iPhone or Mac and export it as JPG from there; that path handles every variant. Multi-image HEIC files (bursts and sequences) can also fail — convert the single picked shot instead.",
+  },
+  {
     q: "Does converting HEIC to JPG lose quality?",
     a: "Slightly, if you re-compress aggressively — JPG is a lossy format. Using a converter with a quality slider (like ours, defaulting to 92%) keeps the loss invisible in practice. Converting doesn't touch the original HEIC file, so you can always re-export.",
   },
@@ -140,7 +144,10 @@ export default function BestHeicToJpgConverters2026Page() {
           <p>
             Need PNG output instead? The companion{" "}
             <Link href="/tools/heic-to-png-converter">HEIC to PNG Converter</Link> works
-            the same way, in-browser and private.
+            the same way, in-browser and private — lossless PNG at full
+            original resolution, with transparency preserved, and the same
+            100 MB per-file limit. Choose PNG when the photo will be edited
+            again later; choose JPG when you want the smallest shareable file.
           </p>
 
           <h2>2. Cloud converter sites (best for tricky files)</h2>
@@ -157,10 +164,29 @@ export default function BestHeicToJpgConverters2026Page() {
           <p>
             If you convert HEIC files weekly, a desktop tool pays off: no
             uploads, no queues, batch folders in one click. Windows users can
-            install the HEIF Image Extensions from the Microsoft Store (a
-            small one-time cost) to open HEIC natively in Photos, then export
-            as JPG. Mac users have it easiest — Preview converts HEIC to JPG
-            with File → Export.
+            install the HEIF Image Extensions from the Microsoft Store (free)
+            to open HEIC natively in Photos, then export
+            as JPG — note it is the separate HEVC <em>video</em> extension
+            that costs money, not the image one. Mac users have it easiest —
+            Preview converts HEIC to JPG with File → Export.
+          </p>
+
+          <h2>Quick pick: which converter for which situation?</h2>
+          <p>
+            <strong>Personal or sensitive photos → in-browser converter.</strong>{" "}
+            Nothing uploads, so family photos, IDs, and documents you
+            photographed stay private.{" "}
+            <strong>A huge batch of holiday photos → desktop app or the
+            HEIF extensions.</strong> No per-file dance, and batch export
+            handles folders at once.{" "}
+            <strong>A stubborn file that fails everywhere else → cloud
+            converter or the Photos app.</strong> Server-side decoders and
+            Apple&apos;s own export handle the exotic variants browsers
+            can&apos;t. On Windows specifically, our{" "}
+            <Link href="/blog/how-to-convert-heic-to-jpg-on-windows">how to
+            convert HEIC to JPG on Windows</Link> guide walks through all
+            three methods step by step, including the batch workflow for a
+            whole folder.
           </p>
 
           <h2>The iPhone setting that skips conversion</h2>

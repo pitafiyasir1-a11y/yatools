@@ -24,7 +24,11 @@ export const metadata = pageMeta({
 const faqs = [
   {
     q: "How do I convert Word to PDF for free?",
-    a: "The fastest free way: open our Word to PDF Converter, drop in your .docx, and save the PDF from the print dialog — no install, no sign-up. If you have Word, use File → Save As → PDF; in Google Docs, File → Download → PDF.",
+    a: "The fastest free way: open our Word to PDF Converter, drop in your .docx, and click Download PDF — you get a real PDF file right away, no install, no sign-up, no print dialog needed. If you have Word, use File → Save As → PDF; in Google Docs, File → Download → PDF.",
+  },
+  {
+    q: "Can I select or copy text from the converted PDF?",
+    a: "It depends on how you save it. The converter's Download PDF button renders each page as an image inside the PDF, so the pages look exactly like the preview but the text isn't selectable. If you need selectable, searchable text, use the Print / Save as PDF option instead and choose Save as PDF in the print dialog.",
   },
   {
     q: "Will converting Word to PDF keep my formatting?",
@@ -107,7 +111,7 @@ export default function HowToConvertWordToPdfFreePage() {
           <p>
             To convert Word to PDF for free, open a .docx in our{" "}
             <Link href="/tools/word-to-pdf-converter">Word to PDF Converter</Link>{" "}
-            and save the PDF from the print dialog — no install, no sign-up,
+            and click Download PDF — no install, no sign-up,
             no upload. Word&apos;s own export gives the best fidelity if you
             have Office, and Google Docs works from any browser. Below is a
             quick way to pick the right method, then step-by-step instructions
@@ -162,13 +166,20 @@ export default function HowToConvertWordToPdfFreePage() {
           <h2>Method 1: In-browser converter (no Office needed)</h2>
           <p>
             Open our <Link href="/tools/word-to-pdf-converter">Word to PDF Converter</Link>,
-            drop in your .docx file, and save the PDF from the print dialog.
-            The document renders right in your browser — no Microsoft Word
+            drop in your .docx file, and click <strong>Download PDF</strong> —
+            a real PDF saves to your device right away, no print dialog
+            needed. The document renders right in your browser — no Microsoft Word
             install, no account, no upload. Your file never leaves your device,
-            which makes this the right choice for resumes and contracts. If you
+            which makes this the right choice for resumes and contracts. Two
+            things to know: the downloaded PDF renders each page as an image,
+            so the text inside isn't selectable — if you need selectable text,
+            use the <strong>Print / Save as PDF</strong> option instead. And
+            the converter takes modern .docx files only: old .doc files and
+            password-protected files aren't supported, so save .doc files as
+            .docx first. If you
             need the pages as images instead, the{" "}
             <Link href="/tools/word-to-jpg-converter">Word to JPG Converter</Link>{" "}
-            turns each page into a shareable picture.
+            turns each page into a shareable picture at double resolution.
           </p>
 
           <h2>Method 2: Word&apos;s built-in export (best fidelity)</h2>
@@ -210,6 +221,21 @@ export default function HowToConvertWordToPdfFreePage() {
             handy for a single resume or assignment, but for anything with
             careful formatting, convert on a computer and check the result on
             a big screen.
+          </p>
+
+          <h2>The 30-second check every converted PDF deserves</h2>
+          <p>
+            Whichever method you used, open the finished PDF before you send
+            it and check four things: the page count matches the Word file
+            (a missing last page means the render cut off), headings and
+            tables sit where they should, no font was silently substituted
+            for something plainer, and images didn&apos;t jump to a
+            different page. This check takes half a minute and catches the
+            exact mistakes that look careless to a recruiter or a client —
+            a CV with a table split across two pages, a cover letter in the
+            wrong font. If something shifted, re-convert with Word&apos;s
+            built-in export (Method 2): it renders the document with the
+            same engine that created it, so it is the most faithful route.
           </p>
 
           <h2>Keeping your formatting intact</h2>
@@ -263,9 +289,14 @@ export default function HowToConvertWordToPdfFreePage() {
             <Link href="/tools/pdf-to-word-converter">PDF to Word Converter</Link>{" "}
             extracts editable text into a real .docx, and for scanned PDFs the{" "}
             <Link href="/tools/pdf-to-word-ocr">PDF to Word (OCR)</Link> tool
-            reads the pages with AI first. Pair either with the{" "}
+            reads the pages with AI first — the OCR tool accepts scanned PDFs
+            up to 50 MB and its engine downloads once (~15 MB) on first use.
+            Pair either with the{" "}
             <Link href="/tools/merge-pdf">Merge PDF</Link> tool when you need to
-            combine the result with other documents.
+            combine the result with other documents. The full walkthrough is
+            in our{" "}
+            <Link href="/blog/how-to-convert-pdf-to-word-free">how to convert
+            PDF to Word free</Link> guide.
           </p>
         </article>
 

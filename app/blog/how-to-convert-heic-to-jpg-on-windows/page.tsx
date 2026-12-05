@@ -37,6 +37,10 @@ const faqs = [
     a: "Only if you're comfortable with a stranger's server holding your photos. For personal pictures, prefer a converter that runs in your browser — the file never leaves your PC — or an offline desktop method.",
   },
   {
+    q: "What if my HEIC file won't convert?",
+    a: "A few HEIC variants — 10-bit photos and files from certain third-party encoders — can't be decoded in a browser. If yours fails, open it in the Photos app on your iPhone or Mac and export it as JPG from there; that path handles every variant. Multi-image HEIC files (bursts and sequences) can also fail — convert the single picked shot instead.",
+  },
+  {
     q: "How do I stop my iPhone from creating HEIC files?",
     a: "On the iPhone: Settings → Camera → Formats → Most Compatible. New photos save as JPG. This doesn't convert existing HEIC photos, and transfers via USB or AirDrop to Windows still benefit from a converter for the old files.",
   },
@@ -128,7 +132,10 @@ export default function HowToConvertHeicToJpgOnWindowsPage() {
             can&apos;t install software, or when you just have a handful of
             photos. Need PNG instead of JPG? The{" "}
             <Link href="/tools/heic-to-png-converter">HEIC to PNG Converter</Link> works
-            identically.
+            the same way — lossless PNG at full original resolution, with
+            transparency preserved, and the same 100 MB per-file limit. Pick
+            PNG when the photo will be edited further or needs a transparent
+            background; pick JPG when you want the smallest file for sharing.
           </p>
 
           <h2>Method 2: HEIF Image Extensions + Windows Photos</h2>
@@ -193,6 +200,22 @@ export default function HowToConvertHeicToJpgOnWindowsPage() {
             are a different problem entirely — that&apos;s video conversion,
             not photo conversion, and needs a video tool rather than a HEIC
             converter.
+          </p>
+
+          <h2>How to check the conversion worked</h2>
+          <p>
+            Don&apos;t trust the file extension alone — open two or three
+            converted JPGs and check them at full size. Look for washed-out
+            colors (a sign the original used a wide color profile your viewer
+            doesn&apos;t handle), missing detail in shadows, and the right
+            orientation — a photo that was portrait on the iPhone should
+            still be portrait as a JPG. Also check the file dates: converted
+            files get today&apos;s date, so if you sort by date, rename them
+            or set the folder to sort by name to keep your trip in order.
+            Still deciding between converters? Our{" "}
+            <Link href="/blog/best-heic-to-jpg-converters-2026">best free
+            HEIC to JPG converters in 2026</Link> compares the in-browser,
+            cloud, and desktop options side by side.
           </p>
 
           <h2>After converting: tidy up</h2>

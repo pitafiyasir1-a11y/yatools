@@ -38,8 +38,16 @@ const faqs = [
     a: "It happens when you force an already-optimized image into a less efficient format at high quality — for example, a tiny PNG saved as 100% JPEG. The honest fix is to check the before/after sizes (the YATools compressor shows them) and pick the smaller result.",
   },
   {
+    q: "Can I compress a GIF?",
+    a: "Yes — the YATools compressor accepts JPG, PNG, WebP, and GIF. For animated GIFs, keep your expectations modest: the tool compresses the frames, but a long animation will still be a big file. For a still image saved as GIF by mistake, converting it to PNG or WebP first usually shrinks it far more.",
+  },
+  {
     q: "Do social media apps compress my photos anyway?",
     a: "Yes — WhatsApp, Instagram, and Facebook all recompress uploads. That's actually a reason to compress first: starting from a sensible size avoids double-compression artifacts and uploads much faster on slow connections.",
+  },
+  {
+    q: "How do I compress a JPG to exactly 200KB?",
+    a: "Open the free Image Compressor, drop in your JPG, and drag the quality slider down while watching the live size preview — start around 70–75 and keep lowering until the preview reads just under 200KB. Aim for 195–199KB so rounding can't push you back over the limit. There is no universal quality number that works for every photo, so the preview is the whole trick. If the slider alone won't get you there, switch a PNG to JPG output first (the slider doesn't apply to lossless PNG), or shrink the dimensions to 1200–1600 pixels wide before compressing.",
   },
 ];
 
@@ -122,7 +130,10 @@ export default function CompressImagesPost() {
             </li>
             <li>
               <strong>Set the quality slider to 80%</strong> as a starting point.
-              Watch the before/after sizes and the percentage saved update live.
+              The slider runs 10–100%, and around 80% a photo typically
+              shrinks by more than half with no visible difference — a 4MB
+              camera photo becomes roughly a 300KB web-ready file. Watch the
+              before/after sizes and the percentage saved update live.
             </li>
             <li>
               <strong>Pick the output format.</strong> For photos, switch to WebP —
@@ -221,6 +232,64 @@ export default function CompressImagesPost() {
               the working copy at all. Compress only the exported final.
             </li>
           </ul>
+
+          <h2>Beating attachment limits (the real reason most people compress)</h2>
+          <p>
+            The most common compression job isn&apos;t a website — it&apos;s a
+            form. Job portals, university applications, and government sites
+            typically cap uploads at 5–10MB, while a single phone photo can
+            be 5–12MB on its own. Two or three photos and the form rejects
+            the upload. The fix is the same workflow: resize to the size the
+            form actually needs, convert to JPEG or WebP, compress at 75–80%,
+            and check the final size before you hit submit. If the form
+            demands JPG specifically, don&apos;t send WebP — some older
+            upload systems reject formats they don&apos;t recognize, and a
+            rejected upload at the deadline is worse than a slightly bigger
+            file. And if your photos are still HEIC from an iPhone, convert
+            them first with the{" "}
+            <Link href="/tools/heic-to-jpg-converter">HEIC to JPG Converter</Link>{" "}
+            — many upload forms reject HEIC outright.
+          </p>
+
+          <h2>Hitting an exact size target (like 200KB)</h2>
+          <p>
+            Job portals, university applications, and government forms love
+            one specific number: 200KB. Your photo is 2MB, the upload field
+            refuses anything bigger, and now you need to hit an exact target —
+            not just &ldquo;smaller.&rdquo; Hitting a target size isn&apos;t
+            luck; it&apos;s one repeatable trick: lower the compression quality
+            while watching the live file size, and stop when it dips under
+            your target. JPEG quality settings map to roughly predictable size
+            ranges, but the exact number differs from photo to photo — which is
+            why watching a live size preview beats guessing a magic quality
+            number. Open the{" "}
+            <Link href="/tools/image-compressor">Image Compressor</Link>, drop
+            in your JPG, drag the quality slider down from around 70–75, and
+            keep lowering until the preview reads just under 200KB — aim for
+            195–199KB so rounding differences can&apos;t push you back over
+            the limit. Because compression happens locally in your browser, the
+            preview shows the exact output size: what you see is what
+            you&apos;ll upload.
+          </p>
+          <p>
+            If the slider alone won&apos;t get you under 200KB, try these in
+            order: lower the quality a bit more (photos usually stay visually
+            fine down to about 60%; below roughly 50% you&apos;ll start seeing
+            blocky artifacts, so don&apos;t go further unless the form forces
+            you to); switch the output format to JPG if you uploaded a PNG —
+            the quality slider doesn&apos;t apply to lossless PNG, so choosing
+            JPG output starts the slider working, often cutting a photo PNG to
+            a fraction of its size (one caveat: JPG can&apos;t keep
+            transparency); and shrink the dimensions with the{" "}
+            <Link href="/tools/image-resizer">Image Resizer</Link> — fewer
+            pixels means a smaller file, guaranteed, so bringing a 4000-pixel
+            photo down to 1200–1600 pixels wide before compressing gets almost
+            any photo under 200KB while still looking clean. And know when
+            200KB is the wrong target: you need transparency (stay with PNG),
+            you&apos;re printing the photo (keep the original), or the image
+            is a text-heavy screenshot (stop around 70–75 and resize the
+            dimensions instead of pushing the slider lower).
+          </p>
 
           <h2>Compressing images on your phone</h2>
           <p>
