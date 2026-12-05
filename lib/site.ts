@@ -6,7 +6,7 @@ export const SITE = {
   name: "YATools",
   url: "https://yatools-tan.vercel.app",
   description:
-    "92 free online tools: PDF, image, audio, QR, converters and more. No sign-up, no watermarks — most tools run in your browser.",
+    "89 free online tools: PDF, image, audio, QR, converters and more. No sign-up, no watermarks — most tools run in your browser.",
   tagline: "Free tools for screenshots, audio, documents, and everyday work.",
   email: "yasirabbas@relianceengineering.com.pk",
   owner: "Yasir Abbas",
@@ -228,7 +228,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["website-screenshot", "password-generator", "color-picker"],
+    related: ["qr-scanner", "url-encoder-decoder", "website-screenshot"],
   },
   {
     slug: "word-counter",
@@ -241,7 +241,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["case-converter", "text-to-speech", "audio-to-text"],
+    related: ["case-converter", "text-to-pdf", "text-to-speech"],
   },
   {
     slug: "json-formatter",
@@ -254,7 +254,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Dev",
     badgeColor: "red",
     api: null,
-    related: ["n8n-workflow-search", "word-counter", "case-converter"],
+    related: ["jwt-decoder", "regex-tester", "base64-encoder-decoder"],
   },
   {
     slug: "password-generator",
@@ -267,7 +267,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["qr-code-generator", "word-counter", "color-picker"],
+    related: ["qr-code-generator", "base64-encoder-decoder", "jwt-decoder"],
   },
   {
     slug: "case-converter",
@@ -280,7 +280,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["word-counter", "json-formatter", "text-to-speech"],
+    related: ["word-counter", "slug-generator", "fancy-text-generator"],
   },
   {
     slug: "color-picker",
@@ -293,7 +293,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["ai-image-generator", "qr-code-generator", "website-screenshot"],
+    related: ["ai-image-generator", "text-to-image", "background-remover"],
   },
   {
     slug: "certificate-maker",
@@ -306,7 +306,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Fun",
     badgeColor: "green",
     api: "/api/v1/certificate",
-    related: ["ai-image-generator", "urdu-handwriting", "qr-code-generator"],
+    related: ["resume-builder", "text-to-pdf", "image-to-pdf"],
   },
   {
     slug: "ai-vision-chat",
@@ -319,7 +319,7 @@ export const TOOLS: ToolDef[] = [
     badge: "AI",
     badgeColor: "purple",
     api: "/api/v1/imgchat",
-    related: ["ai-image-generator", "movie-tv-search", "website-screenshot"],
+    related: ["image-to-text", "ai-chatbot", "ai-image-generator"],
   },
   {
     slug: "text-to-pdf",
@@ -332,7 +332,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["wikipedia-to-pdf", "word-counter", "case-converter"],
+    related: ["image-to-pdf", "merge-pdf", "wikipedia-to-pdf"],
   },
   {
     slug: "background-remover",
@@ -345,20 +345,20 @@ export const TOOLS: ToolDef[] = [
     badge: "AI",
     badgeColor: "purple",
     api: null,
-    related: ["ai-image-generator", "image-compressor", "image-converter"],
+    related: ["image-compressor", "image-converter", "image-upscaler"],
   },
   {
     slug: "image-compressor",
     name: "Image Compressor",
-    tagline: "Shrink image file sizes without visible loss.",
+    tagline: "Image compressor to 20KB: shrink JPG, PNG, and WebP to 20KB for forms and uploads — free, in your browser.",
     description:
-      "Compress JPG, PNG, and WebP images with a quality slider and live before/after size preview. Files stay on your device — nothing is uploaded.",
+      "Image compressor to 20KB free online: shrink JPG, PNG, and WebP images with a live quality slider and exact before/after sizes. Files stay on your device — nothing is uploaded.",
     category: "Everyday Utilities",
-    keyword: "compress image online free",
+    keyword: "image compressor to 20kb",
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["image-converter", "image-resizer", "background-remover"],
+    related: ["image-converter", "image-resizer", "jpg-to-webp-converter"],
   },
   {
     slug: "image-converter",
@@ -371,7 +371,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["image-compressor", "image-resizer", "background-remover"],
+    related: ["image-compressor", "jpg-to-webp-converter", "image-resizer"],
   },
   {
     slug: "image-resizer",
@@ -384,7 +384,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["image-compressor", "image-converter", "background-remover"],
+    related: ["image-compressor", "image-cropper", "image-converter"],
   },
   {
     slug: "unit-converter",
@@ -397,7 +397,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["word-counter", "case-converter", "json-formatter"],
+    related: ["percentage-calculator", "age-calculator", "emi-calculator"],
   },
   {
     slug: "merge-pdf",
@@ -410,7 +410,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["split-pdf", "rotate-pdf", "text-to-pdf"],
+    related: ["split-pdf", "compress-pdf", "rotate-pdf"],
   },
   {
     slug: "split-pdf",
@@ -436,7 +436,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["merge-pdf", "image-compressor", "image-to-pdf"],
+    related: ["merge-pdf", "split-pdf", "image-to-pdf"],
   },
   {
     slug: "image-to-pdf",
@@ -462,7 +462,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["image-to-pdf", "image-compressor", "image-converter"],
+    related: ["image-to-pdf", "pdf-to-png-converter", "image-converter"],
   },
   {
     slug: "rotate-pdf",
@@ -488,7 +488,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["qr-code-generator", "word-counter", "image-converter"],
+    related: ["qr-code-generator", "image-to-text", "image-converter"],
   },
   {
     slug: "invert-image",
@@ -501,7 +501,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["image-converter", "image-resizer", "background-remover"],
+    related: ["mirror-image", "image-cropper", "background-remover"],
   },
   {
     slug: "mirror-image",
@@ -514,7 +514,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["invert-image", "image-resizer", "image-converter"],
+    related: ["invert-image", "image-cropper", "image-resizer"],
   },
   {
     slug: "image-cropper",
@@ -527,7 +527,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["image-resizer", "invert-image", "mirror-image"],
+    related: ["image-resizer", "image-compressor", "mirror-image"],
   },
   {
     slug: "text-to-image",
@@ -540,7 +540,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["qr-code-generator", "text-to-pdf", "word-counter"],
+    related: ["ai-image-generator", "fancy-text-generator", "qr-code-generator"],
   },
   {
     slug: "image-to-text",
@@ -553,7 +553,7 @@ export const TOOLS: ToolDef[] = [
     badge: "AI",
     badgeColor: "purple",
     api: null,
-    related: ["audio-to-text", "word-counter", "text-to-pdf"],
+    related: ["pdf-to-word-ocr", "qr-scanner", "word-counter"],
   },
   {
     slug: "universal-downloader",
@@ -566,7 +566,7 @@ export const TOOLS: ToolDef[] = [
     badge: "API",
     badgeColor: "blue",
     api: "/api/v1/alldl",
-    related: ["website-screenshot", "audio-to-text", "text-to-speech"],
+    related: ["mp4-to-mp3-converter", "video-to-gif-converter", "audio-to-text"],
   },
   {
     slug: "temp-mail",
@@ -579,7 +579,7 @@ export const TOOLS: ToolDef[] = [
     badge: "API",
     badgeColor: "blue",
     api: "/api/v1/mail",
-    related: ["qr-code-generator", "password-generator", "word-counter"],
+    related: ["password-generator", "qr-code-generator", "word-counter"],
   },
   {
     slug: "heic-to-jpg-converter",
@@ -592,7 +592,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["image-converter", "jpg-to-png-converter", "image-compressor"],
+    related: ["heic-to-png-converter", "jpg-to-png-converter", "image-converter"],
   },
   {
     slug: "jpg-to-png-converter",
@@ -605,7 +605,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["image-converter", "png-to-jpg-converter", "image-compressor"],
+    related: ["png-to-jpg-converter", "heic-to-jpg-converter", "image-converter"],
   },
   {
     slug: "png-to-jpg-converter",
@@ -618,7 +618,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["image-converter", "jpg-to-png-converter", "image-compressor"],
+    related: ["jpg-to-png-converter", "heic-to-jpg-converter", "image-converter"],
   },
   {
     slug: "webp-to-jpg-converter",
@@ -631,7 +631,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["image-converter", "jpg-to-webp-converter", "image-compressor"],
+    related: ["jpg-to-webp-converter", "png-to-jpg-converter", "image-converter"],
   },
   {
     slug: "jpg-to-webp-converter",
@@ -644,7 +644,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["image-converter", "webp-to-jpg-converter", "image-compressor"],
+    related: ["webp-to-jpg-converter", "image-compressor", "image-converter"],
   },
   {
     slug: "avif-to-jpg-converter",
@@ -657,7 +657,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["image-converter", "webp-to-jpg-converter", "image-compressor"],
+    related: ["webp-to-jpg-converter", "png-to-jpg-converter", "image-converter"],
   },
   {
     slug: "svg-to-png-converter",
@@ -670,7 +670,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["image-converter", "png-to-jpg-converter", "image-resizer"],
+    related: ["png-to-svg-converter", "image-converter", "jpg-to-png-converter"],
   },
   {
     slug: "pdf-to-png-converter",
@@ -683,7 +683,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["pdf-to-jpg", "image-to-pdf", "merge-pdf"],
+    related: ["pdf-to-jpg", "pdf-to-word-converter", "png-to-jpg-converter"],
   },
   {
     slug: "image-upscaler",
@@ -696,7 +696,7 @@ export const TOOLS: ToolDef[] = [
     badge: "AI",
     badgeColor: "purple",
     api: null,
-    related: ["background-remover", "image-compressor", "image-converter"],
+    related: ["image-compressor", "image-converter", "background-remover"],
   },
   {
     slug: "mp4-to-mp3-converter",
@@ -709,7 +709,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["audio-to-mp3", "video-to-gif-converter", "audio-to-text"],
+    related: ["video-to-gif-converter", "audio-to-text", "video-converter"],
   },
   {
     slug: "video-to-gif-converter",
@@ -722,7 +722,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["video-trimmer", "mp4-to-mp3-converter", "video-converter"],
+    related: ["gif-to-mp4-converter", "video-trimmer", "video-converter"],
   },
   {
     slug: "video-trimmer",
@@ -774,7 +774,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["url-encoder-decoder", "html-encoder-decoder", "json-formatter"],
+    related: ["url-encoder-decoder", "json-formatter", "jwt-decoder"],
   },
   {
     slug: "url-encoder-decoder",
@@ -787,7 +787,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["base64-encoder-decoder", "html-encoder-decoder", "slug-generator"],
+    related: ["base64-encoder-decoder", "html-encoder-decoder", "json-formatter"],
   },
   {
     slug: "html-encoder-decoder",
@@ -826,7 +826,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["word-counter", "case-converter", "slug-generator"],
+    related: ["word-counter", "case-converter", "text-to-pdf"],
   },
   {
     slug: "slug-generator",
@@ -852,7 +852,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["html-to-markdown-converter", "html-encoder-decoder", "text-to-pdf"],
+    related: ["html-to-markdown-converter", "json-formatter", "base64-encoder-decoder"],
   },
   {
     slug: "html-to-markdown-converter",
@@ -865,7 +865,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["markdown-to-html-converter", "html-encoder-decoder", "base64-encoder-decoder"],
+    related: ["markdown-to-html-converter", "json-formatter", "base64-encoder-decoder"],
   },
   {
     slug: "pdf-to-word-converter",
@@ -891,7 +891,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["pdf-to-word-converter", "word-to-jpg-converter", "text-to-pdf"],
+    related: ["pdf-to-word-converter", "text-to-pdf", "pdf-to-jpg"],
   },
   {
     slug: "word-to-jpg-converter",
@@ -917,7 +917,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["excel-to-jpg-converter", "word-to-pdf-converter", "pdf-to-jpg"],
+    related: ["word-to-pdf-converter", "pdf-to-word-converter", "excel-to-jpg-converter"],
   },
   {
     slug: "excel-to-jpg-converter",
@@ -930,7 +930,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["excel-to-pdf-converter", "word-to-jpg-converter", "image-converter"],
+    related: ["excel-to-pdf-converter", "word-to-jpg-converter", "pdf-to-jpg"],
   },
   {
     slug: "video-compressor",
@@ -943,7 +943,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["gif-to-mp4-converter", "image-compressor", "image-converter"],
+    related: ["video-converter", "video-trimmer", "video-to-gif-converter"],
   },
   {
     slug: "gif-to-mp4-converter",
@@ -956,7 +956,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["video-compressor", "image-converter", "image-compressor"],
+    related: ["video-to-gif-converter", "mp4-to-mp3-converter", "video-converter"],
   },
   {
     slug: "png-to-svg-converter",
@@ -969,7 +969,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["image-converter", "image-resizer", "image-compressor"],
+    related: ["svg-to-png-converter", "png-to-jpg-converter", "image-converter"],
   },
   {
     slug: "tiff-to-jpg-converter",
@@ -982,7 +982,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["pdf-to-jpg", "heic-to-png-converter", "image-converter"],
+    related: ["jpg-to-png-converter", "png-to-jpg-converter", "image-converter"],
   },
   {
     slug: "heic-to-png-converter",
@@ -995,7 +995,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["tiff-to-jpg-converter", "png-to-svg-converter", "image-converter"],
+    related: ["heic-to-jpg-converter", "png-to-jpg-converter", "image-converter"],
   },
   {
     slug: "pdf-to-word-ocr",
@@ -1008,20 +1008,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["pdf-to-word-converter", "image-to-text", "pdf-to-jpg"],
-  },
-  {
-    slug: "wav-to-mp3-converter",
-    name: "WAV to MP3 Converter",
-    tagline: "Turn WAV audio into universal MP3 — in your browser.",
-    description:
-      "WAV to MP3 converter online free: convert WAV to MP3 with the LAME encoder at 128–320 kbps. Runs 100% in your browser — no uploads, no sign-up.",
-    category: "Audio & Speech",
-    keyword: "wav to mp3 converter online",
-    badge: "Free",
-    badgeColor: "green",
-    api: null,
-    related: ["m4a-to-mp3-converter", "flac-to-mp3-converter", "audio-to-mp3"],
+    related: ["pdf-to-word-converter", "image-to-text", "text-to-pdf"],
   },
   {
     slug: "mp3-to-wav-converter",
@@ -1034,33 +1021,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["wav-to-mp3-converter", "mp4-to-mp3-converter", "audio-to-mp3"],
-  },
-  {
-    slug: "m4a-to-mp3-converter",
-    name: "M4A to MP3 Converter",
-    tagline: "Turn M4A audio into universal MP3 — in your browser.",
-    description:
-      "M4A to MP3 converter online free: convert M4A to MP3 with the LAME encoder at 128–320 kbps. Runs 100% in your browser — no uploads, no sign-up.",
-    category: "Audio & Speech",
-    keyword: "convert m4a to mp3 free",
-    badge: "Free",
-    badgeColor: "green",
-    api: null,
-    related: ["wav-to-mp3-converter", "flac-to-mp3-converter", "audio-to-mp3"],
-  },
-  {
-    slug: "flac-to-mp3-converter",
-    name: "FLAC to MP3 Converter",
-    tagline: "Turn lossless FLAC into universal MP3 — in your browser.",
-    description:
-      "FLAC to MP3 converter online free: convert FLAC to MP3 with the LAME encoder at 128–320 kbps. Runs 100% in your browser — no uploads, no sign-up.",
-    category: "Audio & Speech",
-    keyword: "flac to mp3 converter online",
-    badge: "Free",
-    badgeColor: "green",
-    api: null,
-    related: ["wav-to-mp3-converter", "m4a-to-mp3-converter", "audio-to-mp3"],
+    related: ["audio-cutter", "mp4-to-mp3-converter", "audio-to-mp3"],
   },
   {
     slug: "mkv-to-mp4-converter",
@@ -1073,7 +1034,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["mov-to-mp4-converter", "gif-to-mp4-converter", "video-converter"],
+    related: ["mov-to-mp4-converter", "video-compressor", "video-converter"],
   },
   {
     slug: "mov-to-mp4-converter",
@@ -1086,7 +1047,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["mkv-to-mp4-converter", "gif-to-mp4-converter", "video-converter"],
+    related: ["video-compressor", "video-converter", "video-trimmer"],
   },
   {
     slug: "fancy-text-generator",
@@ -1169,11 +1130,11 @@ export const TOOLS: ToolDef[] = [
   {
     slug: "audio-cutter",
     name: "Audio Cutter",
-    tagline: "Trim MP3 and audio files online — free, in your browser.",
+    tagline: "Trim audio online free, no sign up — MP3 and audio files trimmed in your browser.",
     description:
-      "Audio trimmer online free: upload an audio file, pick start and end points, and export the trimmed clip as MP3. Runs in your browser with no upload, no sign-up.",
+      "Trim audio online free, no sign up: upload an audio file, pick start and end points, and export the trimmed clip as MP3. Runs in your browser with no upload, no account.",
     category: "Audio & Speech",
-    keyword: "audio trimmer online free",
+    keyword: "trim audio online free no sign up",
     badge: "Free",
     badgeColor: "green",
     api: null,
@@ -1190,7 +1151,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["word-counter", "case-converter", "text-to-pdf"],
+    related: ["word-counter", "ai-writer", "case-converter"],
   },
   {
     slug: "regex-tester",
@@ -1229,7 +1190,7 @@ export const TOOLS: ToolDef[] = [
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["percentage-calculator", "unit-converter", "bmi-calculator"],
+    related: ["percentage-calculator", "invoice-generator", "unit-converter"],
   },
 ];
 
@@ -1292,7 +1253,7 @@ export function pageMeta(opts: {
       url,
       siteName: SITE.name,
       type: "website",
-      images: [{ url: `${SITE.url}/logo-full.png`, width: 1200, height: 1200, alt: "YATools — 92 free online tools" }],
+      images: [{ url: `${SITE.url}/logo-full.png`, width: 1200, height: 1200, alt: "YATools — 89 free online tools" }],
     },
     twitter: {
       card: "summary_large_image",
