@@ -33,7 +33,7 @@ const tool: ToolDef = {
   related: [
     "url-encoder-decoder",
     "json-formatter",
-    "n8n-workflow-search"
+    "jwt-decoder"
 ],
 };
 
@@ -63,11 +63,15 @@ const faqs = [
   },
   {
     q: "What is Base64 encoding used for?",
-    a: "Base64 turns binary data into plain ASCII text so it can travel safely through text-only systems — embedding images in HTML/CSS as data URIs, putting files in JSON payloads, or sending attachments in email (MIME).",
+    a: "Base64 turns binary data into plain ASCII text so it can travel safely through text-only systems — embedding images in HTML/CSS as data URIs, putting files in JSON payloads, or sending attachments in email (MIME). It is encoding, not encryption: anyone can decode it.",
   },
   {
     q: "Does this handle emoji and non-English text?",
     a: "Yes. Text is encoded as UTF-8 before conversion, so Urdu, Arabic, emoji and every Unicode character round-trips correctly. Many older tools only handle ASCII — this one doesn't have that problem.",
+  },
+  {
+    q: "Does it accept URL-safe Base64 with - and _ ?",
+    a: "No — this tool uses the standard Base64 alphabet (A–Z, a–z, 0–9, +, / with = padding). URL-safe Base64 swaps + and / for - and _, and those characters make decoding fail here. If your string contains - or _, replace them with + and / (and restore any missing = padding) before decoding.",
   },
   {
     q: "Is my text or file uploaded anywhere?",
@@ -75,11 +79,11 @@ const faqs = [
   },
   {
     q: "Why does decoding fail with an error?",
-    a: "The input probably isn't valid Base64: look for stray spaces, missing padding (=) at the end, or characters outside A–Z, a–z, 0–9, +, / and =. Remove them and try again.",
+    a: "The input probably isn't valid standard Base64: look for stray spaces, missing padding (=) at the end, or characters outside A–Z, a–z, 0–9, + and / — including the URL-safe - and _ characters. Remove them and try again.",
   },
   {
     q: "How do I use the data URI the file mode gives me?",
-    a: "You can paste it straight into an <img> tag's src attribute or a CSS background:url(). It works offline because the file's bytes are embedded in the string — but the page gets heavier, so it's best for small images and icons.",
+    a: "You can paste it straight into an <img> tag's src attribute or a CSS background:url(). It works offline because the file's bytes are embedded in the string — but the encoded string is about a third larger than the file, so it's best for small images and icons.",
   },
   {
     q: "Is there a file size limit?",
@@ -148,6 +152,20 @@ export default function Base64Page() {
         </PrivacyNote>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead label="About this tool" title={<>About the <em>Base64 Encoder & Decoder</em></>} />
+        <div style={{ maxWidth: 780 }}>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Base64 exists because binary data and text don't mix. An image, a file, or a token's raw bytes can't be pasted into JSON, an email body, or a URL — so Base64 rewrites those bytes as plain ASCII letters, digits, + and /, with = padding at the end. This tool does that conversion in three directions: text to Base64, Base64 back to text, and any file up to 5 MB into a data URI you can paste into HTML or CSS. Text is encoded as UTF-8 first, so Urdu, Arabic, and emoji survive the round trip — a detail many older ASCII-only tools get wrong. Encoding happens live as you type; decoding runs when you leave the input box.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            The file mode is the one people come for most: pick a JPG, PNG, or WebP and you get a data:image/...;base64,... string that embeds the image directly in a page or stylesheet, with no separate file to host and no broken image path. The trade-off is size — Base64 inflates data by about a third — so it pays for small icons and logos and punishes large photos. Everything runs in your browser's memory, which is why the 5 MB file cap exists and why pasted text has no practical limit. Nothing is uploaded, so API keys and tokens are safe to paste here. See the <a href="/blog/base64-decoder-online-free">Base64 decoder guide</a> for worked examples.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
+            <strong>When NOT to use this:</strong> Base64 is encoding, not encryption — it hides nothing from anyone who cares to decode it, so never use it to “protect” a password or a secret. It also isn't the right tool for making text safe for a URL: for that, use the <a href="/tools/url-encoder-decoder">URL Encoder & Decoder</a>, which percent-encodes instead. And if the string you're staring at is a JWT, decode its claims properly with the <a href="/tools/jwt-decoder">JWT Decoder</a> rather than peeling it apart by hand.
+          </p>
+        </div>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead
           label="Formats & limits"
           title={<>What this tool <em>handles</em></>}
@@ -166,12 +184,12 @@ export default function Base64Page() {
               d: "Text is encoded as UTF-8 first, so emoji, Urdu, Arabic and any Unicode text round-trips without corruption.",
             },
             {
-              t: "Standard Base64",
-              d: "Uses the standard Base64 alphabet (A–Z, a–z, 0–9, +, / with = padding). URL-safe Base64 (- and _) is decoded only if it also parses — standard output is always produced.",
+              t: "Standard Base64 only",
+              d: "Uses the standard alphabet (A–Z, a–z, 0–9, +, / with = padding). URL-safe Base64 (- and _) is NOT accepted — swap those characters for + and / before decoding.",
             },
             {
               t: "File → data URI",
-              d: "Turns a file into a data:image/...;base64,... style URI you can paste into HTML or CSS. Handy for small icons and images.",
+              d: "Turns a file into a data:...;base64,... style URI you can paste into HTML or CSS. Handy for small icons and images — the output runs about a third larger than the file.",
             },
             {
               t: "5 MB file cap",
@@ -208,7 +226,7 @@ export default function Base64Page() {
             },
             {
               t: "Embed images in CSS",
-              d: "Turn a small icon into a data URI and inline it in your stylesheet — one less HTTP request, no broken image paths.",
+              d: "Turn a small icon into a data URI and inline it in your stylesheet — one less HTTP request, no broken image paths, and the page works offline.",
             },
             {
               t: "Email attachments",
@@ -217,10 +235,6 @@ export default function Base64Page() {
             {
               t: "Test webhooks",
               d: "Many APIs want binary data as Base64 strings in JSON. Encode your payload here before pasting it into the request body.",
-            },
-            {
-              t: "Inspect encoded URLs",
-              d: "Some services hide parameters in Base64 query strings. Decode them to see what's actually being passed.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
@@ -236,7 +250,7 @@ export default function Base64Page() {
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="Keep exploring" title={<>Related <em>tools</em></>} />
-        <RelatedTools slugs={["url-encoder-decoder", "json-formatter", "n8n-workflow-search"]} />
+        <RelatedTools slugs={["url-encoder-decoder", "json-formatter", "jwt-decoder"]} />
 
         <div style={{ marginTop: 48 }}>
           <ApiCta />

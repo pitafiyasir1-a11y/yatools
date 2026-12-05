@@ -54,19 +54,23 @@ export const metadata = pageMeta({
 const faqs = [
   {
     q: "What are HTML entities?",
-    a: "Entities are text codes that stand in for special characters in HTML: &lt; for <, &gt; for >, &amp; for &, &quot; for quotes. Browsers render them as the character, but the HTML parser doesn't treat them as markup.",
+    a: "Entities are text codes that stand in for special characters in HTML: &lt; for <, &gt; for >, &amp; for &, &quot; for quotes. Browsers render them as the character, but the HTML parser doesn't treat them as markup — so the text shows up on screen instead of being executed or parsed.",
   },
   {
     q: "Why do I need to encode HTML?",
-    a: "To display code or user input safely on a page. If you paste <script> into a page without encoding, the browser tries to run it. Encoding turns it into harmless visible text — the basis of preventing XSS attacks.",
+    a: "To display code or user input safely on a page. If you paste <script> into a page without encoding, the browser tries to run it. Encoding turns it into harmless visible text — the basis of preventing XSS attacks, where an attacker injects a script through a comment box or a form field.",
   },
   {
     q: "What's the difference between named and numeric entities?",
-    a: "Named entities use words: &copy; for ©. Numeric entities use the character's code point: &#169; or &#xA9;. Both render the same. This tool decodes both forms and encodes with the most common named entities.",
+    a: "Named entities use words: &copy; for ©, &nbsp; for a non-breaking space. Numeric entities use the character's code point: &#169; for ©, or hex &#xA9;. Both render the same. This tool decodes all three forms — named, decimal, and hex — and encodes with named entities for & < > and \", plus &#39; for the apostrophe.",
   },
   {
     q: "When do I need the decoder?",
-    a: "When you scrape or copy content from a page and it arrives full of &amp; &nbsp; &quot; codes — decode them to get clean, readable text for your editor or database.",
+    a: "When you scrape or copy content from a page and it arrives full of &amp; &nbsp; &quot; codes — decode them to get clean, readable text for your editor or database. It also fixes double-encoded text, where &amp;amp; has been encoded twice.",
+  },
+  {
+    q: "Which entities does the decoder recognise?",
+    a: "Nineteen named entities — amp, lt, gt, quot, apos, nbsp, copy, reg, trade, hellip, ndash, mdash, laquo, raquo, and the four curly quotes (lsquo, rsquo, ldquo, rdquo) — plus any decimal (&#169;) or hex (&#xA9;) numeric code. Anything it doesn't recognise is left exactly as-is, so nothing is silently destroyed.",
   },
   {
     q: "Is anything I paste uploaded?",
@@ -74,7 +78,7 @@ const faqs = [
   },
   {
     q: "What characters get encoded?",
-    a: "The five structural ones: & < > \" and '. These are the characters that can break markup or enable script injection, so escaping them is the safe default.",
+    a: "The five structural ones: & < > \" and '. These are the characters that can break markup or enable script injection, so escaping them is the safe default. Everything else — including Unicode text, Urdu, and emoji — passes through untouched.",
   },
 ];
 
@@ -139,6 +143,20 @@ export default function HtmlEncoderPage() {
         </PrivacyNote>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead label="About this tool" title={<>About the <em>HTML Encoder & Decoder</em></>} />
+        <div style={{ maxWidth: 780 }}>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Browsers can't tell the difference between HTML you meant as code and HTML you meant as text — unless you encode it. The five characters that do the damage are &amp;, &lt;, &gt;, &quot;, and the apostrophe: leave a &lt;script&gt; tag unescaped in a page and the browser runs it; leave a stray &amp; in an attribute and the markup breaks. This tool swaps those five for their entity codes (&amp;amp;, &amp;lt;, &amp;gt;, &amp;quot;, &amp;#39;) so the browser shows the characters instead of obeying them. Everything else — Urdu, emoji, ordinary letters — passes through untouched, because only the structural characters need escaping.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            The decoder runs the other way for the mess that comes back out of the web: copied text full of &amp;amp; and &amp;nbsp;, scraped content littered with &amp;quot;, content that was encoded twice and now reads &amp;amp;amp;. It recognises nineteen named entities — from &amp;copy; and &amp;trade; to the curly quotes and the em dash — plus any decimal or hex numeric code, and leaves anything unknown exactly as it is rather than guessing. Conversion is live, with no button to press: the output updates with every keystroke, so you can watch each character change as you type.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
+            <strong>When NOT to use this:</strong> encoding is for escaping characters inside HTML — it is not a way to convert a whole document between formats. To turn Markdown into HTML, use the <a href="/tools/markdown-to-html-converter">Markdown to HTML converter</a>; to strip a page down to Markdown, use the <a href="/tools/html-to-markdown-converter">HTML to Markdown converter</a>. And for making text safe inside a URL rather than inside HTML, use the <a href="/tools/url-encoder-decoder">URL Encoder & Decoder</a> — HTML entities in a URL won't work.
+          </p>
+        </div>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead
           label="Formats & limits"
           title={<>What this tool <em>handles</em></>}
@@ -154,11 +172,11 @@ export default function HtmlEncoderPage() {
           {[
             {
               t: "Safe encoding",
-              d: "Encodes the five characters that matter for safety: & < > \" and '. Everything else — including Unicode text — passes through untouched.",
+              d: "Encodes the five characters that matter for safety: & becomes &amp;, < becomes &lt;, > becomes &gt;, \" becomes &quot;, and ' becomes &#39;. Everything else — including Unicode text — passes through untouched.",
             },
             {
               t: "Named + numeric decode",
-              d: "Decodes named entities like &copy; and &nbsp;, decimal codes like &#169;, and hex codes like &#xA9;. Unknown entities are left as-is.",
+              d: "Decodes 19 named entities like &copy; and &nbsp;, decimal codes like &#169;, and hex codes like &#xA9;. Unknown entities are left as-is, never guessed at.",
             },
             {
               t: "Live conversion",
@@ -195,23 +213,19 @@ export default function HtmlEncoderPage() {
           {[
             {
               t: "Display code on a page",
-              d: "Writing a tutorial with <div> examples? Encode the snippet so browsers show it as text instead of rendering it.",
+              d: "A blogger writing a tutorial with <div> examples encodes the snippet so browsers show it as text instead of rendering a phantom empty div on the page.",
             },
             {
               t: "Prevent XSS",
-              d: "Encoding user input before inserting it into a page is the first line of defense against cross-site scripting.",
+              d: "A developer takes a user's comment, encodes it before inserting it into the page, and a <script> typed into the comment box shows up as harmless text instead of running.",
             },
             {
               t: "Clean scraped text",
-              d: "Copied content full of &amp; and &nbsp; codes? Decode it to get plain text for your notes or database.",
+              d: "Copied content full of &amp; and &nbsp; codes? Decode it to get plain text for your notes or database — one paste instead of hand-fixing every code.",
             },
             {
               t: "Email templates",
-              d: "Email HTML is picky about special characters in subject lines and preheaders. Encode them to avoid mangled output.",
-            },
-            {
-              t: "CMS migrations",
-              d: "Moving content between systems often double-encodes entities. Decode to normalize everything back to plain characters.",
+              d: "Email HTML is picky about special characters in subject lines and preheaders. Encode them to avoid mangled output in inboxes that parse entities strictly.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
