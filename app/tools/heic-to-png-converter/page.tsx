@@ -58,19 +58,27 @@ const faqs = [
   },
   {
     q: "Why is the PNG so much bigger than my HEIC?",
-    a: "That's expected, not a bug. HEIC is one of the most efficient formats ever made, while PNG stores every pixel losslessly with no compression tricks. A 2 MB HEIC routinely becomes an 8–12 MB PNG. You're trading size for universal compatibility.",
+    a: "That's expected, not a bug. HEIC is one of the most efficient formats ever made, while PNG stores every pixel losslessly with no compression tricks. Worked example: a 2.1 MB iPhone HEIC (4032×3024) typically becomes a PNG of about 9 MB — 3–5× bigger. You're trading size for universal compatibility.",
   },
   {
     q: "My file won't convert — it says the HEIC variant isn't supported. What now?",
-    a: "Some HEIC files use features the in-browser decoder can't handle (certain HDR variants, or files from non-Apple cameras). The fix: open the photo in your phone's Photos app and export/share it, then convert that exported file instead.",
+    a: "Some HEIC files use features the in-browser heic2any decoder can't handle (certain HDR variants, or files from non-Apple cameras). The fix: open the photo in your phone's Photos app and export/share it, then convert that exported file instead.",
   },
   {
     q: "Does the PNG keep the full quality?",
-    a: "Yes — PNG is lossless, so every pixel that was decoded from the HEIC is preserved exactly. There's no quality slider because there's nothing to lose.",
+    a: "Yes — PNG is lossless, so every pixel decoded from the HEIC is preserved exactly. There's no quality slider because there's nothing to lose: the output is pixel-for-pixel what the decoder produced, at the original resolution.",
+  },
+  {
+    q: "Does the PNG keep transparency?",
+    a: "Where the decoded image has transparency, yes — PNG has a full alpha channel, and the encoder only paints a background fill for JPEG output, never for PNG. In practice most iPhone HEIC photos have no transparent areas, so this matters mainly for HEIC graphics and screenshots with see-through regions.",
   },
   {
     q: "Is my photo uploaded anywhere?",
     a: "No. The heic2any decoding engine runs entirely in your browser. Your photos are never uploaded, stored, or seen by anyone but you.",
+  },
+  {
+    q: "When should I convert HEIC to JPG instead?",
+    a: "When size matters more than pixel-perfect quality: sending a photo in a chat, uploading to a site with a size cap, or storing hundreds of photos. JPG is far smaller than PNG but lossy — it discards fine detail. Use the HEIC to JPG converter for that trade; use this page when you need every pixel kept and the file to open anywhere.",
   },
 ];
 
@@ -147,19 +155,19 @@ export default function HeicToPngPage() {
           {[
             {
               t: "Inputs",
-              d: ".heic and .heif files up to 100 MB — straight from your iPhone, iPad, or Mac. Read from your device; nothing is uploaded first.",
+              d: ".heic and .heif files up to 100 MB — straight from your iPhone, iPad, or Mac. Files are checked by extension (browsers often report an empty MIME type for .heic), and read from your device; nothing is uploaded first.",
             },
             {
               t: "Output",
-              d: "Lossless PNG at full original resolution, transparency preserved. Opens on every device, app, and website on Earth.",
+              d: "Lossless PNG at full original resolution, encoded in your browser with the canvas engine. There is no quality slider — PNG ignores quality settings because every decoded pixel is kept exactly — and transparency is preserved where the decoded image has it.",
             },
             {
               t: "Honest sizes",
-              d: "Expect the PNG to be 3–5× bigger than the HEIC. That's the real cost of lossless universal compatibility — not a bug.",
+              d: "Expect the PNG to be 3–5× bigger than the HEIC. Worked example: a 2.1 MB iPhone HEIC (4032×3024) typically becomes a PNG of about 9 MB. That is the real cost of lossless universal compatibility — not a bug.",
             },
             {
               t: "Honest limits",
-              d: "A few exotic HEIC variants can't be decoded in any browser. If yours fails, export it from your phone's Photos app and retry.",
+              d: "Decoding uses the heic2any engine, loaded in your browser. A few exotic HEIC variants cannot be decoded in any browser — certain HDR variants, or files from non-Apple cameras. If yours fails, open it in your phone's Photos app, export or share it, and convert that exported file instead.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
@@ -175,15 +183,15 @@ export default function HeicToPngPage() {
           steps={[
             {
               title: "Drop in your HEIC",
-              text: "Choose a .heic or .heif photo up to 100 MB. It never leaves your browser — decoding happens on your device.",
+              text: "Choose a .heic or .heif photo up to 100 MB. It never leaves your browser — heic2any decodes it on your device.",
             },
             {
               title: "Convert to PNG",
-              text: "Hit Convert to PNG. Lossless means no quality slider — every pixel is preserved exactly, transparency included.",
+              text: "Hit Convert to PNG. Lossless means no quality slider and nothing to tune — every pixel is preserved exactly, transparency included.",
             },
             {
               title: "Download & use anywhere",
-              text: "Download the PNG and open it on Windows, Android, or any website that ever said 'unsupported format'.",
+              text: "Download the PNG and open it on Windows, Android, or any website that ever said “unsupported format”.",
             },
           ]}
         />
@@ -204,7 +212,7 @@ export default function HeicToPngPage() {
           {[
             {
               t: "Upload to stubborn websites",
-              d: "Job portals, government forms and CMSs that reject HEIC accept PNG every time. Convert once, upload anywhere.",
+              d: "Job portals, government forms and CMSs that reject HEIC accept PNG every time. Convert once, upload anywhere — no more re-taking the photo as a screenshot.",
             },
             {
               t: "Share with non-iPhone users",
@@ -212,19 +220,11 @@ export default function HeicToPngPage() {
             },
             {
               t: "Editing in any app",
-              d: "Photoshop, Figma, Canva, old Lightroom — PNG drops straight into every editor ever made, layers and transparency intact.",
+              d: "Photoshop, Figma, Canva, old Lightroom — PNG drops straight into every editor ever made, layers and transparency intact, instead of fighting import errors.",
             },
             {
               t: "Archival copies",
-              d: "PNG is lossless and will be readable forever. For the handful of photos that really matter, a PNG copy is cheap insurance.",
-            },
-            {
-              t: "Screenshots & graphics",
-              d: "HEIC screenshots of app UI or text stay razor-sharp as PNG — ideal for documentation, bug reports and tutorials.",
-            },
-            {
-              t: "Private by default",
-              d: "Family photos converted locally never touch a server — no uploading personal pictures to a stranger's converter.",
+              d: "PNG is lossless and will be readable forever. For the handful of photos that really matter — documents, certificates, family originals — a PNG copy is cheap insurance against a format the future forgets.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
@@ -237,6 +237,15 @@ export default function HeicToPngPage() {
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="FAQ" title={<>HEIC to PNG <em>questions</em></>} />
         <FaqList faqs={faqs} />
+
+        <div className="notice" style={{ margin: "32px 0" }}>
+          <strong>When NOT to use this converter.</strong> If you only need the photo to open
+          anywhere and file size matters — sending it in a chat, uploading to a site with a size
+          cap, storing hundreds of shots — a PNG at 3–5× the size is the wrong trade. Convert to
+          JPG instead with our <a href="/tools/heic-to-jpg-converter">HEIC to JPG converter</a>:
+          far smaller, still looks the same at a glance, but lossy. Use this page when you need
+          every pixel kept exactly and the file to open anywhere.
+        </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="Keep exploring" title={<>Related <em>tools</em></>} />
