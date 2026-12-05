@@ -31,10 +31,11 @@ const DEVELOPER_SUBPAGES = ["rate-limits", "errors", "changelog"];
 //     filter Validate Fix by.
 //   /sitemap/tools.xml — remaining Tier-2 tools (61).
 //   /sitemap/guides.xml — remaining Tier-2 posts + static pages (48).
-// Tier-3 URLs (11 tools + 8 posts, near-duplicate / merge candidates) are in
-// NO sitemap until rewritten or merged — they stay live and linked, we just
-// stop asking Google to spend a crawl on them now. Full lists + reasoning:
-// hidden_files/indexing-20261203/tiers.md
+// Tier-3 URLs are in NO sitemap — they stay live and linked, we just stop
+// asking Google to spend a crawl on them now. After P3 (2026-12-03) Tier 3
+// is only the merged-away pages (3 tools + 3 posts, now 301 redirects);
+// the other 9 tools + 5 posts were rewritten back into the sitemaps.
+// Full lists + reasoning: hidden_files/indexing-20261203/tiers.md
 export async function generateSitemaps() {
   return [{ id: "priority" }, { id: "tools" }, { id: "guides" }];
 }
