@@ -30,7 +30,7 @@ const tool: ToolDef = {
   badge: "API",
   badgeColor: "blue",
   api: "/api/v1/mail",
-  related: ["qr-code-generator", "password-generator", "word-counter"],
+  related: ["password-generator", "qr-code-generator", "word-counter"],
 };
 
 function softwareAppJsonLd() {
@@ -63,31 +63,31 @@ export const metadata = pageMeta({
 const faqs = [
   {
     q: "What is a temporary email address?",
-    a: "A throwaway inbox you can use instead of your real address — handy for one-time sign-ups, downloads, and free trials that demand an email. You can read incoming mail here, and the address expires on its own.",
+    a: "A throwaway inbox you can use instead of your real address — handy for one-time sign-ups, downloads, and free trials that demand an email. You can read incoming mail here, and the address expires on its own. It is receive-only: you can read mail, but you cannot send or reply.",
   },
   {
-    q: "Can I send emails from it?",
-    a: "No — this is receive-only by design. There's no compose or reply function, which is also what keeps the service abuse-resistant.",
+    q: "Can I send emails from a temp address?",
+    a: "No — receive-only by design. There's no compose or reply function, which also keeps the service abuse-resistant: an inbox that can't send mail is far less useful to spammers.",
   },
   {
-    q: "How long does an address last?",
-    a: "Addresses expire automatically after a short period. Treat every temp address as short-lived: grab your verification code and move on.",
-  },
-  {
-    q: "Is it safe to use for important accounts?",
-    a: "Absolutely not. Never use a temporary address for account recovery, banking, work email, or anything you can't afford to lose — you cannot recover access, and anyone who knows the address can read its inbox.",
+    q: "How long does a temp address last?",
+    a: "Addresses expire automatically after a short period — no exact duration is stated, so treat every temp address as short-lived. Grab your verification code and move on; don't plan to revisit the same inbox tomorrow.",
   },
   {
     q: "Why didn't my verification email arrive?",
-    a: "Some sites block disposable domains outright, and some mail is simply slow. Wait a minute, hit Check inbox again, and check whether the site accepts temp addresses at all — many don't.",
+    a: "Two common reasons. Some sites block disposable domains outright, so the mail is never sent. Otherwise the mail is simply slow — wait a minute, hit Check inbox again; the inbox auto-refreshes every 30 seconds while the address is active.",
   },
   {
     q: "Is there a usage limit?",
-    a: "Yes — 20 mail actions per day per visitor. That's plenty for normal one-off sign-ups and keeps the free service abuse-resistant.",
+    a: "Yes — 20 mail actions per day per visitor, shared by every mail action: generating an address and checking the inbox draw from the same 20. When it runs out, auto-refresh pauses until tomorrow — plenty for normal one-off sign-ups and keeps the free service abuse-resistant.",
   },
   {
-    q: "How do I get a disposable email for sign-ups?",
-    a: "Click generate on this page to create a random address instantly, paste it into the sign-up form, and read the incoming verification mail right here.",
+    q: "Is it safe to use temp mail for important accounts?",
+    a: "Absolutely not. Never use a temporary address for account recovery, banking, work email, or anything you can't afford to lose — you cannot recover access once the address expires, and anyone who knows the address can read its inbox.",
+  },
+  {
+    q: "Can someone else read my temporary inbox?",
+    a: "Yes. Temp addresses are guessable and readable by anyone who knows them, and inbox contents arrive from the mail provider through our proxy — never stored by us, but not private to you either. Never receive passwords, personal documents, or sensitive codes through a temp address; treat every message in it as public.",
   },
 
 ];
@@ -129,13 +129,54 @@ export default function TempMailPage() {
         <SectionHead label="About this tool" title={<>About the <em>Temporary Email</em></>} />
         <div style={{ maxWidth: 780 }}>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
-            A temporary email gives you a throwaway inbox for the sign-ups, downloads, and free trials that demand an address but do not deserve your real one. One click on this free tool creates a random disposable address; incoming mail lands in the inbox panel and auto-refreshes, so verification codes and download links appear without ever touching your personal inbox. It is receive-only by design — no sending, no replies — which keeps the service simple and abuse-resistant.
+            A temporary email gives you a throwaway inbox for the sign-ups, downloads, and free trials that demand an address but do not deserve your real one. One click on this free tool creates a random disposable address — add a custom name first if you want something memorable — and incoming mail lands in the inbox panel, auto-refreshing every 30 seconds, so verification codes and download links appear without ever touching your personal inbox. It is receive-only by design: no sending, no replies, which keeps the service simple and abuse-resistant.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Use it wisely and it is a genuine privacy shield for one-off registrations, beta waitlists, forum accounts, and gated content. The honest limits matter as much as the feature: addresses expire automatically after a short period, anyone who knows the address can read its mail, some sites block disposable domains outright, and the service allows 20 mail actions per day per visitor — generating and checking share that quota. Inbox contents arrive from the mail provider through our proxy and are never stored by us, but treat every message in a temp inbox as public.
           </p>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
-            Use it wisely and it is a genuine privacy shield: one-off registrations, beta waitlists, forum accounts, and gated content. Never use it for anything you cannot afford to lose — password recovery, banking, work accounts — because addresses expire automatically and anyone who knows the address can read its mail. Some sites block disposable domains outright; that is their policy, not a bug. The service allows 20 mail actions per day per visitor, plenty for normal one-off use.
+            When NOT to use this: never for anything you cannot afford to lose. Password recovery, banking, two-factor backup, and work accounts all need an address you permanently control — a temp inbox cannot do that job, and once it expires there is no way back in. For the accounts that matter, use your real address and protect it with a strong password from the <a href="/tools/password-generator">Password Generator</a>.
           </p>
         </div>
 
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead
+          label="Formats & limits"
+          title={<>What a temp inbox <em>is</em> — and is not</>}
+          sub="Straightforward limits, stated plainly."
+        />
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+            gap: 14,
+          }}
+        >
+          {[
+            {
+              t: "The address",
+              d: "One click creates a random disposable address — no sign-up, no personal details. Add a custom name first if you want something memorable instead of random.",
+            },
+            {
+              t: "Receive-only",
+              d: "You can read incoming mail, but there is no compose or reply function. That is deliberate: a disposable inbox that cannot send mail is far less useful to spammers.",
+            },
+            {
+              t: "Daily limit",
+              d: "20 mail actions per day per visitor, shared across everything — generating an address and checking the inbox draw from the same 20. When it runs out, auto-refresh pauses until tomorrow.",
+            },
+            {
+              t: "Expiry & privacy",
+              d: "Addresses expire automatically after a short period (no exact duration is stated). Anyone who knows the address can read its inbox, so never receive anything sensitive through one.",
+            },
+          ].map((c) => (
+            <div key={c.t} className="card" style={{ padding: 20 }}>
+              <h3 style={{ fontWeight: 800, fontSize: "1rem", marginBottom: 8 }}>{c.t}</h3>
+              <p style={{ color: "var(--text2)", fontSize: "0.9rem", lineHeight: 1.65 }}>{c.d}</p>
+            </div>
+          ))}
+        </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="How it works" title={<>Three steps to a <em>clean inbox</em></>} />
@@ -158,8 +199,8 @@ export default function TempMailPage() {
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead
-          label="Good to know"
-          title={<>Using temp mail <em>wisely</em></>}
+          label="Use cases"
+          title={<>When a <em>throwaway inbox</em> is the right call</>}
           sub="Disposable email is a shield for your real inbox — here's how to hold it right."
         />
         <div
@@ -171,20 +212,20 @@ export default function TempMailPage() {
         >
           {[
             {
-              t: "Perfect for one-off sign-ups",
-              d: "Free trials, ebook downloads, forum accounts, beta waitlists — anywhere you'd rather not hand over your real address.",
+              t: "A shopper chasing a discount code",
+              d: "An online store promises 10% off for joining its list — which means weekly marketing mail forever. The shopper signs up with a temp address, grabs the code, checks out, and the inbox expires on its own.",
             },
             {
-              t: "Never for recovery",
-              d: "Password resets, 2FA backup, banking, and work accounts must use an address you permanently control. A temp inbox can't do that job.",
+              t: "A student downloading a sample paper",
+              d: "A past-papers site gates its PDF behind an email form. A student pastes a temp address, the download link arrives in the inbox panel, and her real inbox never learns the site exists.",
             },
             {
-              t: "Assume it's public",
-              d: "Temp addresses are guessable and readable by anyone who knows them. Never receive passwords, personal documents, or sensitive codes through one.",
+              t: "A tester trying a free trial",
+              d: "Someone curious about a new budgeting app starts its 7-day trial with a temp address. If the app is not for them, there is no account to delete and no “we miss you” mail afterwards.",
             },
             {
-              t: "Some sites say no",
-              d: "Many services block disposable domains at sign-up. If a site rejects the address, that's their policy — use a real address or skip the service.",
+              t: "A reader asking one forum question",
+              d: "A hobbyist needs a single answer from a forum that demands registration. A temp address gets them through sign-up, they ask the question, read the reply, and walk away without a new permanent account.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
@@ -200,7 +241,7 @@ export default function TempMailPage() {
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="Keep exploring" title={<>Related <em>tools</em></>} />
-        <RelatedTools slugs={["qr-code-generator", "password-generator", "word-counter"]} />
+        <RelatedTools slugs={["password-generator", "qr-code-generator", "word-counter"]} />
 
         <div style={{ marginTop: 48 }}>
           <ApiCta />

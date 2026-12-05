@@ -30,7 +30,7 @@ const tool: ToolDef = {
   badge: "Free",
   badgeColor: "green",
   api: null,
-  related: ["qr-code-generator", "text-to-pdf", "word-counter"],
+  related: ["ai-image-generator", "fancy-text-generator", "qr-code-generator"],
 };
 
 function softwareAppJsonLd() {
@@ -64,40 +64,32 @@ export const metadata = pageMeta({
 
 const faqs = [
   {
-    q: "What is this text to image tool for?",
-    a: "It turns plain text into a designed image — quote cards for social media, announcement banners, thumbnails, or printable posters. Pick a font, colors, and canvas size; the tool renders crisp text and exports a high-resolution PNG.",
-  },
-  {
     q: "Is this AI image generation?",
-    a: "No — this is a typography designer, not AI. It renders your exact words in the font and style you choose, so text always comes out spelled correctly and fully under your control.",
+    a: "No — this is a typography designer, not AI. It renders your exact words in the font and style you choose, so text always comes out spelled correctly and fully under your control. AI image generators invent pictures from a description; this tool styles words you already wrote.",
   },
   {
     q: "Which image sizes can I export?",
-    a: "Six presets: Square 1080 × 1080 (Instagram posts), Portrait 1080 × 1350, Story 1080 × 1920 (stories/reels covers), Landscape 1200 × 630 (link previews), YouTube 1280 × 720 (thumbnails), and Wide banner 1920 × 640. Every export is a full-resolution PNG.",
+    a: "Six presets: Square 1080 × 1080 (Instagram posts), Portrait 1080 × 1350, Story 1080 × 1920 (stories and reel covers), Landscape 1200 × 630 (link previews), YouTube 1280 × 720 (thumbnails), and Wide banner 1920 × 640. Every export is a full-resolution PNG.",
   },
   {
-    q: "How do I make long text fit?",
-    a: "Long lines wrap automatically inside your padding, and pressing Enter adds manual line breaks. If text still overflows, lower the text size or increase the padding with the sliders.",
-  },
-  {
-    q: "What are design templates?",
-    a: "One-click starting points: Neon Nights, Golden Luxury, Bold Impact, Minimal Clean, Ocean Drive, Sunset Pop, Retro Cream, and Midnight Purple. Pick one, edit the text, and every font, color, effect, and background updates instantly. Hit Shuffle for a random style.",
+    q: "What design templates are included?",
+    a: "Eight one-click starting points: Neon Nights, Golden Luxury, Bold Impact, Minimal Clean, Ocean Drive, Sunset Pop, Retro Cream, and Midnight Purple. Pick one, edit the text, and every font, colour, effect, and background updates instantly. Hit Shuffle for a random style when you can't decide.",
   },
   {
     q: "What text effects are available?",
-    a: "Five effects: none, soft shadow, neon glow, outline, and 3D depth (extruded). Each effect has its own color picker, so a glow can be cyan on dark or gold on black — your call.",
+    a: "Five effects: none, soft shadow, neon glow, outline, and 3D depth (extruded). Each effect has its own colour picker, so a glow can be cyan on dark or gold on black — your call. You can also add a texture pattern: dots, grid, or diagonal lines.",
   },
   {
-    q: "Is my text uploaded anywhere?",
-    a: "No. The poster is rendered entirely in your browser with the canvas engine — your words never leave your device and nothing is stored.",
+    q: "How do I make long text fit?",
+    a: "Long lines wrap automatically inside your padding, and pressing Enter adds manual line breaks. If text still overflows, lower the text size or increase the padding with the sliders — and remember that fewer words at a bigger size almost always reads better on a phone screen.",
   },
   {
-    q: "How do I turn a quote into a shareable image?",
-    a: "Type the quote, pick a font and background style, choose your image size, and download the PNG — ready to post in under a minute.",
+    q: "Can I download the poster as JPG?",
+    a: "No — export is PNG only. That is deliberate: PNG keeps sharp text edges crisp, while JPG compression smears fine lettering. The PNG is full-resolution, so it works for both posting and printing.",
   },
   {
-    q: "Is this AI image generation?",
-    a: "No. This is a typography poster designer — you style real text yourself, so the wording is always exactly right, unlike AI-generated images.",
+    q: "Who can read the words on my poster?",
+    a: "Only you. The poster is rendered entirely in your browser with the canvas engine — your words never leave your device and nothing is stored, so even a private message or a surprise announcement stays private.",
   },
 
 ];
@@ -138,13 +130,54 @@ export default function TextToImagePage() {
         <SectionHead label="About this tool" title={<>About the <em>Text to Image Generator</em></>} />
         <div style={{ maxWidth: 780 }}>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
-            This text to image generator turns your words into designed typography posters — quotes, announcements, and headlines rendered as shareable images. Start from 8 pro design templates (neon, luxury, retro and more), or build custom: two text layers, 10 fonts, neon glow, outline and 3D text effects, gradients, texture patterns, and 6 canvas sizes. Download a crisp PNG. Creators make quote cards for social feeds, businesses design simple sale announcements, and friends turn inside jokes into shareable graphics — no design software needed.
+            This text to image generator turns your words into designed typography posters — quotes, announcements, and headlines rendered as shareable images. Start from 8 pro design templates (Neon Nights, Golden Luxury, Bold Impact, Minimal Clean, Ocean Drive, Sunset Pop, Retro Cream, Midnight Purple), or build custom: two text layers — a headline and an optional subtext — 10 fonts from Bangers to Georgia to DM Mono, neon glow, outline and 3D depth effects, gradients in three directions, dot, grid, or diagonal-line textures, and 6 canvas sizes from square 1080 × 1080 to a 1920 × 640 banner. Download a crisp full-resolution PNG.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            To be clear about what this is: a typography designer, not an AI art generator. You control the lettering, layout, and style directly, which means the output always says exactly what you typed — no AI surprises, no misspelled words, no six-fingered hands. Long text reflows across lines automatically, Enter adds your own line breaks, and the live preview shows the final poster before you download. Everything renders in your browser, so your words stay private.
           </p>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
-            To be clear about what this is: a typography designer, not an AI art generator. You control the lettering, layout, and style directly, which means the output always says exactly what you typed — no AI surprises, no misspelled words. Long text reflows across lines automatically, and the live preview shows the final poster before you download. Everything renders in your browser, so your words stay private.
+            When NOT to use this: this tool styles words — it does not draw pictures. If you want an image generated from a description, like a sunset landscape or a product scene with no text in it, use the <a href="/tools/ai-image-generator">AI Image Generator</a> instead. Come back here when the words themselves are the design.
           </p>
         </div>
 
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead
+          label="Formats & limits"
+          title={<>What your poster <em>can be</em></>}
+          sub="Straightforward limits, stated plainly."
+        />
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+            gap: 14,
+          }}
+        >
+          {[
+            {
+              t: "Canvas sizes",
+              d: "Six presets, all full-resolution: Square 1080 × 1080, Portrait 1080 × 1350, Story 1080 × 1920, Landscape 1200 × 630, YouTube 1280 × 720, and Wide banner 1920 × 640.",
+            },
+            {
+              t: "Fonts",
+              d: "10 built-in fonts — Bangers, Impact, Arial Black, DM Sans, Trebuchet MS, Verdana, Georgia, Palatino, Courier New, and DM Mono — one for the headline, one for the subtext. There is no custom font upload.",
+            },
+            {
+              t: "Effects & texture",
+              d: "Five text effects (none, shadow, neon glow, outline, 3D depth), each with its own colour, plus gradients in three directions and dot, grid, or diagonal-line texture patterns.",
+            },
+            {
+              t: "Export",
+              d: "PNG only, at the full size of the canvas you picked. PNG keeps sharp text edges crisp; JPG would smear fine lettering, so it is not offered.",
+            },
+          ].map((c) => (
+            <div key={c.t} className="card" style={{ padding: 20 }}>
+              <h3 style={{ fontWeight: 800, fontSize: "1rem", marginBottom: 8 }}>{c.t}</h3>
+              <p style={{ color: "var(--text2)", fontSize: "0.9rem", lineHeight: 1.65 }}>{c.d}</p>
+            </div>
+          ))}
+        </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="How it works" title={<>Three steps to a <em>poster</em></>} />
@@ -167,9 +200,9 @@ export default function TextToImagePage() {
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead
-          label="Good to know"
-          title={<>Design tips for <em>better posters</em></>}
-          sub="A few typographic habits that separate sharp posters from noisy ones."
+          label="Use cases"
+          title={<>When a <em>poster</em> beats plain text</>}
+          sub="Words as images travel further than words alone."
         />
         <div
           style={{
@@ -180,20 +213,20 @@ export default function TextToImagePage() {
         >
           {[
             {
-              t: "Fewer words, bigger type",
-              d: "Short lines at large sizes read instantly on a phone screen. If you have to squint at the preview, your audience will scroll past it.",
+              t: "A shop's weekend-sale announcement",
+              d: "A small clothing shop owner types “Weekend Sale — 20% Off, Sat & Sun”, picks the Sunset Pop template, and exports a square 1080 × 1080 card for Instagram — done in two minutes, no designer hired.",
             },
             {
-              t: "Contrast is everything",
-              d: "Dark text on light backgrounds (or the reverse) wins. If you use a gradient, keep the text color far from both gradient colors.",
+              t: "A teacher's classroom quote",
+              d: "A teacher turns a line from a lesson — “Read a little every day” — into a bold portrait poster in the Minimal Clean template, prints the PNG, and pins it above the classroom reading corner.",
             },
             {
-              t: "One font per poster",
-              d: "Mixing fonts looks messy fast. Pick the single font that matches the mood — Bangers for playful, DM Sans for clean, Georgia for serious.",
+              t: "A YouTuber's thumbnail headline",
+              d: "A creator needs a thumbnail that reads at a glance. She types the video's hook in Impact with a neon glow on the 1280 × 720 YouTube canvas, and the title is legible even at phone-screen size.",
             },
             {
-              t: "Mind the padding",
-              d: "Generous padding makes text feel intentional. Tight edges make it feel like a mistake — give your words room to breathe.",
+              t: "A friend's inside joke, as a story",
+              d: "Two friends turn a running joke into a story graphic: one line in Bangers, a punchline underneath in DM Sans, exported at 1080 × 1920 and shared before the joke gets old.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
@@ -209,7 +242,7 @@ export default function TextToImagePage() {
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="Keep exploring" title={<>Related <em>tools</em></>} />
-        <RelatedTools slugs={["qr-code-generator", "text-to-pdf", "word-counter"]} />
+        <RelatedTools slugs={["ai-image-generator", "fancy-text-generator", "qr-code-generator"]} />
 
         <div style={{ marginTop: 48 }}>
           <ApiCta />

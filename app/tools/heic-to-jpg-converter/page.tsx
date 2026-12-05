@@ -38,25 +38,25 @@ const spec: ConvPageSpec = {
   formats: [
     {
       t: "HEIC / HEIF input",
-      d: "Photos saved by iPhones and iPads (.heic, .heif) since iOS 11, plus HEIC files from some Android phones. Just drop the file in.",
+      d: "Photos saved by iPhones and iPads (.heic, .heif) since iOS 11, plus HEIC files from some Android phones. Just drop the file in — the tool accepts both extensions.",
     },
     {
       t: "JPG output",
-      d: "Universally supported JPEG with an adjustable quality slider (10–100%, defaults to 92%). The file keeps its name — photo.heic becomes photo.jpg.",
+      d: "Universally supported JPEG with a quality slider from 10–100% (defaults to 92%). Around 85–92% is the sweet spot for photos: visually identical to the original at a fraction of the size. The file keeps its name — photo.heic becomes photo.jpg.",
     },
     {
       t: "Honest limits",
-      d: "Files up to 100 MB. A few HEIC variants (10-bit, some encoders) can't be decoded in a browser — if yours fails, export it as JPG from your Photos app first.",
+      d: "Files up to 100 MB — a typical iPhone HEIC photo is only 1–4 MB, so the cap is generous. A few HEIC variants (10-bit, some encoders) can't be decoded in a browser; if yours fails, export it as JPG from your Photos app first.",
     },
     {
       t: "Private by design",
-      d: "Decoding runs on your device with the heic2any engine. Your photos are never uploaded, stored, or seen by anyone but you.",
+      d: "Decoding runs on your device with the heic2any engine, loaded only when a HEIC file arrives. Your photos are never uploaded, stored, or seen by anyone but you.",
     },
   ],
   steps: [
     {
       title: "Drop your HEIC file",
-      text: "Drag a .heic photo onto the converter, or click to browse your phone or computer. It starts reading immediately.",
+      text: "Drag a .heic photo onto the converter, or click to browse your phone or computer. It starts reading immediately — no app to install.",
     },
     {
       title: "Pick a quality",
@@ -70,23 +70,27 @@ const spec: ConvPageSpec = {
   useCases: [
     {
       t: "Sharing with non-iPhone friends",
-      d: "Sent a HEIC to someone on Android or Windows and they can't open it? Convert once and resend — problem gone.",
+      d: "You text a HEIC to a friend on Android and they reply “can't open this”. Convert once, resend as JPG, and the photo just opens — no app for them to install either.",
     },
     {
-      t: "Websites that reject HEIC",
-      d: "Job portals, government forms, and print shops often accept only JPG/PNG. Convert before you upload and skip the error message.",
+      t: "A job portal that rejects HEIC",
+      d: "A job application form accepts only JPG or PNG for the profile photo. The applicant converts the iPhone portrait here and uploads it without the form throwing an error.",
     },
     {
-      t: "Older photo software",
-      d: "Some desktop editors and viewers still don't speak HEIC. A JPG drops straight into any of them with no plugins.",
+      t: "Printing at a shop that only takes JPG",
+      d: "A print shop's kiosk lists JPG and PNG and nothing else. Holiday photos convert in seconds at the counter, and the prints come out exactly as they looked on the phone.",
     },
     {
-      t: "Email attachments",
-      d: "Recipients shouldn't need a converter to see your photos. JPG attachments open in every mail app ever made.",
+      t: "Email attachments everyone can open",
+      d: "A parent emails school photos to grandparents whose old tablet has never heard of HEIC. JPG attachments open in every mail app ever made — no “what is this file?” phone call afterwards.",
     },
     {
       t: "Future-proof archiving",
-      d: "HEIC is efficient but young. Keeping JPG copies of important photos means they'll open on whatever device you own in ten years.",
+      d: "HEIC is efficient but young. Keeping JPG copies of the important family photos means they'll open on whatever device you own in ten years, even if Apple moves on.",
+    },
+    {
+      t: "When NOT to use this",
+      d: "If you need transparency or a lossless master, JPG is the wrong destination — it has no alpha channel and every save re-compresses. Convert to PNG with the HEIC to PNG Converter instead, and keep this tool for sharing and uploading.",
     },
   ],
   faqs: [
@@ -96,15 +100,15 @@ const spec: ConvPageSpec = {
     },
     {
       q: "Will converting to JPG reduce quality?",
-      a: "Barely. HEIC to JPG is a re-encode, but at the default 92% quality the result is visually identical to the original for normal viewing and printing. You'd need to pixel-peep at 200% zoom to spot any difference.",
+      a: "Barely. HEIC to JPG is a re-encode, but at the default 92% quality the result is visually identical to the original for normal viewing and printing. You'd need to pixel-peep at 200% zoom to spot any difference — and the slider lets you go up to 100% if you want.",
     },
     {
       q: "Why did my HEIC file fail to convert?",
-      a: "A few HEIC variants — 10-bit photos, files from certain third-party encoders, and multi-image HEIC sequences — can't be decoded inside a browser. The fix is easy: open the photo in your phone's Photos app, use Share → Save/Export as JPG, and convert that instead.",
+      a: "A few HEIC variants — 10-bit photos, files from certain third-party encoders, and multi-image HEIC sequences — can't be decoded inside a browser, because the heic2any engine can't read them there. The fix is easy: open the photo in your phone's Photos app, use Share → Save/Export as JPG, and upload that instead.",
     },
     {
       q: "Is there a file size limit?",
-      a: "Yes — 100 MB per file, which is generous: a typical iPhone HEIC photo is 1–4 MB. The limit exists because decoding happens in your browser's memory.",
+      a: "Yes — 100 MB per file, which is generous: a typical iPhone HEIC photo is 1–4 MB. The limit exists because decoding happens in your browser's memory, not on a server.",
     },
     {
       q: "Are my photos uploaded anywhere?",
@@ -116,7 +120,7 @@ const spec: ConvPageSpec = {
     },
     {
       q: "Can I convert HEIC to PNG instead?",
-      a: "Yes — our all-in-one image converter handles HEIC → PNG, WebP, and JPG in one place, if you need a lossless format instead.",
+      a: "Yes — the HEIC to PNG Converter does exactly that, and the all-in-one Image Converter handles HEIC → PNG, WebP, and JPG in one place, if you need a lossless format instead.",
     },
   ],
   privacyNote:

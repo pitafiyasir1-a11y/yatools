@@ -15,7 +15,7 @@ const spec: ConvPageSpec = {
     badge: "Free",
     badgeColor: "green",
     api: null,
-    related: ["webp-to-jpg-converter", "image-converter", "png-to-jpg-converter"],
+    related: ["webp-to-jpg-converter", "png-to-jpg-converter", "image-converter"],
   },
   heroTitle: (
     <>
@@ -37,19 +37,19 @@ const spec: ConvPageSpec = {
   formats: [
     {
       t: "AVIF input",
-      d: "Still .avif images — the cutting-edge format (based on AV1 video) that compresses even better than WebP. Decoded with your browser's native engine.",
+      d: "Still .avif images — the cutting-edge format (based on the AV1 video codec) that compresses even better than WebP. Decoded with your browser's own createImageBitmap engine, no plugins.",
     },
     {
       t: "JPG output",
-      d: "Universal JPEG with a quality slider (defaults to 90%). The result opens in literally everything, no decoder required.",
+      d: "Universal JPEG with a quality slider from 10–100% (defaults to 90%). Around 85–92% is the sweet spot for photos. The result opens in literally everything, no decoder required.",
     },
     {
       t: "Browser requirement",
-      d: "AVIF decoding needs a modern browser — recent Chrome, Edge, Firefox, or Safari. If decoding fails, the tool tells you plainly instead of hanging.",
+      d: "AVIF decoding needs a modern browser — recent Chrome, Edge, Firefox, or Safari. If decoding fails, the tool tells you plainly instead of hanging. Files up to 100 MB are accepted.",
     },
     {
       t: "Size trade-off",
-      d: "AVIF is the most efficient still-image format around, so the JPG will be noticeably larger. That's the price of universal compatibility.",
+      d: "AVIF is the most efficient still-image format around, so the JPG will be noticeably larger — often two to three times the size at matched quality. That's the price of universal compatibility.",
     },
   ],
   steps: [
@@ -59,7 +59,7 @@ const spec: ConvPageSpec = {
     },
     {
       title: "Set quality & background",
-      text: "Quality defaults to 90%; pick a background color in case the AVIF has transparency (JPG can't keep it).",
+      text: "Quality defaults to 90%; pick a background colour (white by default) in case the AVIF has transparency, because JPG can't keep it.",
     },
     {
       title: "Download the JPG",
@@ -68,24 +68,28 @@ const spec: ConvPageSpec = {
   ],
   useCases: [
     {
-      t: "Images saved from modern sites",
-      d: "Cutting-edge websites now serve AVIF, and your downloader saved one your apps can't open. Convert it to something usable.",
+      t: "An image saved from a modern website",
+      d: "A reader right-clicks an image on a cutting-edge site and saves an .avif their phone gallery can't open. One conversion later it is a JPG that opens in every app on the phone.",
     },
     {
-      t: "Compatibility for clients",
-      d: "Sending deliverables as AVIF is asking for a “can't open this” reply. JPGs never generate that email.",
+      t: "Deliverables a client can actually open",
+      d: "A freelancer is about to send proofs to a client. Sending AVIF risks a “can't open this” reply and a lost day; JPGs never generate that email, so the proofs go out as JPG.",
     },
     {
-      t: "Editing in desktop software",
-      d: "Most photo editors haven't caught up to AVIF yet. Convert to JPG (or PNG) before importing into your workflow.",
+      t: "Getting AVIF into a desktop editor",
+      d: "Most photo editors haven't caught up to AVIF yet. A photographer converts the downloaded AVIF to JPG before importing it into their usual editing workflow — no new software, no workflow change.",
     },
     {
-      t: "CMS and marketplace uploads",
-      d: "Upload forms with strict allow-lists reject AVIF outright. A quick conversion gets your product photos listed.",
+      t: "A marketplace upload that rejects AVIF",
+      d: "A seller's product-photo upload is rejected because the form's allow-list has no AVIF on it. A quick conversion gets the photos listed instead of another afternoon fighting the form.",
     },
     {
       t: "Archiving in a safe format",
-      d: "AVIF is the future, but futures are uncertain. JPG copies guarantee your images open on any device, any decade.",
+      d: "AVIF is the future, but futures are uncertain. A family archivist keeps JPG copies of downloaded AVIF photos so they open on any device, in any decade, whatever happens to the format.",
+    },
+    {
+      t: "When NOT to use this",
+      d: "If the AVIF has transparency or you need a lossless master, JPG throws both away — transparent areas get filled with your chosen background colour. Convert to PNG with the Image Converter instead, and keep this tool for sharing, uploading, and compatibility.",
     },
   ],
   faqs: [
@@ -99,11 +103,11 @@ const spec: ConvPageSpec = {
     },
     {
       q: "Will the JPG be bigger than the AVIF?",
-      a: "Yes, noticeably — often 2–3× larger at matched quality. AVIF is the most efficient still-image format in existence; JPG is from 1992. You're trading file size for the ability to open the image anywhere.",
+      a: "Yes, noticeably — often two to three times larger at matched quality. AVIF is the most efficient still-image format in existence; JPG is from 1992. You're trading file size for the ability to open the image anywhere.",
     },
     {
       q: "My AVIF won't decode. What's wrong?",
-      a: "AVIF decoding is done by your browser, so you need a recent version of Chrome, Edge, Firefox, or Safari. Update your browser and retry. Very old devices may also lack the horsepower for large AVIFs.",
+      a: "AVIF decoding is done by your browser, so you need a recent version of Chrome, Edge, Firefox, or Safari — the tool's own error message says so plainly. Update your browser and retry. Very old devices may also lack the horsepower for large AVIFs.",
     },
     {
       q: "Does it handle animated AVIF?",
