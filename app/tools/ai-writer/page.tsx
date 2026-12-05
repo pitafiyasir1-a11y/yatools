@@ -29,58 +29,66 @@ export const metadata = pageMeta({
 
 const FAQS = [
   {
-    "q": "Is this AI writer really free?",
-    "a": "Yes — free with no sign-up. Describe your topic, pick a mode and tone, and get a draft in seconds."
+    "q": "How long can the writing be?",
+    "a": "Keep topics focused for the best results. Very long pieces take longer to generate and wander more — split a big essay into sections and write them one at a time, then join them yourself."
+  },
+  {
+    "q": "What is the difference between the tones?",
+    "a": "Formal writes professional, polite text for work and school. Friendly writes warm, conversational text for social posts and casual emails. Short keeps the whole result under 80 words — best for captions, replies, and messages."
+  },
+  {
+    "q": "Can the AI writer get facts wrong?",
+    "a": "Yes. AI text can include wrong names, numbers, and claims — it writes fluently whether or not it knows the facts. Check every fact before sending or submitting anything, and feed the draft the facts it must contain."
   },
   {
     "q": "Is using AI writing cheating?",
     "a": "It depends on your school or workplace rules — some allow AI drafts, others don't. Always check the rules, and never submit AI text as entirely your own work where that is not allowed."
   },
   {
-    "q": "Can the AI writer get facts wrong?",
-    "a": "Yes. AI text can include wrong names, numbers, and claims. Check every fact before sending or submitting anything."
-  },
-  {
     "q": "Who owns the text it writes?",
-    "a": "It's your draft to edit and use. Short, generic passages are rarely unique — rewrite key lines in your own voice."
+    "a": "It's your draft to edit and use. Short, generic passages are rarely unique — rewrite key lines in your own voice, especially anything that will carry your name."
   },
   {
-    "q": "How long can the writing be?",
-    "a": "Keep topics focused for the best results. Very long pieces take longer to generate — split a big essay into sections and write them one at a time."
+    "q": "What happens when the model is busy?",
+    "a": "The writer runs on a free shared text model with per-IP daily limits, so at busy times it can be slow or refuse a request. If a generation fails, wait a minute and try again with a shorter, more focused topic."
+  },
+  {
+    "q": "Does the writer remember my previous drafts?",
+    "a": "No. Each request is independent — the tool sends only your current topic, mode, and tone to the model, and nothing is stored in an account. If a follow-up draft must match an earlier one, paste the earlier text into the topic box as context."
   }
 ];
 
 const STEPS = [
   {
     "title": "Describe your topic",
-    "text": "One or two sentences is enough — the more specific, the better the draft."
+    "text": "One or two sentences is enough — the more specific, the better the draft. The topic box allows up to 1,000 characters, so include the audience, the point, and any facts the draft must contain."
   },
   {
     "title": "Pick a mode and tone",
-    "text": "Essay, email, story, caption, or product description — formal, friendly, or short."
+    "text": "Essay, email, story, caption, or product description — formal, friendly, or short. The short tone keeps the result under 80 words, which suits captions and replies."
   },
   {
     "title": "Copy, edit, use",
-    "text": "Copy the draft, rewrite it in your voice, and check the facts before using it."
+    "text": "Copy the draft, rewrite it in your voice, and check the facts before using it. AI text can include wrong names, numbers, and claims — the draft is a starting point, not a finished piece."
   }
 ];
 
 const USE_CASES = [
   {
-    "title": "Essays and assignments",
-    "text": "A structured first draft to build on — then make it yours."
+    "title": "An essay outline at midnight",
+    "text": "A student with an essay due Friday types “the causes of the Indus Valley decline, for a history assignment” in essay mode, gets a structured first draft, then rewrites it in her own words with her textbook's facts."
   },
   {
-    "title": "Work emails",
-    "text": "Polite, formal emails in seconds — apologies, follow-ups, introductions."
+    "title": "A difficult email, politely worded",
+    "text": "A junior employee needs to ask a client for a late payment without sounding rude; he picks email mode and a formal tone, and gets a polite draft he edits with the real invoice numbers before sending."
   },
   {
-    "title": "Stories and captions",
-    "text": "Short stories, reel captions, and post ideas when creativity stalls."
+    "title": "A caption when creativity stalls",
+    "text": "A food blogger posts a biryani photo, picks caption mode and a friendly tone, and gets three lines she can post as-is — with the dish name and price edited in."
   },
   {
-    "title": "Product descriptions",
-    "text": "Clear, selling copy for listings, shops, and catalogues."
+    "title": "A product listing that sells",
+    "text": "A Daraz seller types “handmade leather wallet, brown, RFID blocking” in product-description mode and gets clear selling copy for the listing, instead of a one-line description that nobody reads."
   }
 ];
 
@@ -162,11 +170,7 @@ function RelatedGrid({ related }: { related: ToolDef[] }) {
   );
 }
 
-const RELATED_SLUGS: string[] = [
-  "ai-chatbot",
-  "grammar-checker",
-  "ai-code-generator"
-];
+const RELATED_SLUGS: string[] = ["ai-chatbot", "grammar-checker", "word-counter"];
 
 const CODE_EXAMPLE = `// Call the free AI text API from JavaScript
 const res = await fetch("https://text.pollinations.ai/", {
@@ -252,8 +256,44 @@ export default function AiWriterPage() {
             Staring at a blank page is the hardest part of writing — this free AI writer gives you a first draft in seconds. Describe your topic, pick what to write (essay, email, story, caption, or product description) and a tone (formal, friendly, or short), and get clean, ready-to-edit text with no sign-up. Students start essays, professionals answer emails faster, and sellers write product copy without a copywriter.
           </p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            The writer runs on a free AI text model, so longer pieces take a little longer and the draft can contain wrong facts or a tone that is not quite yours. Treat the output as a starting point: edit it in your own voice, check names, numbers, and claims, and check your school or workplace rules before submitting AI-assisted work.
+            The writer runs on a free AI text model, so longer pieces take a little longer and the draft can contain wrong facts or a tone that is not quite yours. The topic box allows up to 1,000 characters — use them to name the audience, the point, and any facts the draft must contain, because the model only knows what you tell it. Treat the output as a starting point: edit it in your own voice, check names, numbers, and claims, and check your school or workplace rules before submitting AI-assisted work.
           </p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
+            When not to use this: when the words must be exactly right and verifiably true — a legal letter, a medical explanation, a job application with real dates and figures — a fluent AI draft is the wrong foundation. Write those yourself, and use the <a href="/tools/grammar-checker">Grammar Checker</a> to polish your own text instead. For back-and-forth brainstorming, the <a href="/tools/ai-chatbot">AI Chatbot</a> is the better tool — it answers follow-up questions, while the writer produces one draft at a time.
+          </p>
+        </div>
+      </section>
+
+      <section className="mt-14">
+        <p className="sec-label">Formats &amp; limits</p>
+        <h2 className="sec-title">
+          What it <em>handles</em>
+        </h2>
+        <div className="grid md:grid-cols-2 gap-4 mt-6">
+          <div className="card p-6">
+            <h3 className="font-bold">Modes</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              Five modes: essay, email, story, social media caption, product description
+            </p>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-bold">Tones</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              Three tones: formal, friendly, and short (under 80 words)
+            </p>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-bold">Input</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              Topic up to 1,000 characters — one or two specific sentences work best; split long essays into sections
+            </p>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-bold">Engine & limits</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              Free Pollinations text model, no sign-up — a free shared model with per-IP daily limits; it can be slow or refuse at busy times, and no output length is guaranteed
+            </p>
+          </div>
         </div>
       </section>
 

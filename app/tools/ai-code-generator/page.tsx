@@ -31,58 +31,66 @@ export const metadata = pageMeta({
 
 const FAQS = [
   {
-    "q": "Is this AI code generator free with no sign-up?",
-    "a": "Yes — free with no sign-up. Describe the task, pick a language, and get code back in seconds."
-  },
-  {
     "q": "Is the generated code correct?",
-    "a": "Usually, but not always. AI code can have bugs — always read it, run it, and test it before using it in anything important."
+    "a": "Usually, but not always. AI code can have bugs, security holes, or outdated patterns — always read it, run it, and test it before using it in anything important. Treat a passing first run as a good sign, not proof."
   },
   {
-    "q": "What languages does it support?",
-    "a": "Python, JavaScript, HTML/CSS, SQL, and Java. Describe the task in plain words and pick the language."
-  },
-  {
-    "q": "Can I use the code in my own project?",
-    "a": "Yes. Review it first — you are responsible for what you ship. For production code, have a human review it."
+    "q": "What should I include in the task description?",
+    "a": "The inputs, the expected output, and the edge cases. “A function that checks if a string is a palindrome” works; adding “ignore spaces and capital letters, return true or false” works better. The box allows up to 1,000 characters."
   },
   {
     "q": "Can it build a whole app?",
-    "a": "No — it writes functions, snippets, and single files. Whole applications need architecture and testing no snippet generator can do."
+    "a": "No — it writes functions, snippets, and single files. Whole applications need architecture, testing, and decisions no snippet generator can do. Use it for the pieces, and design the app yourself."
+  },
+  {
+    "q": "Can I use the code in my own project?",
+    "a": "Yes. Review it first — you are responsible for what you ship. For production code, have a human review it, and never paste in passwords, API keys, or private code you wouldn't want leaving your machine."
+  },
+  {
+    "q": "Why does the result have no explanation?",
+    "a": "By design: the tool asks the model for only the code with one short comment at the top, and strips any markdown fences the model adds anyway. If you need an explanation of what the code does, paste it into the AI Chatbot and ask."
+  },
+  {
+    "q": "What if the result is empty or an error appears?",
+    "a": "The writer runs on a free shared text model with per-IP daily limits, so at busy times it can return an empty result or an error. Wait a minute and try again with a shorter, more specific task."
+  },
+  {
+    "q": "Does it work for SQL and HTML too?",
+    "a": "Yes — SQL and HTML/CSS are first-class choices alongside Python, JavaScript, and Java. Describe the tables for SQL (“total sales by city, highest first”) or the layout for HTML (“a login form with email and password fields”), and the model returns the matching code."
   }
 ];
 
 const STEPS = [
   {
     "title": "Describe the task",
-    "text": "Plain words work — “a function that checks if a string is a palindrome”."
+    "text": "Plain words work — “a function that checks if a string is a palindrome”. The task box allows up to 1,000 characters; include the inputs, the expected output, and any edge cases."
   },
   {
     "title": "Pick a language",
-    "text": "Python, JavaScript, HTML/CSS, SQL, or Java."
+    "text": "Python, JavaScript, HTML/CSS, SQL, or Java. The model returns only the code with one short comment at the top — no explanation, no markdown fences."
   },
   {
     "title": "Copy and test",
-    "text": "Copy the code into your project, run it, and fix anything that fails."
+    "text": "Copy the code into your project, run it, and fix anything that fails. AI code can have bugs, security holes, or outdated patterns — never run code you don't understand on important data."
   }
 ];
 
 const USE_CASES = [
   {
-    "title": "Quick functions",
-    "text": "Validators, converters, formatters, and helpers in seconds."
+    "title": "A homework function, unstuck",
+    "text": "A first-year CS student needs a Python function that removes duplicates from a list while keeping the order; she describes it in plain words, gets working code, and studies how it works before submitting her own version."
   },
   {
-    "title": "Learning to code",
-    "text": "See working examples of patterns you are studying, then modify them."
+    "title": "Boilerplate without the typing",
+    "text": "A developer scaffolding a form asks for an HTML/CSS login form with validation states, pastes the result into a mockup, and spends the saved hour on the logic instead of the markup."
   },
   {
-    "title": "HTML prototypes",
-    "text": "A login form or landing section to drop into a mockup."
+    "title": "A query from a sentence",
+    "text": "An analyst who knows her tables but not SQL types “total sales by city for last month, highest first” and gets a SELECT with a JOIN and GROUP BY she can run and adjust."
   },
   {
-    "title": "SQL queries",
-    "text": "SELECTs, JOINs, and aggregations from a plain-English description."
+    "title": "A utility for a non-programmer",
+    "text": "A shop owner asks for a JavaScript snippet that formats phone numbers as they are typed, and drops it into his order form without learning to code first."
   }
 ];
 
@@ -164,11 +172,7 @@ function RelatedGrid({ related }: { related: ToolDef[] }) {
   );
 }
 
-const RELATED_SLUGS: string[] = [
-  "json-formatter",
-  "regex-tester",
-  "ai-chatbot"
-];
+const RELATED_SLUGS: string[] = ["json-formatter", "regex-tester", "ai-writer"];
 
 const CODE_EXAMPLE = `// Call the free AI text API from JavaScript
 const res = await fetch("https://text.pollinations.ai/", {
@@ -254,8 +258,44 @@ export default function AiCodeGeneratorPage() {
             You know what you want the code to do — this free AI code generator writes it for you. Describe the task in plain words, pick a language (Python, JavaScript, HTML/CSS, SQL, or Java), and get working code back in seconds, with no sign-up. Beginners get unstuck on homework, developers scaffold boilerplate fast, and non-programmers build small utilities without learning to code first.
           </p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            The generator returns only the code with a short comment — no explanation to wade through. But AI code can contain bugs, security holes, or outdated patterns, so always read it and test it before using it, and never run code you do not understand on important data. It writes functions and snippets, not whole applications.
+            The generator returns only the code with a short comment — no explanation to wade through — and strips any markdown fences the model adds. But AI code can contain bugs, security holes, or outdated patterns, so always read it and test it before using it, and never run code you do not understand on important data. It writes functions and snippets, not whole applications, and it runs on a free shared text model with per-IP daily limits, so a busy hour can mean a failed generation — wait a minute and try again.
           </p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
+            When not to use this: when the code touches money, passwords, or production data — payment handling, authentication, database migrations — a snippet you haven't reviewed is a liability, not a shortcut. Write those paths yourself or have a human review every line. For understanding code you already have, the <a href="/tools/ai-chatbot">AI Chatbot</a> explains it line by line, and for testing a generated pattern, the <a href="/tools/regex-tester">Regex Tester</a> runs it safely first.
+          </p>
+        </div>
+      </section>
+
+      <section className="mt-14">
+        <p className="sec-label">Formats &amp; limits</p>
+        <h2 className="sec-title">
+          What it <em>handles</em>
+        </h2>
+        <div className="grid md:grid-cols-2 gap-4 mt-6">
+          <div className="card p-6">
+            <h3 className="font-bold">Languages</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              Five languages: Python, JavaScript, HTML/CSS, SQL, and Java
+            </p>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-bold">Input</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              Task description up to 1,000 characters in plain words — inputs, expected output, and edge cases included
+            </p>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-bold">Output</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              Code only, with one short comment at the top — explanation and markdown fences are stripped before you see it
+            </p>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-bold">Scope & limits</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              Functions, snippets, and single files — not whole applications; free Pollinations text model with per-IP daily limits, no sign-up
+            </p>
+          </div>
         </div>
       </section>
 

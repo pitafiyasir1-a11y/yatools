@@ -13,9 +13,9 @@ import { ToolIcon } from "@/components/tool-icons";
 const tool = toolBySlug("ai-logo-generator")!;
 
 export const metadata = pageMeta({
-  title: "AI Logo Generator Free, No Watermark — Make a Logo Online",
+  title: "AI Logo Generator Free — Make a Logo Online",
   description:
-    "Generate a free AI logo online — type your business name, pick a style, and download a clean 512×512 logo. No watermark, no sign-up. Try it now!",
+    "Generate a free AI logo online — type your business name, pick a style, and download a 512×512 logo. No sign-up. Lettering can be imperfect — try a new variation. Try it now!",
   path: "/tools/ai-logo-generator",
   keywords: [
   "ai logo generator free without watermark",
@@ -30,57 +30,65 @@ export const metadata = pageMeta({
 const FAQS = [
   {
     "q": "Is this AI logo generator really free?",
-    "a": "Yes — free with no sign-up and no watermark on the downloaded logo. The logo is yours to use."
-  },
-  {
-    "q": "What size is the logo?",
-    "a": "512×512 pixels — sharp for profile pictures, websites, and social posts. For large print, upscale it with the free Image Upscaler."
-  },
-  {
-    "q": "Can I use the logo commercially?",
-    "a": "Yes, for your own business. Do a quick check that it does not resemble an existing trademark before printing it on products."
+    "a": "Yes — free with no sign-up, and the logo is yours to use. It runs on a free image API with a per-IP rate limit (one image every 45 seconds), so heavy use is throttled, but a handful of tries costs nothing."
   },
   {
     "q": "Why is the text in my logo misspelled?",
-    "a": "AI image models still struggle with lettering. Try a new variation, or pick the minimal or modern style, which use less text. Short brand names work best."
+    "a": "AI image models still struggle with lettering — they draw letters as shapes, not as text. Try a new variation, or pick the minimal or modern style, which use less text. Short brand names work best; long names garble more often."
+  },
+  {
+    "q": "What size is the logo, and can I print it?",
+    "a": "512×512 pixels — sharp for profile pictures, websites, and social posts. For large print, upscale it with the free Image Upscaler first; a 512px file stretched across a banner will look soft."
+  },
+  {
+    "q": "Can a small mark appear on my logo?",
+    "a": "Occasionally, yes. The generator requests no provider logo, but free-tier images can still carry a small provider mark. Check each download before using it, and regenerate if a mark appears where the logo should be clean."
+  },
+  {
+    "q": "What does “one image every 45 seconds” mean?",
+    "a": "The free image API allows one image per IP every 45 seconds. Generate again too soon and it answers HTTP 402 (FREE_LIMIT); the tool waits 46 seconds and retries once automatically."
+  },
+  {
+    "q": "Can I use the logo commercially?",
+    "a": "Yes, for your own business. Do a quick check that it does not resemble an existing trademark before printing it on products — an AI logo can still land close to a real brand by coincidence."
   },
   {
     "q": "Can I edit the logo afterwards?",
-    "a": "Yes — download it and edit it in any image editor, or use the Background Remover and Image Upscaler here on YATools."
+    "a": "Yes — download it and edit it in any image editor, or use the Background Remover and Image Upscaler here on YATools to clean the background and sharpen it for print."
   }
 ];
 
 const STEPS = [
   {
     "title": "Type your brand name",
-    "text": "Add your business name and a few words about what it does."
+    "text": "Add your business name (up to 60 characters) and a few words about what it does (up to 200 characters) — the description shapes the imagery the model draws."
   },
   {
     "title": "Pick a style",
-    "text": "Minimal, modern, vintage, 3D, mascot, or hand-drawn — six styles to match your brand."
+    "text": "Minimal, modern, vintage, 3D, mascot, or hand-drawn — six styles to match your brand. Minimal and modern use the least text, so the lettering comes out cleanest."
   },
   {
     "title": "Generate and download",
-    "text": "Get a 512×512 logo in seconds, download it, or roll a new variation."
+    "text": "Get a 512×512 logo in seconds and download it, or roll a new variation. The free image API allows one image every 45 seconds per IP, so if you hit the limit, wait about a minute and try again."
   }
 ];
 
 const USE_CASES = [
   {
-    "title": "Startups",
-    "text": "A brand mark on day one, before you can afford a designer."
+    "title": "A startup's first brand mark",
+    "text": "A founder launching a delivery app types the name, picks modern flat-vector style, and has a logo on the landing page the same afternoon — a brand mark on day one, before she can afford a designer."
   },
   {
-    "title": "Shops and cafés",
-    "text": "A clean logo for signs, menus, packaging, and social profiles."
+    "title": "A café's menu and sign",
+    "text": "A café owner in Karachi generates a vintage badge-style logo for “Chai Wala”, prints it on the menu board, and uses the same file as the shop's WhatsApp profile picture."
   },
   {
-    "title": "YouTube channels",
-    "text": "Channel art and profile pictures that look intentional, not default."
+    "title": "A YouTube channel's identity",
+    "text": "A new gaming channel generates a mascot logo, sets it as the channel picture, and finally looks intentional instead of running the default grey avatar."
   },
   {
-    "title": "Side projects",
-    "text": "Give a weekend project a real identity in under a minute."
+    "title": "A side project's landing page",
+    "text": "A developer gives his weekend habit-tracker a minimal logo in under a minute, so the landing page looks like a real product when he shares it."
   }
 ];
 
@@ -162,11 +170,7 @@ function RelatedGrid({ related }: { related: ToolDef[] }) {
   );
 }
 
-const RELATED_SLUGS: string[] = [
-  "ai-image-generator",
-  "background-remover",
-  "image-upscaler"
-];
+const RELATED_SLUGS: string[] = ["ai-image-generator", "background-remover", "image-upscaler"];
 
 const CODE_EXAMPLE = `// Generate a logo with the free AI image API
 const prompt = encodeURIComponent("minimal modern logo for a coffee shop, flat vector style");
@@ -222,9 +226,9 @@ export default function AiLogoGeneratorPage() {
           Free tool
         </span>
         <h1 className="hero-title mt-5">
-          AI Logo Generator Free, <em>No Watermark</em>
+          Free AI Logo Generator <em>Online</em>
         </h1>
-        <p className="sec-sub mx-auto mt-4">A free AI logo generator: type your business name, pick a style, and download a clean 512×512 logo — no watermark, no sign-up.</p>
+        <p className="sec-sub mx-auto mt-4">A free AI logo generator: type your business name, pick a style, and download a 512×512 logo — no sign-up.</p>
       </header>
 
       <section aria-label="AI Logo Generator tool">
@@ -233,7 +237,7 @@ export default function AiLogoGeneratorPage() {
           className="text-center text-sm mt-5"
           style={{ color: "var(--muted)" }}
         >
-          Free AI logos — 512×512, no watermark. Lettering can come out garbled sometimes; hit “New variation” for a cleaner try.
+          Free AI logos — 512×512. Lettering can come out garbled sometimes; hit “New variation” for a cleaner try. A small provider mark can occasionally appear — check each download.
         </p>
       </section>
 
@@ -244,11 +248,47 @@ export default function AiLogoGeneratorPage() {
         </h2>
         <div className="card p-6 mt-6">
           <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            A logo is the face of a business, and this free AI logo generator makes one in under a minute. Type your business name, say what it does, pick one of six styles — minimal, modern, vintage, 3D, mascot, or hand-drawn — and download a clean 512×512 logo with no watermark and no sign-up. Startups get a brand mark on day one, shops get a sign-ready logo, and creators get channel art without hiring a designer.
+            A logo is the face of a business, and this free AI logo generator makes one in under a minute. Type your business name, say what it does, pick one of six styles — minimal, modern, vintage, 3D, mascot, or hand-drawn — and download a 512×512 logo with no sign-up. Startups get a brand mark on day one, shops get a sign-ready logo, and creators get channel art without hiring a designer.
           </p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            AI logos are generated from scratch, so every result is original — but AI still struggles with lettering, and the brand name can come out misspelled or garbled. If that happens, generate a new variation or pick a style with less text. Before using a logo commercially, check it does not resemble an existing trademark.
+            AI logos are generated from scratch by a free image model, so every result is original — but AI still struggles with lettering, and the brand name can come out misspelled or garbled. Short names and the minimal or modern styles give the cleanest text. The free API allows one image every 45 seconds per IP, and a small provider mark can occasionally appear on a download, so check each logo before you use it. If the logo comes out on a busy background, our guide to <a href="/blog/how-to-remove-background-from-images-with-ai">removing backgrounds with AI</a> shows how to isolate it. Before using a logo commercially, check it does not resemble an existing trademark.
           </p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
+            When not to use this: if the logo must carry exact text — a long business name, a tagline, a date — AI lettering will let you down more often than not. Generate an icon-only version here, then add the real text in an image editor, or clean the result with the <a href="/tools/background-remover">Background Remover</a> and set proper type over it. For large print, upscale first with the <a href="/tools/image-upscaler">Image Upscaler</a>.
+          </p>
+        </div>
+      </section>
+
+      <section className="mt-14">
+        <p className="sec-label">Formats &amp; limits</p>
+        <h2 className="sec-title">
+          What it <em>handles</em>
+        </h2>
+        <div className="grid md:grid-cols-2 gap-4 mt-6">
+          <div className="card p-6">
+            <h3 className="font-bold">Output</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              512×512 PNG logo — sharp for profile pictures, websites, and social posts; upscale it for large print
+            </p>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-bold">Styles</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              Six styles: minimal, modern, vintage, 3D, mascot, hand-drawn — each with its own visual hint to the model
+            </p>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-bold">Input</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              Brand name up to 60 characters; business description up to 200 characters
+            </p>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-bold">Fair-use limit</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              One image every 45 seconds per IP on the free image API — faster retries answer HTTP 402 (FREE_LIMIT); the tool waits 46 seconds and tries once more
+            </p>
+          </div>
         </div>
       </section>
 
