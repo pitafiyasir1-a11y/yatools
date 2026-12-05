@@ -54,15 +54,19 @@ export const metadata = pageMeta({
 const faqs = [
   {
     q: "What is lorem ipsum?",
-    a: "Scrambled Latin text used as placeholder in design and publishing. It looks like real copy — so clients judge the layout, not the words — without distracting anyone with readable content.",
+    a: "Scrambled Latin text used as placeholder in design and publishing. It looks like real copy — so clients judge the layout, not the words — without distracting anyone with readable content. It comes from Cicero's writings, scrambled centuries ago into text nobody tries to read.",
   },
   {
     q: "How much text can I generate?",
-    a: "Up to 100 paragraphs, sentences, or words per click. That's plenty for mockups; generate a few times if you're laying out a long document.",
+    a: "Up to 100 paragraphs, sentences, or words per click. That's plenty for mockups; generate a few times if you're laying out a long document. The generator draws from a bank of five classic paragraphs, shuffled each time — so if you ask for more than five paragraphs, they repeat in a new order.",
   },
   {
     q: "Does it always start with “Lorem ipsum…”?",
-    a: "By default, yes — the classic opening line. Untick the checkbox if you want purely random paragraphs without the famous first sentence.",
+    a: "By default, yes — the classic opening line. The tool prefixes “Lorem ipsum dolor sit amet, ” to the first paragraph when it doesn't already start that way. Untick the checkbox if you want purely random paragraphs without the famous first sentence.",
+  },
+  {
+    q: "What is the difference between paragraphs, sentences, and words mode?",
+    a: "Paragraphs mode shuffles whole paragraphs — best for layout mockups. Sentences mode shuffles individual sentences, giving you short realistic blocks. Words mode shuffles single words, so the output is a stream of random Latin words rather than readable sentences — use it only when you need an exact word count for a tight space.",
   },
   {
     q: "Is this text safe to use in commercial designs?",
@@ -74,11 +78,11 @@ const faqs = [
   },
   {
     q: "What is the difference between lorem ipsum and readable dummy text?",
-    a: "Lorem ipsum's fake Latin means nobody tries to read it, so layout reviews stay focused on design. Readable placeholder like your text here distracts reviewers into critiquing words you have not written yet.",
+    a: "Lorem ipsum's fake Latin means nobody tries to read it, so layout reviews stay focused on design. Readable placeholder like your text here distracts reviewers into critiquing words you have not written yet — and clients start editing sentences that were never meant to survive.",
   },
   {
     q: "Can I get lorem ipsum in other languages or variants?",
-    a: "The classic generator uses the traditional Latin-based text. Themed variants exist elsewhere, but standard lorem ipsum is the safest choice — every client recognizes it instantly as placeholder.",
+    a: "The classic generator uses the traditional Latin-based text. Themed variants exist elsewhere, but standard lorem ipsum is the safest choice — every client recognises it instantly as placeholder, which is exactly the point.",
   },
 
 ];
@@ -144,6 +148,20 @@ export default function LoremPage() {
         </PrivacyNote>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead label="About this tool" title={<>About the <em>Lorem Ipsum Generator</em></>} />
+        <div style={{ maxWidth: 780 }}>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            Every design needs text before the real copy exists — a hero section, an article card, a brochure spread — and an empty box tells the client nothing about how the page will actually look. Lorem ipsum fills that gap: scrambled Latin that has the rhythm, word lengths, and punctuation of real prose without a single readable sentence. This generator produces it by paragraphs, sentences, or words, up to 100 at a time, from a built-in bank of five classic paragraphs that are shuffled on every click. Ask for more than five paragraphs and the bank cycles in a new order. The famous “Lorem ipsum dolor sit amet…” opening is on by default and can be switched off.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            The three units exist because different jobs need different shapes of filler. Paragraphs are for layout mockups — whole blocks that show how a page breathes. Sentences are for short blocks: a card, a caption, a two-line description. Words mode shuffles individual words, which is the right tool only when a space demands an exact word count, because the result reads as a stream of random Latin rather than sentences.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
+            <strong>When NOT to use this:</strong> lorem ipsum is for drafts and mockups, never for anything the public will see — placeholder text that ships by accident looks unfinished and unprofessional. If you need real words, write them or hire a writer; this tool can't help there. And if you've generated a block and need to know whether it fits a character limit, check it with the <a href="/tools/word-counter">Word Counter</a> rather than guessing from the on-screen count.
+          </p>
+        </div>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead
           label="Formats & limits"
           title={<>What this tool <em>handles</em></>}
@@ -159,11 +177,11 @@ export default function LoremPage() {
           {[
             {
               t: "Three units",
-              d: "Generate by paragraphs (layout mockups), sentences (short text blocks), or words (exact lengths for tight spaces).",
+              d: "Generate by paragraphs (layout mockups), sentences (short text blocks), or words (exact lengths for tight spaces). Words mode shuffles single words, so its output is random Latin, not sentences.",
             },
             {
               t: "1–100 at a time",
-              d: "Any count from 1 to 100 per generation. Need more? Generate twice and combine — it takes seconds.",
+              d: "Any count from 1 to 100 per generation. The bank holds five classic paragraphs, shuffled each time — ask for more than five and they repeat in a new order. Need more? Generate twice and combine.",
             },
             {
               t: "Classic opener option",
@@ -200,27 +218,19 @@ export default function LoremPage() {
           {[
             {
               t: "Website mockups",
-              d: "Fill hero sections and article cards before the real copy is written, so the design can be reviewed on real-looking text.",
+              d: "A designer shows a client a homepage before the copywriter has delivered a word. Lorem ipsum in the hero and article cards lets the client judge the layout on real-looking text instead of empty grey boxes.",
             },
             {
               t: "Font testing",
-              d: "See how a typeface handles long paragraphs, italics contexts, and punctuation without writing content first.",
+              d: "A typeface looks fine in a specimen sheet and falls apart in a long paragraph. Fill the page with lorem ipsum to see how it handles long passages, punctuation, and line breaks before committing.",
             },
             {
               t: "Print layouts",
-              d: "Test brochures, magazines, and book pages with realistic text flow before the copy deadline hits.",
+              d: "A magazine designer lays out a feature spread a week before the copy deadline. Realistic text flow shows whether the columns, pull quotes, and images actually fit.",
             },
             {
               t: "CMS templates",
-              d: "Fill blog and product templates with dummy content to check spacing, truncation, and responsive breakpoints.",
-            },
-            {
-              t: "Presentations",
-              d: "Mock up slide decks with believable text blocks so stakeholders focus on structure instead of unfinished copy.",
-            },
-            {
-              t: "Wireframe annotations",
-              d: "Pair placeholder paragraphs with wireframe boxes to communicate text volume and hierarchy before a single word of copy exists.",
+              d: "Fill blog and product templates with dummy content to check spacing, truncation, and responsive breakpoints — a card that looks fine with two lines may break with six.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
