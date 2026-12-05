@@ -13,6 +13,17 @@ const nextConfig: NextConfig = {
       { source: "/blog/pdf-to-word-converter", destination: "/blog/pdf-to-word", permanent: true },
       { source: "/blog/word-to-pdf-converter", destination: "/blog/word-to-pdf", permanent: true },
       { source: "/blog/excel-to-pdf-converter", destination: "/blog/excel-to-pdf", permanent: true },
+      // P3 merges (2026-12-03): the X-to-MP3 cluster now lives on the single
+      // Audio to MP3 converter, which already accepted WAV, FLAC and M4A.
+      { source: "/tools/wav-to-mp3-converter", destination: "/tools/audio-to-mp3", permanent: true },
+      { source: "/tools/flac-to-mp3-converter", destination: "/tools/audio-to-mp3", permanent: true },
+      { source: "/tools/m4a-to-mp3-converter", destination: "/tools/audio-to-mp3", permanent: true },
+      // P3 post merges (2026-12-03): remove.bg shutdown + alternatives folded
+      // into the background-removal guide; the 200KB method folded into the
+      // image-compression guide.
+      { source: "/blog/removebg-vs-free-alternatives", destination: "/blog/remove-image-background-free", permanent: true },
+      { source: "/blog/remove-bg-shutting-down-alternative", destination: "/blog/remove-image-background-free", permanent: true },
+      { source: "/blog/compress-jpg-to-200kb", destination: "/blog/compress-images-without-losing-quality", permanent: true },
     ];
   },
   async headers() {
