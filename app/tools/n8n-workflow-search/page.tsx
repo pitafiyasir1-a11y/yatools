@@ -28,52 +28,43 @@ export const metadata = pageMeta({
 
 const FAQS = [
   {
-    q: "Are n8n workflow templates free?",
-    a: "Yes — the templates themselves are free to download and import. n8n also has a free self-hosted tier, so you can run most of these automations without paying anything.",
+    q: "What does the “snapshot” badge mean?",
+    a: "The live workflow directory was temporarily unreachable, so results come from our weekly snapshot cache instead. The workflows are real templates — they may just lag brand-new additions by a few days. Keyword search always runs against the snapshot, because the upstream API has no keyword filter; the badge tells you where the data came from.",
   },
   {
     q: "How do I import a workflow into n8n?",
-    a: "Download the template with \u201cGet workflow\u201d, then in n8n go to Workflows and choose Import from File. Select the downloaded JSON and the workflow appears in your editor, ready to configure.",
-  },
-  {
-    q: "What does the \u201csnapshot\u201d badge mean?",
-    a: "The live workflow directory was temporarily unreachable, so results come from our weekly snapshot cache instead. The workflows are real templates — they may just lag brand-new additions by a few days.",
+    a: "Download the template with “Get workflow”, then in n8n go to Workflows and choose Import from File. Select the downloaded JSON and the workflow appears in your editor, ready to configure with your own accounts.",
   },
   {
     q: "What do the complexity levels mean?",
-    a: "Simple templates are connect-your-accounts-and-go; Medium ones may need API keys or expressions; Complex ones are multi-branch automations that assume you know your way around n8n.",
+    a: "Simple templates are connect-your-accounts-and-go; Medium ones may need API keys or expressions; Complex ones are multi-branch automations that assume you know your way around n8n — webhooks, code nodes, and error handling included.",
+  },
+  {
+    q: "Do templates include credentials?",
+    a: "No. Templates ship with the structure only — nodes, connections, and settings. You connect your own accounts and paste your own API keys after import. Never paste someone else's credentials into a workflow, and review every node before switching a workflow to Active.",
+  },
+  {
+    q: "Why can't I find a workflow for my exact use case?",
+    a: "Try broader keywords — “slack” instead of “notify my team channel when a form is submitted”. Most automations are combinations of common patterns, and a close template is faster to adapt than building from zero.",
   },
   {
     q: "Can I use these workflows for client or commercial work?",
     a: "Templates are community-shared starting points, so check the template's own notes and n8n's terms for your plan. Most are fine to adapt, but always review credentials and data handling before putting one into production.",
   },
-  {
-    q: "Why can't I find a workflow for my exact use case?",
-    a: "Try broader keywords — \u201cslack\u201d instead of \u201cnotify my team channel when a form is submitted\u201d. Most automations are combinations of common patterns, and a close template is faster to adapt than building from zero.",
-  },
-  {
-    q: "Where can I find free n8n workflow templates?",
-    a: "Right here — search by keyword, preview what each workflow does and how complex it is, then copy the JSON and import it into your n8n instance.",
-  },
-  {
-    q: "What does the snapshot badge mean?",
-    a: "It marks templates served from a curated offline snapshot rather than a live search. They import into n8n identically — the badge just tells you where the data came from.",
-  },
-
 ];
 
 const STEPS = [
   {
     title: "Search by keyword",
-    text: "Type what you want to automate — \u201cslack notifications\u201d, \u201cgmail to sheets\u201d, \u201cRSS to Twitter\u201d.",
+    text: "Type what you want to automate — “slack notifications”, “gmail to sheets”, “RSS to Twitter”. Keyword search runs against the weekly snapshot, so try broad words first: “slack” finds more than a full-sentence description.",
   },
   {
     title: "Narrow with filters",
-    text: "Pick a category, complexity level, and trigger type to find a template that fits your setup and skill level.",
+    text: "Pick a category, a complexity level (Simple, Medium, or Complex), and a trigger type (Manual, Scheduled, Triggered, or Webhook) to find a template that fits your setup and skill level.",
   },
   {
     title: "Get the workflow",
-    text: "Download the template JSON and import it into n8n via Workflows \u2192 Import from File, then connect your own accounts.",
+    text: "Download the template JSON and import it into n8n via Workflows → Import from File, then connect your own accounts and credentials — templates never include anyone else's keys.",
   },
 ];
 
@@ -152,24 +143,20 @@ curl "https://yatools-tan.vercel.app/api/v1/n8n?endpoint=categories" | head -c 6
 
 const USE_CASES = [
   {
-    title: "Lead capture pipelines",
-    text: "Form submission \u2192 CRM entry \u2192 Slack notification — the classic sales automation, ready to import.",
+    title: "A freelancer's lead pipeline",
+    text: "A freelance marketer imports a form-submission → CRM → Slack notification workflow for a client, connects the client's accounts, and has a working lead pipeline in an afternoon instead of wiring nodes for a day.",
   },
   {
-    title: "Content distribution",
-    text: "RSS feed \u2192 AI summary \u2192 social post. Repurpose every article across channels automatically.",
+    title: "A newsletter that writes itself",
+    text: "A blogger imports an RSS → AI summary → social post template, so every new article is summarised and queued for posting without her opening the dashboard.",
   },
   {
-    title: "Data sync",
-    text: "Keep Google Sheets, Notion, and your database in sync without manual copy-paste.",
+    title: "An on-call alert that actually wakes someone",
+    text: "A solo developer imports an uptime-monitor → Discord alert workflow, points it at his API, and gets pinged the moment the service goes down instead of finding out from users.",
   },
   {
-    title: "DevOps alerts",
-    text: "Uptime monitors and error webhooks \u2192 Discord or PagerDuty alerts the moment something breaks.",
-  },
-  {
-    title: "E-commerce order flow",
-    text: "New order \u2192 invoice \u2192 fulfillment steps \u2192 customer update, chained in one workflow.",
+    title: "A shop's order flow",
+    text: "A small store owner imports a new-order → invoice → fulfilment-steps workflow, so each sale moves from payment to packing list without anyone copying order details between apps.",
   },
 ];
 
@@ -251,7 +238,7 @@ function RelatedGrid({ related }: { related: ToolDef[] }) {
   );
 }
 
-const RELATED_SLUGS: string[] = ["json-formatter", "base64-encoder-decoder", "qr-code-generator"];
+const RELATED_SLUGS: string[] = ["json-formatter", "regex-tester", "ai-code-generator"];
 
 export default function N8nWorkflowSearchPage() {
   const related = RELATED_SLUGS
@@ -325,15 +312,51 @@ export default function N8nWorkflowSearchPage() {
         </h2>
         <div className="card p-6 mt-6">
           <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            n8n workflow search is how automation builders stop starting from a blank canvas. Instead of wiring nodes by hand, type what you want to automate — say, syncing form responses to a spreadsheet or posting RSS items to Slack — and this free search tool surfaces ready-made n8n workflow templates you can import as JSON in one click. Each result shows a complexity rating so beginners can start with simple two-node flows while advanced users jump straight into multi-branch automations with webhooks, code nodes, and error handling.
+            n8n workflow search is how automation builders stop starting from a blank canvas. Instead of wiring nodes by hand, type what you want to automate — syncing form responses to a spreadsheet, posting RSS items to Slack, alerting Discord when a site goes down — and this free search tool surfaces ready-made n8n workflow templates you can import as JSON in one click. Each result shows a complexity rating and a trigger type, so beginners can start with simple two-node flows while advanced users jump straight into multi-branch automations with webhooks, code nodes, and error handling.
           </p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            The template library is maintained as a curated snapshot that is refreshed regularly, and entries marked with a snapshot badge come from that offline dataset rather than a live query — they still import into n8n exactly the same way. Freelancers reuse proven patterns across client projects, teams standardize their automations on tested templates, and learners study real workflows to understand how nodes connect. Every template is free to inspect and adapt, and importing is just a matter of copying the JSON into your n8n canvas.
+            The directory is searched through a free API with a fair-use limit of 100 searches a day per IP. Keyword search runs against a weekly snapshot of the template library, because the upstream directory has no keyword filter of its own — so brand-new templates can lag a few days behind, while the category, complexity, and trigger filters query the live directory. Every template is free to inspect and adapt, and importing is just a matter of downloading the JSON and choosing Import from File in n8n. Freelancers reuse proven patterns across client projects, teams standardise on tested templates, and learners study real workflows to understand how nodes connect.
+          </p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
+            When not to use this: if your automation is genuinely unusual — a niche internal tool, a custom API no template mentions — no search will find it, and adapting a distant template costs more than building from scratch. Sketch the flow yourself in n8n, and use the <a href="/tools/ai-code-generator">AI Code Generator</a> to write the code for any Code node the workflow needs.
           </p>
         </div>
       </section>
 
 <section className="mt-14">
+        <p className="sec-label">Formats &amp; limits</p>
+        <h2 className="sec-title">
+          What it <em>handles</em>
+        </h2>
+        <div className="grid md:grid-cols-2 gap-4 mt-6">
+          <div className="card p-6">
+            <h3 className="font-bold">Search</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              Keyword search over the weekly snapshot — name, description, tags, and category; 100 searches per day per IP
+            </p>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-bold">Filters</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              Category, complexity (Simple / Medium / Complex), and trigger type (Manual, Scheduled, Triggered, Webhook) query the live directory
+            </p>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-bold">Results</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              Each template shows its complexity and trigger type, so you can judge the skill it needs before importing
+            </p>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-bold">Import</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              Template JSON imports into n8n via Workflows → Import from File — connect your own accounts after import
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-14">
         <p className="sec-label">How it works</p>
         <h2 className="sec-title">
           Three steps to <em>done</em>

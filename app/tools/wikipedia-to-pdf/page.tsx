@@ -28,52 +28,43 @@ export const metadata = pageMeta({
 
 const FAQS = [
   {
-    q: "Is this Wikipedia to PDF converter really free?",
-    a: "Yes. No signup, no watermark, and no cost — just a fair-use limit of 20 conversions per day so the tool stays fast for everyone.",
+    q: "What is the 20-per-day limit?",
+    a: "Fair use: 20 conversions per day per IP address, so the free converter stays fast for everyone. Past that, the API answers HTTP 429 with a Retry-After header. Converting a handful of articles for study is well inside the limit.",
   },
   {
     q: "What happens if the PDF service is down?",
-    a: "The page switches to fallback mode automatically: it loads the article directly from Wikipedia's public API into a print-styled view marked \u201cRendered from Wikipedia (fallback)\u201d, and you use Print / Save as PDF in your browser to create the file yourself.",
+    a: "The page switches to fallback mode automatically: it loads the article directly from Wikipedia's public API into a print-styled view marked “Rendered from Wikipedia (fallback)”, and you use Print / Save as PDF in your browser to create the file yourself. The fallback covers English Wikipedia directly; the print approach works with any language's article.",
   },
   {
     q: "Does the PDF keep links, images, and formatting?",
-    a: "Yes. The PDF has selectable text, headings, images, and working links — much cleaner than printing the article page from your browser.",
+    a: "Yes. The PDF has selectable text, headings, images, and working links — much cleaner than printing the article page from your browser, which keeps the sidebar, the search box, and the site chrome.",
   },
   {
-    q: "Which Wikipedia articles can I convert?",
-    a: "Any article title works — enter it exactly as it appears on Wikipedia. The automatic fallback mode covers English Wikipedia; the print approach works with any language's article.",
+    q: "Do I type the title or paste the link?",
+    a: "The tool asks for the article title — enter it exactly as it appears on Wikipedia, for example “Albert Einstein”. If you have the article open, the title is the last part of its web address (after /wiki/). Partial titles work too; the converter matches the closest article.",
   },
   {
     q: "Is saving Wikipedia articles as PDFs legal?",
-    a: "Article text is published under the Creative Commons Attribution-ShareAlike (CC BY-SA) license, so you can save, print, and share it with attribution. The fallback view keeps the attribution line under every article.",
+    a: "Article text is published under the Creative Commons Attribution-ShareAlike (CC BY-SA) license, so you can save, print, and share it with attribution — the fallback view keeps the attribution line under every article. Respect the license terms if you republish the material, and check the date on anything you cite, because articles keep changing.",
   },
   {
     q: "Do you store the articles I convert?",
-    a: "No. Each conversion is generated per request and is not tied to an account. In fallback mode your browser talks to Wikipedia directly.",
+    a: "No. Each conversion is generated per request and is not tied to an account. In fallback mode your browser talks to Wikipedia directly, so the request doesn't even pass through our converter.",
   },
-  {
-    q: "Can I download a Wikipedia article as a PDF for free?",
-    a: "Yes. Paste the article link and download a clean PDF with formatting, images, and links preserved — no account, no watermark, no cost.",
-  },
-  {
-    q: "Is saving Wikipedia articles as PDFs legal?",
-    a: "For personal use like offline reading and study, yes — Wikipedia content is published under a free license. Just respect the license terms if you republish the material.",
-  },
-
 ];
 
 const STEPS = [
   {
     title: "Enter the article title",
-    text: "Type or paste the Wikipedia article title — for example, \u201cArtificial intelligence\u201d. Partial or exact titles both work.",
+    text: "Type or paste the Wikipedia article title — for example, “Artificial intelligence”. The title is the last part of the article's web address, so you can copy it from there.",
   },
   {
     title: "Generate the PDF",
-    text: "Click Generate PDF. The article is fetched and converted into a clean PDF with selectable text and working links.",
+    text: "Click Generate PDF. The article is fetched and converted into a clean PDF with selectable text, headings, images, and working links.",
   },
   {
     title: "Download or print",
-    text: "Download your PDF. If the converter is busy, fallback mode loads the article from Wikipedia so you can print it to PDF yourself.",
+    text: "Download your PDF. If the converter is busy or down, fallback mode loads the article straight from Wikipedia's public API into a print-styled view, and you use Print / Save as PDF in your browser instead.",
   },
 ];
 
@@ -127,24 +118,20 @@ curl -o wikster.pdf \\
 
 const USE_CASES = [
   {
-    title: "Build study packs",
-    text: "Convert the articles on your syllabus into offline PDFs and bundle them into an exam revision pack.",
+    title: "A revision pack for exams",
+    text: "A medical student converts the Wikipedia articles on her syllabus — anatomy, pharmacology, pathology — into PDFs, then bundles them into one offline revision pack she can read on the bus without internet.",
   },
   {
-    title: "Archive research sources",
-    text: "Keep citable copies of the articles you reference in papers and reports.",
+    title: "Sources for a research paper",
+    text: "A university researcher saves the exact version of the articles he cites, so his references still match even if the live pages are edited before his paper is submitted.",
   },
   {
-    title: "Print classroom handouts",
-    text: "Get clean, ad-free versions of articles without Wikipedia's site chrome — ideal for handouts.",
+    title: "Handouts for a classroom",
+    text: "A history teacher downloads a clean, ad-free PDF of the article on the Indus Valley Civilisation and prints thirty copies as a handout — no site chrome, no sidebar, no distractions.",
   },
   {
-    title: "Read on the go",
-    text: "Save long articles before flights, commutes, or anywhere with spotty internet.",
-  },
-  {
-    title: "Low-bandwidth reading",
-    text: "One lightweight PDF beats reloading a heavy, script-laden article page on a slow connection.",
+    title: "Reading for a long flight",
+    text: "A traveller saves the destination guides for three cities before a flight with no Wi-Fi, and reads them offline from his phone on the plane.",
   },
 ];
 
@@ -226,7 +213,7 @@ function RelatedGrid({ related }: { related: ToolDef[] }) {
   );
 }
 
-const RELATED_SLUGS: string[] = ["pdf-to-jpg", "text-to-pdf", "merge-pdf"];
+const RELATED_SLUGS: string[] = ["merge-pdf", "website-screenshot", "text-to-pdf"];
 
 export default function WikipediaToPdfPage() {
   const related = RELATED_SLUGS
@@ -308,15 +295,51 @@ export default function WikipediaToPdfPage() {
         </h2>
         <div className="card p-6 mt-6">
           <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            A Wikipedia to PDF converter saves any Wikipedia article as a clean, portable document you can read offline, print, or file away. Paste the article URL into this free online tool and get a properly formatted PDF that keeps the article's structure, images, and links intact — far more readable than a raw browser printout. Students build offline study packs, researchers archive reference material before it changes, travelers save destination guides for trips without connectivity, and teachers prepare handouts in seconds.
+            A Wikipedia to PDF converter saves any Wikipedia article as a clean, portable document you can read offline, print, or file away. Paste the article title into this free online tool and get a properly formatted PDF that keeps the article's structure, images, and links intact — far more readable than a raw browser printout, which drags in the sidebar, the search box, and the site chrome. Students build offline study packs, researchers archive the exact version of a source before it changes, teachers prepare handouts in seconds, and travellers save destination guides for trips without connectivity.
           </p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            If the primary PDF service is ever down, a fallback provider takes over automatically so your download still goes through. The PDFs carry no watermark and there is no account or payment step anywhere in the flow. Saving Wikipedia articles for personal, offline reading is fine — Wikipedia's content is freely licensed — but remember that articles evolve, so check the date on anything you cite. Nothing you convert is stored on any server.
+            The PDFs carry no watermark and there is no account or payment step anywhere in the flow — just a fair-use limit of 20 conversions a day so the free service stays fast. If the primary PDF service is ever down, a fallback loads the article straight from Wikipedia's public API into a print-styled view, so your download still goes through with one extra step. Saving Wikipedia articles for personal, offline reading is fine — Wikipedia's content is freely licensed — but remember that articles evolve, so check the date on anything you cite. Nothing you convert is stored on any server.
+          </p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
+            When not to use this: if the page you want isn't on Wikipedia, this converter has nothing to fetch — a company homepage, a news article, or a blog post needs a different tool. Use the <a href="/tools/website-screenshot">Website Screenshot</a> tool to capture any public page as a full-page PNG instead. And if you convert several articles for one study pack, bundle the PDFs with <a href="/tools/merge-pdf">Merge PDF</a> into a single file.
           </p>
         </div>
       </section>
 
 <section className="mt-14">
+        <p className="sec-label">Formats &amp; limits</p>
+        <h2 className="sec-title">
+          What it <em>handles</em>
+        </h2>
+        <div className="grid md:grid-cols-2 gap-4 mt-6">
+          <div className="card p-6">
+            <h3 className="font-bold">Input</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              Any Wikipedia article title — up to 200 characters; spaces are converted automatically
+            </p>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-bold">Output</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              A clean PDF with selectable text, headings, images, and working links
+            </p>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-bold">Fair-use limit</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              20 conversions per day per IP — past that, the API answers HTTP 429 with a Retry-After header
+            </p>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-bold">Fallback</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              If the PDF service is down, the article loads from Wikipedia's public API into a print-styled view marked “Rendered from Wikipedia (fallback)”
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-14">
         <p className="sec-label">How it works</p>
         <h2 className="sec-title">
           Three steps to <em>done</em>

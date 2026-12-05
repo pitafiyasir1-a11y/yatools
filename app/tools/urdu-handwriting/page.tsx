@@ -51,94 +51,78 @@ export const metadata = pageMeta({
 const STEPS = [
   {
     title: "Type your text",
-    text: "English, Urdu, or a mix — up to 4,000 characters per render.",
+    text: "English, Urdu, or a mix — up to 4,000 characters per render. The counter under the box shows how much room is left.",
   },
   {
     title: "Pick a handwriting style",
-    text: "14 fonts including 4 Urdu right-to-left styles, ink colors, size, and ruled or plain paper.",
+    text: "14 fonts including 4 Urdu right-to-left styles — Nastaliq, Gulzar, Naskh, and Lateef — plus 7 ink colors or any custom hex color, sizes from 16 to 80 px, and ruled or plain paper.",
   },
   {
     title: "Download the pages",
-    text: "Long text flows onto multiple A4 pages automatically. Download each page as a PNG.",
+    text: "Long text flows onto multiple A4-proportioned pages automatically — download each page as a PNG.",
   },
 ];
 
 const LIMITS: [string, string][] = [
-  ["Output", "PNG images, A4 proportions"],
-  ["Fonts", "14 handwriting fonts, including 4 Urdu right-to-left styles"],
-  ["Ink", "7 pen colors plus any custom hex color"],
-  ["Size", "16–80 px handwriting size"],
-  ["Pages", "Long text automatically flows onto multiple pages"],
-  [
-    "Rendering",
-    "Primary mode runs entirely in your browser — nothing is uploaded",
-  ],
+  ["Input", "Typed or pasted Urdu, English, or mixed text — up to 4,000 characters per render"],
+  ["Fonts", "14 handwriting fonts: 10 Latin styles (Patrick Hand, Caveat variants, Kalam) and 4 Urdu right-to-left styles (Nastaliq, Gulzar, Naskh, Lateef)"],
+  ["Ink & size", "7 pen colors plus any custom hex color; handwriting size 16–80 px"],
+  ["Paper", "Ruled notebook paper with a margin line, or a plain sheet — A4 proportions"],
+  ["Output", "PNG image per page — no built-in PDF download; print the PNG to PDF from your browser instead"],
+  ["Rendering", "Primary mode draws on a canvas in your browser — nothing is uploaded; “Render via API instead” uses the /api/v1/hand server render with the same options"],
 ];
 
 const USE_CASES = [
   {
-    title: "Study notes",
-    text: "Turn typed summaries into handwriting-style notes for revision.",
+    title: "An assignment due tomorrow",
+    text: "A university student types her Urdu essay, picks Nastaliq in blue ink on ruled paper, and downloads the PNG pages to attach to her assignment file — handwritten look, without rewriting three pages by hand.",
   },
   {
-    title: "Assignments",
-    text: "Give typed work a handwritten look on ruled paper.",
+    title: "Revision notes that stick",
+    text: "A CSS exam candidate converts typed summaries of Pakistan Studies into Lateef-style notes, prints them, and revises from paper — handwriting-style notes are easier to scan than plain typed text.",
   },
   {
-    title: "Urdu notes",
-    text: "Write Urdu notes in Nastaliq-style handwriting, right-to-left.",
+    title: "A teacher's worksheet",
+    text: "A schoolteacher in Lahore types ten Urdu sentences, renders them in Naskh at a large size on plain paper, and prints the pages as a handwriting-practice worksheet for her class.",
   },
   {
-    title: "Quotes & cards",
-    text: "Create hand-lettered style quotes for posts and greeting cards.",
-  },
-  {
-    title: "Worksheets",
-    text: "Make practice sheets that look handwritten for students.",
-  },
-  {
-    title: "Journaling",
-    text: "Draft journal entries with a personal, handwritten feel.",
+    title: "A quote for a greeting card",
+    text: "A shop owner types a short Urdu couplet, chooses Gulzar in dark red on plain paper, and downloads the PNG to print on an Eid card for customers.",
   },
 ];
 
 const FAQS = [
   {
-    q: "Is the handwriting generator free?",
-    a: "Yes. Type your text, style it, and download the PNG pages without signing up or paying anything.",
+    q: "Which Urdu font should I pick for an assignment?",
+    a: "Nastaliq is the classic, flowing Urdu script most teachers expect on handwritten work. Naskh is plainer and easier to read at small sizes, so use it for dense notes. Gulzar is decorative — good for quotes and cards, less so for long assignments.",
   },
   {
-    q: "Does it support Urdu?",
-    a: "Yes. Four fonts — Nastaliq, Gulzar, Naskh and Lateef — render Urdu right-to-left automatically when you select them.",
+    q: "Can I mix Urdu and English on one page?",
+    a: "Yes. Type both and the tool renders each part in its own script — Urdu flows right-to-left in the Urdu font you picked, English left-to-right in the same handwriting style.",
   },
   {
-    q: "Is my text uploaded anywhere?",
-    a: "No. The primary mode draws everything on a canvas in your browser, so your text never leaves your device.",
+    q: "What happens past 4,000 characters?",
+    a: "The box stops at 4,000 characters per render. Split a long essay into parts, render each, and download the pages in order.",
+  },
+  {
+    q: "How do I get a PDF instead of PNG images?",
+    a: "The tool downloads PNG pages — there is no built-in PDF export. Open a downloaded PNG in your browser, press Ctrl+P (or Cmd+P), and choose “Save as PDF” for a printable PDF.",
   },
   {
     q: "What is “Render via API instead”?",
-    a: "An alternative server-side render of the same text with the same font, color, and paper options. Useful if the browser preview doesn't load a font correctly.",
+    a: "An alternative server-side render of the same text with the same font, color, and paper options, through /api/v1/hand. Use it if the browser preview doesn't load a font correctly.",
   },
   {
-    q: "Can I change the paper and ink?",
-    a: "Yes — choose ruled notebook paper or a plain sheet, pick from 7 pen colors or enter any custom hex color, and set the handwriting size from 16 to 80 px.",
+    q: "Why does Nastaliq text look taller than the other fonts?",
+    a: "Nastaliq stacks its letters diagonally with deep descenders, so a line of Nastaliq needs more vertical space than Naskh or Lateef, and long Nastaliq text simply flows onto more pages. If pages feel too tall, switch to Naskh or reduce the size.",
   },
   {
-    q: "Do you store my text?",
-    a: "No. Everything is rendered on the spot and nothing is stored.",
+    q: "Is my text uploaded or stored anywhere?",
+    a: "No — in the primary mode everything is drawn on a canvas in your browser, so your text never leaves your device. Only the optional API render sends your text to the server to draw the image, and nothing is stored from either mode.",
   },
-  {
-    q: "Can I convert Urdu text to handwriting online for free?",
-    a: "Yes. Type or paste Urdu text and get realistic handwritten-style output instantly — no sign-up, no watermark, and your text stays in your browser.",
-  },
-  {
-    q: "Can I download my handwritten Urdu notes as a PDF?",
-    a: "Yes. Export your notes as a printable PDF for assignments and worksheets, or as an image to share on WhatsApp and social media.",
-  },
-
 ];
 
-const RELATED_SLUGS: string[] = ["text-to-pdf", "wikipedia-to-pdf", "word-counter"];
+const RELATED_SLUGS: string[] = ["word-counter", "text-to-pdf", "text-to-speech"];
 
 export default function UrduHandwritingPage() {
   return (
@@ -192,7 +176,7 @@ export default function UrduHandwritingPage() {
         <h1 className="hero-title mt-4">
           Free Urdu <em>Handwriting</em> Online
         </h1>
-        <p className="sec-sub mx-auto mt-4">A free Urdu handwriting generator: type Urdu text and get realistic handwritten notes on styled paper — download as image or PDF.</p>
+        <p className="sec-sub mx-auto mt-4">A free Urdu handwriting generator: type Urdu text and get realistic handwritten notes on styled paper — download each page as a PNG.</p>
       </header>
 
       <section className="card p-5 sm:p-8 md:p-10" aria-label="Handwriting tool">
@@ -212,10 +196,13 @@ export default function UrduHandwritingPage() {
         </h2>
         <div className="card p-6 mt-6">
           <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            An Urdu handwriting generator turns typed Urdu text into realistic handwritten notes — perfect for students preparing assignments, teachers making worksheets, and anyone who wants the warmth of handwriting without picking up a pen. Type or paste your Urdu text into this free online tool, choose from paper and ink styles, and watch your words render in natural, flowing Urdu script. The interface is in simple English so anyone can use it, and the rendering happens primarily on a client-side canvas, which means your text never has to leave your device.
+            An Urdu handwriting generator turns typed Urdu text into realistic handwritten notes — the kind of pages students hand in for assignments and teachers print as worksheets. Type or paste your Urdu — or a mix of Urdu and English — choose from 14 handwriting styles including four Urdu right-to-left fonts, and watch your words render in flowing Urdu script on ruled or plain paper. Our full guide, <a href="/blog/urdu-text-to-handwriting-converter-online-free">Urdu text to handwriting converter online free</a>, walks through the same steps with examples. The interface is in simple English so anyone can use it, and the main engine draws on a canvas in your browser, which means your text never has to leave your device.
           </p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            Handwritten-style notes are easier on the eyes for long study sessions and look far more personal for letters, quotes, and classroom materials than plain typed text. You can fine-tune the look with different paper backgrounds and ink colors, then export the result as an image to share or a PDF to print. Because the main engine runs in your browser, generation is instant and private; an optional API render mode exists for a different handwriting style when you want variety.
+            The details are what sell the handwriting look: ink colors from classic blue to pencil grey or any custom hex, sizes from 16 to 80 px, and ruled paper with a margin line that makes long notes look like they came from a real notebook. Long text flows onto extra A4-proportioned pages automatically, up to 4,000 characters per render, and each page downloads as a PNG. Rendering in your browser makes generation instant and private.
+          </p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
+            When not to use this: if you need a typed, searchable Urdu document — for a CV, a formal letter, or anything a computer must read — handwriting-style output is the wrong format. Use <a href="/tools/text-to-pdf">Text to PDF</a> for clean typed pages instead, and keep this tool for assignments, notes, and cards where the handwritten look is the point.
           </p>
         </div>
       </section>

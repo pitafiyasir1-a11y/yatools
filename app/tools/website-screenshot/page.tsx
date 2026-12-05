@@ -48,84 +48,79 @@ export const metadata = pageMeta({
 const STEPS = [
   {
     title: "Paste the page URL",
-    text: "Copy any public link — with or without https:// — and paste it into the box above.",
+    text: "Copy any public link — with or without https:// — and paste it into the box above. The file-info lookup shows the expected content type and size before you spend time on the render.",
   },
   {
     title: "Click Capture",
-    text: "The page loads in a real browser and renders the full page, top to bottom.",
+    text: "The page loads in a real browser — the YATools engine first, with Microlink, mShots, and thum.io as automatic fallbacks — and renders the full page, top to bottom.",
   },
   {
     title: "Download the PNG",
-    text: "Preview the screenshot, download it as a PNG, or open the full-size image in a new tab.",
+    text: "Preview the screenshot, check the provider badge to see which engine rendered it, then download it as a PNG or open the full-size image in a new tab. The URL joins your last-10 history in this browser for one-click re-runs.",
   },
 ];
 
 const LIMITS: [string, string][] = [
-  ["Input", "Any public http:// or https:// URL"],
-  ["Output", "PNG image — full page, top to bottom"],
-  ["File info check", "Preview the expected file type and size before capturing"],
-  ["History", "Your last 10 captures are saved in this browser for one-click re-runs"],
-  ["Render time", "Usually a few seconds; heavy pages can take ~20 seconds"],
-  ["Viewport", "Desktop layout"],
-  ["Not supported", "Pages behind a login, or sites that block automated browsers"],
+  ["Input", "Any public http:// or https:// URL — no login, no upload"],
+  ["Output", "PNG image of the full page, top to bottom, desktop viewport"],
+  ["Render providers", "YATools engine first; Microlink, mShots, and thum.io as automatic fallbacks — the result shows which one rendered it"],
+  ["File-info check", "Expected content type and size shown before you capture"],
+  ["History", "Your last 10 captures, saved in this browser only (localStorage) — one-click re-runs, cleared when you clear site data"],
+  ["Render time", "Usually a few seconds; heavy, script-laden pages can take ~20 seconds"],
+  ["Not supported", "Pages behind a login, paywalls, and sites that block automated browsers"],
 ];
 
 const USE_CASES = [
   {
-    title: "Client reports",
-    text: "Attach a pixel-perfect capture of a homepage or landing page to proposals and progress reports.",
+    title: "Client progress reports",
+    text: "A freelance web designer captures a client's homepage every Friday and drops the PNG into the weekly progress email, so the client sees what changed without opening a staging link.",
   },
   {
-    title: "Design QA",
-    text: "Compare staging vs. production pages side by side without taking manual screenshots.",
+    title: "Design QA before launch",
+    text: "A QA tester captures the staging homepage and the live homepage, then compares the two PNGs side by side to catch a missing banner or a shifted layout before the release goes out.",
   },
   {
-    title: "Page archiving",
-    text: "Keep a visual record of a page before a redesign or a content change.",
+    title: "Archiving a page before a redesign",
+    text: "A content manager saves a full-page capture of the pricing page the day before a redesign ships, keeping a visual record of the old copy and layout.",
   },
   {
-    title: "Bug reports",
-    text: "Show developers exactly what a page looked like when something broke.",
-  },
-  {
-    title: "Competitor research",
-    text: "Collect full-page captures of competitor sites for teardowns and mood boards.",
+    title: "Bug reports developers can act on",
+    text: "A support agent pastes the URL of a broken checkout page, downloads the capture, and attaches it to the ticket — the developer sees the exact broken layout instead of a paraphrased description.",
   },
 ];
 
 const FAQS = [
   {
-    q: "Is the website screenshot tool free?",
-    a: "Yes. You can capture and download screenshots without signing up or paying anything.",
+    q: "Why did my URL fail to capture?",
+    a: "Three usual causes: the page needs a login, the site blocks automated browsers, or the address is mistyped. If the URL loads in your own browser without signing in, try again here; if it needs an account, no screenshot tool of this kind can capture it.",
   },
   {
-    q: "What format is the screenshot?",
-    a: "Every capture downloads as a PNG image of the full page, from top to bottom.",
+    q: "What does the provider badge on my screenshot mean?",
+    a: "Your capture shows which render engine produced it: the YATools engine, Microlink, mShots, or thum.io. If the first engine can't render a page, the next one tries automatically.",
   },
   {
-    q: "How long does a capture take?",
-    a: "Most pages render in a few seconds. Very heavy pages with lots of scripts can take around 20 seconds.",
+    q: "What is the file-info check for?",
+    a: "Before capturing, the tool looks up the URL and shows the expected content type and size. If it reports something unexpected, you find out before waiting for a render.",
   },
   {
-    q: "Why did my URL fail?",
-    a: "The page may require a login, block automated browsers, or the URL may be mistyped. Double-check the address and try again.",
+    q: "Is the screenshot the full page or just what's on screen?",
+    a: "The full page, top to bottom, in a desktop viewport. Long articles and landing pages come out as one tall PNG, so you don't need to stitch several screenshots together.",
   },
   {
-    q: "Do you store my screenshots?",
-    a: "No. Screenshots are generated on request and never stored on our servers.",
+    q: "Where is my capture history stored?",
+    a: "In your own browser (localStorage), not on our servers — your last 10 captures, for one-click re-runs. It disappears if you clear site data, and nobody else can see it.",
   },
   {
-    q: "Can I take a full-page screenshot of any website for free?",
-    a: "Yes. Paste any public URL and you get a full-page PNG capture — top to bottom — with no sign-up, no watermark, and no daily cap on the tool itself.",
+    q: "Can I capture a page that needs a login?",
+    a: "No. The render engines load the page as an anonymous visitor, so anything behind a sign-in, a paywall, or a bot check comes back blank or fails. For your own logged-in pages, use your browser's built-in screenshot instead.",
   },
   {
-    q: "Is there a watermark on the screenshots?",
-    a: "No. Every capture downloads as a clean PNG with nothing stamped on it, so it is safe to use in client reports, presentations, and documentation.",
+    q: "Do you store the screenshots or the URLs I capture?",
+    a: "No. Each capture is generated on request and never stored on our servers.",
   },
-
 ];
 
-const RELATED_SLUGS: string[] = ["qr-code-generator", "text-to-pdf", "image-to-pdf"];
+const RELATED_SLUGS: string[] = ["wikipedia-to-pdf", "text-to-pdf", "image-to-pdf"];
 
 export default function WebsiteScreenshotPage() {
   return (
@@ -199,10 +194,13 @@ export default function WebsiteScreenshotPage() {
         </h2>
         <div className="card p-6 mt-6">
           <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            A website screenshot tool should do one thing perfectly: turn any public URL into a clean, full-page image in seconds. Paste a link and this free online website screenshot tool loads the page in a real browser, renders it top to bottom, and hands you a PNG you can download, preview full-size, or open in a new tab. Designers use it to archive client homepages before a redesign, QA teams capture staging versus production for bug reports, and marketers grab competitor landing pages for teardown decks — all without installing anything.
+            A website screenshot tool should do one thing perfectly: turn any public URL into a clean, full-page image in seconds. Paste a link and this free tool loads the page in a real browser, renders it top to bottom in a desktop viewport, and hands you a PNG you can download, preview full-size, or open in a new tab. A freelance designer attaches the capture to a client's weekly progress report, a QA tester compares staging against production before a release, and a support agent puts the exact broken page into a bug ticket.
           </p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            Two extras set it apart. The file-info lookup tells you the expected file type and size before you capture, so there are no surprises. And your last ten captures are kept as a history right in your browser, making one-click re-runs of the same URLs effortless. Captures render in a desktop viewport and usually finish in a few seconds, though very heavy pages can take around twenty. Pages behind a login or sites that block automated browsers cannot be captured — that is a hard technical limit, not a paywall. Nothing you capture is stored on any server.
+            Two extras set it apart. The file-info lookup tells you the expected content type and size before you capture, so a mistyped URL or an error page shows up before you wait for a render. And your last ten captures are kept as a history right in your browser, making one-click re-runs of the same URLs effortless. Captures usually finish in a few seconds, though very heavy pages can take around twenty, and if the first render engine can't load a page, Microlink, mShots, or thum.io tries next. Nothing you capture is stored on any server — and if a page you own keeps rendering slowly, our guide to <a href="/blog/website-image-optimization">website image optimization</a> explains the heavy images that usually cause it.
+          </p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
+            When not to use this: if you need selectable text, working links, or a file you can print cleanly, a screenshot is the wrong format — a PNG is a picture, not a document. For Wikipedia articles, use the <a href="/tools/wikipedia-to-pdf">Wikipedia to PDF</a> tool instead; for text you typed yourself, use <a href="/tools/text-to-pdf">Text to PDF</a>.
           </p>
         </div>
       </section>

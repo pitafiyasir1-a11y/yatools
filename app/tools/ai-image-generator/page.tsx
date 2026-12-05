@@ -15,7 +15,7 @@ const tool = toolBySlug("ai-image-generator")!;
 export const metadata = pageMeta({
   title: "Free AI Image Generator - Create Stunning Art Online",
   description:
-    "Generate AI images free online — describe anything in words and get high-quality art with no watermark and no sign-up. Powered by free AI models. Try now!",
+    "Generate AI images free online — describe anything in words and get high-quality art, no sign-up. Eleven aspect ratios, 10 generations a day. Powered by free AI models. Try now!",
   path: "/tools/ai-image-generator",
   keywords: [
     "AI image generator",
@@ -28,52 +28,47 @@ export const metadata = pageMeta({
 
 const FAQS = [
   {
-    q: "Is this AI image generator really free?",
-    a: "Yes. It is free for personal and commercial use, with no signup and no watermark on the images. Fair use applies: 10 generations per day keeps it free for everyone.",
+    q: "How many images can I generate a day?",
+    a: "10 generations per day per IP — a fair-use limit that keeps the free models available for everyone. Past that, the API answers HTTP 429 with a Retry-After header, and your allowance resets the next day. A failed generation isn't always the daily limit: the free shared models can also be slow or refuse at busy times.",
   },
   {
     q: "How long does generation take?",
-    a: "Typically 30\u201360 seconds. Keep the tab open while it works — the tool waits up to about 90 seconds for the image before timing out.",
+    a: "Typically 30–60 seconds. Keep the tab open while it works — the tool waits up to about 90 seconds for the image before timing out. If it times out, try again with a shorter prompt.",
   },
   {
-    q: "The image doesn't quite match my prompt. Is that normal?",
-    a: "Yes — it is AI-generated, so results can be imperfect, especially hands, text, and fine details. Being specific (subject, style, colors, lighting, composition) helps a lot, and \u201cNew variation\u201d rolls the dice again on the same prompt.",
+    q: "What does the “Pollinations fallback” badge mean?",
+    a: "The primary generator was busy or down, so your image was rendered by the free Pollinations fallback instead. The image is the same kind of AI art — the badge just tells you which engine produced it, and fallback images can occasionally carry a small provider mark.",
+  },
+  {
+    q: "The image doesn't match my prompt. Is that normal?",
+    a: "Yes — AI-generated images can be imperfect, especially hands, text, and fine details. Being specific (subject, style, colors, lighting, composition) helps a lot, and “New variation” rolls the dice again on the same prompt.",
   },
   {
     q: "Can I use the images commercially?",
-    a: "Yes — personal and commercial use are both fine. As with any AI output, avoid passing them off as photographs of real people or events, and review details before publishing.",
-  },
-  {
-    q: "What happens if the main generator is down?",
-    a: "The request is served by a free fallback generator (Pollinations.ai) instead. A \u201cPollinations fallback\u201d badge on the result tells you which engine produced your image.",
+    a: "Yes — personal and commercial use are both fine. As with any AI output, avoid passing images off as photographs of real people or events, and review the details before publishing.",
   },
   {
     q: "Can I generate real people or brand logos?",
-    a: "You can try, but likenesses of real people and trademarked logos usually come out inaccurate — that is a general limit of AI image generation, not just this tool.",
-  },
-  {
-    q: "Is there a free AI image generator with no watermark?",
-    a: "Yes. Images generated here download clean with no watermark and no attribution requirement, free for personal projects.",
+    a: "You can try, but likenesses of real people and trademarked logos usually come out inaccurate — that is a general limit of AI image generation, not just this tool. For a brand mark, use the AI Logo Generator instead, and check the result against existing trademarks.",
   },
   {
     q: "How do I write a good AI image prompt?",
-    a: "Be specific: describe the subject, setting, lighting, mood, and art style. 'A cozy cabin in snow at dusk, warm window light, digital painting' beats 'cabin' every time.",
+    a: "Be specific: describe the subject, setting, lighting, mood, and art style. “A cozy cabin in snow at dusk, warm window light, digital painting” beats “cabin” every time.",
   },
-
 ];
 
 const STEPS = [
   {
     title: "Describe your image",
-    text: "Write a detailed prompt: subject, style, lighting, mood. Longer, specific prompts give noticeably better results.",
+    text: "Write a detailed prompt of 1–500 characters: subject, style, lighting, mood. Longer, specific prompts give noticeably better results than a single vague word.",
   },
   {
     title: "Pick an aspect ratio",
-    text: "Choose 16:9 for thumbnails, 9:16 for reels, 1:1 for posts — 11 ratios cover every common format.",
+    text: "Choose 16:9 for thumbnails, 9:16 for reels, 1:1 for posts — 11 ratios cover every common format, from panoramas (2:1) to posters (2:3).",
   },
   {
     title: "Generate and download",
-    text: "Hit Generate, wait about a minute, then download the image — or roll a new variation of the same prompt.",
+    text: "Hit Generate and keep the tab open — most images take 30–60 seconds, and the tool waits up to about 90 seconds. Then download the image, or roll a new variation of the same prompt.",
   },
 ];
 
@@ -139,24 +134,20 @@ const CURL_EXAMPLE = `curl -X POST https://yatools-tan.vercel.app/api/v1/tti \\
 
 const USE_CASES = [
   {
-    title: "YouTube thumbnails",
-    text: "Generate bold 16:9 cover art that stands out in the feed — no designer needed.",
+    title: "A thumbnail before the video is edited",
+    text: "A YouTuber types “dramatic lighthouse on a cliff at sunset, cinematic photo, 16:9” and has cover art for tonight's upload before the edit is even finished — no designer, no stock subscription.",
   },
   {
-    title: "Reels and TikTok covers",
-    text: "9:16 vertical art sized exactly for short-video covers and stories.",
+    title: "A reel cover that stops the scroll",
+    text: "A creator generates a 9:16 vertical image of a neon-lit street for her reel cover, so the video opens on a frame that looks designed rather than a random paused frame.",
   },
   {
-    title: "Blog and social art",
-    text: "1:1 and 4:5 images that make posts and articles look professionally illustrated.",
+    title: "A blog header without stock photos",
+    text: "A blogger writing about remote work generates a 4:5 illustration of a cabin desk at dusk for the article header, instead of using the same stock photo every other blog uses.",
   },
   {
-    title: "Presentation slides",
-    text: "Custom 16:9 or 4:3 visuals instead of the same stock photos everyone else uses.",
-  },
-  {
-    title: "Concepts and mockups",
-    text: "Visualize a product idea, scene, or mood board in seconds before committing to production.",
+    title: "A mockup before spending money",
+    text: "An indie maker visualises a product idea — a ceramic lamp shaped like a mushroom — as a quick AI image to show a supplier, before paying anyone to prototype it.",
   },
 ];
 
@@ -238,7 +229,7 @@ function RelatedGrid({ related }: { related: ToolDef[] }) {
   );
 }
 
-const RELATED_SLUGS: string[] = ["image-to-text", "background-remover", "image-upscaler"];
+const RELATED_SLUGS: string[] = ["ai-logo-generator", "background-remover", "image-upscaler"];
 
 export default function AiImageGeneratorPage() {
   const related = RELATED_SLUGS
@@ -291,7 +282,7 @@ export default function AiImageGeneratorPage() {
         <h1 className="hero-title mt-5">
           Free AI Image <em>Generator</em> Online
         </h1>
-        <p className="sec-sub mx-auto mt-4">A free AI image generator: describe anything in words and get high-quality AI art in seconds — no sign-up, no watermark.</p>
+        <p className="sec-sub mx-auto mt-4">A free AI image generator: describe anything in words and get high-quality AI art in seconds — no sign-up.</p>
       </header>
 
       <section aria-label="AI image generator tool">
@@ -312,15 +303,51 @@ export default function AiImageGeneratorPage() {
         </h2>
         <div className="card p-6 mt-6">
           <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            An AI image generator turns a plain-English description into original artwork in seconds. Type a prompt like a misty mountain lake at sunrise, and this free online tool renders a high-quality image you can download immediately — no account, no credits, no watermark stamped across your art. Bloggers illustrate posts without stock-photo subscriptions, indie makers prototype game art and product mockups, and social creators produce scroll-stopping visuals for every post.
+            An AI image generator turns a plain-English description into original artwork in seconds. Type a prompt like “a misty mountain lake at sunrise”, and this free online tool renders a high-quality image you can download immediately — no account, no credits. Bloggers illustrate posts without stock-photo subscriptions, indie makers prototype product ideas before spending money, and social creators produce scroll-stopping visuals for every post. Our guide, <a href="/blog/ai-image-generator-free-no-sign-up">AI image generator free, no sign-up</a>, walks through prompt writing with examples.
           </p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            The generator runs on free AI image models with an automatic fallback provider, so if the primary engine is busy your prompt still gets rendered. Generation usually takes under half a minute. For best results, be specific: name the subject, the setting, the lighting, and the style rather than a single vague word. The images are AI-generated originals, but avoid prompting for real people's likenesses or brand logos — those requests are blocked, and you should check licensing if you plan commercial use.
+            The generator runs on free AI image models with an automatic Pollinations fallback, so if the primary engine is busy your prompt still gets rendered — the result carries a badge saying which engine made it. Generation usually takes 30–60 seconds, and prompts can be 1–500 characters across 11 aspect ratios. For best results, be specific: name the subject, the setting, the lighting, and the style rather than a single vague word. Avoid prompting for real people's likenesses or brand logos — those requests come out inaccurate.
+          </p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
+            When not to use this: if you need exact words in the image — a logo with a correctly spelled brand name, a poster with a date on it — text-to-image models garble lettering too often to trust. Use the <a href="/tools/ai-logo-generator">AI Logo Generator</a> for brand marks instead, and keep this tool for illustration, where a wrong letter never appears because there are no letters at all.
           </p>
         </div>
       </section>
 
 <section className="mt-14">
+        <p className="sec-label">Formats &amp; limits</p>
+        <h2 className="sec-title">
+          What it <em>handles</em>
+        </h2>
+        <div className="grid md:grid-cols-2 gap-4 mt-6">
+          <div className="card p-6">
+            <h3 className="font-bold">Prompt</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              1–500 characters of plain text — subject, setting, lighting, mood, and art style; specific beats vague
+            </p>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-bold">Ratios</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              11 aspect ratios: 1:1, 16:9, 9:16, 4:3, 3:4, 2:1, 1:2, 3:2, 2:3, 4:5, 5:4
+            </p>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-bold">Fair-use limit</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              10 generations per day per IP — past that the API answers HTTP 429; the free shared models can also be slow or refuse at busy times
+            </p>
+          </div>
+          <div className="card p-6">
+            <h3 className="font-bold">Engine</h3>
+            <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
+              Primary free image model with a Pollinations fallback — a “Pollinations fallback” badge on the result tells you which engine produced your image
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-14">
         <p className="sec-label">How it works</p>
         <h2 className="sec-title">
           Three steps to <em>done</em>
