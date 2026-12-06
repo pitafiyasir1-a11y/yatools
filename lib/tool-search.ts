@@ -33,7 +33,7 @@ const SYNONYMS: Record<string, string[]> = {
   "image-converter": ["png to webp converter", "convert png to webp", "png to webp", "change image format", "convert picture"],
   "image-resizer": ["resize photo", "change image dimensions", "scale image"],
   "unit-converter": ["convert units", "km to miles", "kg to lbs", "celsius fahrenheit"],
-  "merge-pdf": ["combine pdf", "join pdf", "merge documents"],
+  "merge-pdf": ["merge pdf on iphone", "merge pdf iphone free", "combine pdf on iphone", "combine pdf", "join pdf", "merge documents"],
   "split-pdf": ["separate pdf", "extract pdf pages", "divide pdf"],
   "compress-pdf": ["reduce pdf size", "shrink pdf", "optimize pdf", "make pdf smaller"],
   "image-to-pdf": ["jpg to pdf", "png to pdf", "photo to pdf", "images to pdf"],

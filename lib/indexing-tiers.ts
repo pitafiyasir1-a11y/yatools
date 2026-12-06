@@ -115,7 +115,7 @@ export const TOOL_EDIT_DATES: Record<string, string> = {
   "lorem-ipsum-generator": "2026-12-03",
   "m4a-to-mp3-converter": "2026-11-02",
   "markdown-to-html-converter": "2026-12-03",
-  "merge-pdf": "2026-12-03",
+  "merge-pdf": "2026-12-06",
   "mirror-image": "2026-12-03",
   "mkv-to-mp4-converter": "2026-12-03",
   "mov-to-mp4-converter": "2026-12-03",

@@ -22,11 +22,11 @@ import {
 const tool: ToolDef = {
   slug: "merge-pdf",
   name: "Merge PDF",
-  tagline: "Combine multiple PDFs into one, in your chosen order.",
+  tagline: "Merge PDF on iPhone: combine PDFs into one, in your chosen order — no app needed.",
   description:
-    "Merge multiple PDF files into a single PDF document, in the order you choose. Files are combined right in your browser — nothing is uploaded.",
+    "Merge PDF on iPhone free: combine multiple PDF files into one document right in Safari — no app, no sign-up, nothing uploaded. Files merge in the order you choose.",
   category: "Screenshots & PDF",
-  keyword: "merge pdf online free",
+  keyword: "merge pdf on iphone",
   badge: "Free",
   badgeColor: "green",
   api: null,
@@ -42,16 +42,17 @@ function softwareAppJsonLd() {
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Web",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    description: "Merge PDF files free online — combine multiple PDFs into one document in your chosen order. In-browser, private, no sign-up needed. Try it free right now!",
+    description: "Merge PDF on iPhone free — combine multiple PDFs into one document in your chosen order, right in Safari. In-browser, private, no app or sign-up needed. Try it free right now!",
   };
 }
 
 export const metadata = pageMeta({
-  title: "Merge PDF Online Free - Combine PDF Files into One",
+  title: "Merge PDF on iPhone Free — Combine PDF Files Online",
   description:
-    "Merge PDF files free online — combine multiple PDFs into one document in your chosen order. In-browser, private, no sign-up needed. Try it free right now!",
+    "Merge PDF on iPhone free — combine multiple PDFs into one document in your chosen order, right in Safari. In-browser, private, no app or sign-up needed. Try it free right now!",
   path: "/tools/merge-pdf",
   keywords: [
+    "merge pdf on iphone",
     "merge pdf online free",
     "merge PDF",
     "combine PDF",
@@ -115,7 +116,7 @@ export default function MergePdfPage() {
               Free Merge <em>PDF</em> Online
             </>
           }
-          tagline="A free PDF merger: combine multiple PDFs into one document in the exact order you choose — in your browser."
+          tagline="A free PDF merger for iPhone: combine multiple PDFs into one document in the exact order you choose — right in Safari, no app needed."
         />
 
         <MergePdfClient />
