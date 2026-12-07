@@ -1117,11 +1117,11 @@ export const TOOLS: ToolDef[] = [
   {
     slug: "invoice-generator",
     name: "Invoice Generator",
-    tagline: "Create professional invoices in any currency — free.",
+    tagline: "Make tax invoices, quotes & receipts online — free, no sign-up.",
     description:
-      "Invoice generator free, no sign-up: add your business and client details, line items, and tax, pick any currency (USD, PKR, INR, EUR, GBP and more), and download a professional invoice as PDF. 100% in-browser.",
+      "Invoice generator online free — make a tax invoice (GST), quote, estimate or receipt in minutes, no sign-up. Add your logo, discounts and payment details, then download a free invoice template as PDF. 100% in-browser.",
     category: "Everyday Utilities",
-    keyword: "invoice generator free no sign up",
+    keyword: "invoice generator online free",
     badge: "Free",
     badgeColor: "green",
     api: null,
