@@ -272,11 +272,11 @@ export const TOOLS: ToolDef[] = [
   {
     slug: "case-converter",
     name: "Case Converter",
-    tagline: "Convert text between cases in one click.",
+    tagline: "Convert case online — upper, lower, Title Case in one click.",
     description:
-      "Switch text between UPPERCASE, lowercase, Title Case, camelCase, and snake_case instantly. Handy for developers, writers, and data cleanup.",
+      "Convert case online free — switch text to UPPERCASE, lowercase, Title Case, camelCase, or snake_case instantly. The fastest upper case to lower case converter, handy for developers, writers, and data cleanup.",
     category: "Everyday Utilities",
-    keyword: "text case converter",
+    keyword: "convert case",
     badge: "Free",
     badgeColor: "green",
     api: null,

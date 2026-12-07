@@ -85,7 +85,7 @@ export const TOOL_EDIT_DATES: Record<string, string> = {
   "background-remover": "2026-12-03",
   "base64-encoder-decoder": "2026-12-03",
   "bmi-calculator": "2026-12-03",
-  "case-converter": "2026-12-03",
+  "case-converter": "2026-12-07",
   "certificate-maker": "2026-12-03",
   "color-picker": "2026-12-03",
   "compress-pdf": "2026-12-03",

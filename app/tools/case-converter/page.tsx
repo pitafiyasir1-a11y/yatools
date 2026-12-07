@@ -30,17 +30,23 @@ function softwareAppJsonLd() {
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Web",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    description: "Convert text between cases free online — UPPERCASE, lowercase, Title Case, camelCase, snake_case, kebab-case, and more. Instant, private. Try it free now!",
+    description: "Convert case online free — switch text to UPPERCASE, lowercase, Title Case, and more. The fastest upper case to lower case and lower case to upper case converter. Instant, private. Try it free now!",
   };
 }
 
 export const metadata = pageMeta({
-  title: "Free Case Converter - Uppercase, Lowercase & More Online",
+  title: "Convert Case Online Free — Uppercase, Lowercase, Title Case & More",
   description:
-    "Convert text between cases free online — UPPERCASE, lowercase, Title Case, camelCase, snake_case, kebab-case, and more. Instant, private. Try it free now!",
+    "Convert case online free — switch text to UPPERCASE, lowercase, Title Case, and more. The fastest upper case to lower case and lower case to upper case converter. Instant, private, no sign-up.",
   path: "/tools/case-converter",
   keywords: [
+    "convert case",
+    "convert case online",
     "case converter",
+    "uppercase",
+    "upper case to lower case",
+    "lower case to upper case",
+    "uppercase to lowercase converter",
     "text case converter",
     "change case",
     "uppercase converter",
@@ -76,6 +82,18 @@ const faqs = [
   {
     q: "Can I convert variable names to snake_case or kebab-case?",
     a: "Yes. Paste identifiers like myVariableName and convert to snake_case for Python or kebab-case for CSS classes and URLs — the converter handles the word boundaries for you. It splits words on anything that is not a letter or digit, so “userProfileData”, “user-profile-data”, and “user profile data” all convert cleanly.",
+  },
+  {
+    q: "How do I convert upper case to lower case?",
+    a: "Paste your text and tap the lowercase chip — every capital letter becomes lowercase in one click, instantly. It works the same for a single word, a headline, or a whole paragraph, and nothing is uploaded.",
+  },
+  {
+    q: "How do I convert lower case to upper case?",
+    a: "Paste your text and tap the UPPERCASE chip — the whole text switches to upper case at once. It is the fastest way to turn a quiet sentence into a warning label or a shouty headline back into shape.",
+  },
+  {
+    q: "Is this convert case tool really free?",
+    a: "Yes — completely free, no sign-up, no limits. Convert case online as often as you like: the conversion runs entirely in your browser, so your text never leaves your device.",
   }
 ];
 
@@ -100,10 +118,10 @@ export default function CaseConverterPage() {
           badgeColor={tool.badgeColor}
           title={
             <>
-              Free Case <em>Converter</em> Online
+              Convert Case <em>Online Free</em>
             </>
           }
-          tagline="A free case converter: switch text between UPPERCASE, lowercase, Title Case, camelCase, and more — instantly, privately."
+          tagline="Convert case online free: switch text to UPPERCASE, lowercase, Title Case, camelCase, and more — including upper case to lower case and lower case to upper case in one click. Instant, private."
         />
 
         <CaseConverterClient />
@@ -114,11 +132,49 @@ export default function CaseConverterPage() {
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="About this tool" title={<>About the <em>Case Converter</em></>} />
         <div style={{ maxWidth: 780 }}>
-          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>A case converter switches your text between naming and formatting styles in one click. Paste any text into this free online tool and convert it to UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, kebab-case, or aLtErNaTiNg — nine cases, live as you type, with no convert button to press. Writers fix shouty headlines, developers rename variables to match a codebase convention, SEO editors normalize title tags, and data cleaners standardize spreadsheet columns — all without retyping a word.</p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>A case converter switches your text between naming and formatting styles in one click. Paste any text into this free online tool and convert case to UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, kebab-case, or aLtErNaTiNg — nine cases, live as you type, with no convert button to press. Writers fix shouty headlines, developers rename variables to match a codebase convention, SEO editors normalize title tags, and data cleaners standardize spreadsheet columns — all without retyping a word.</p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>The two jobs people search for most are the simplest: convert upper case to lower case when a headline or a pasted paragraph comes in shouting, and convert lower case to upper case for a warning label or a short heading that needs to stand out. Both are one tap here — paste, tap the lowercase or UPPERCASE chip, copy the result. That is why this page is built as an uppercase to lowercase converter and back: no sign-up, no upload, the result updates live as you type.</p>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>Each case has a home: camelCase for JavaScript variables, PascalCase for class and component names, snake_case for Python and database columns, kebab-case for URLs and CSS classes, Title Case for headings, Sentence case for body copy. Title Case here capitalizes the first letter of every word — small words included — so check headlines that need strict style-guide casing. Conversion is instant and runs entirely in your browser, so drafts, code, and client copy never leave your device.</p>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginTop: 14 }}>When NOT to use this: if you need a full URL slug — lowercase, hyphenated, and stripped of special characters and stop words — kebab-case alone is only half the job. Use the <a href="/tools/slug-generator">Slug Generator</a> instead, which builds the whole slug. And for counting words or characters in the text you just converted, the <a href="/tools/word-counter">Word Counter</a> is the next stop.</p>
         </div>
 
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead label="Upper ⇄ lower" title={<>Upper case to lower case — <em>and back</em></>} />
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+            gap: 14,
+          }}
+        >
+          <div className="code-window">
+            <div className="code-bar">
+              <span className="code-dot" style={{ background: "#ff5f57" }} />
+              <span className="code-dot" style={{ background: "#febc2e" }} />
+              <span className="code-dot" style={{ background: "#28c840" }} />
+              <span style={{ marginLeft: 8, color: "#8a887f", fontSize: "0.72rem" }}>upper-to-lower.txt</span>
+            </div>
+            <pre>{`HELLO WORLD, THIS IS A TEST  →  hello world, this is a test
+  (upper case to lower case, one tap)
+
+FREE ONLINE TOOLS  →  Free Online Tools
+  (then Title Case for a clean headline)`}</pre>
+          </div>
+          <div className="code-window">
+            <div className="code-bar">
+              <span className="code-dot" style={{ background: "#ff5f57" }} />
+              <span className="code-dot" style={{ background: "#febc2e" }} />
+              <span className="code-dot" style={{ background: "#28c840" }} />
+              <span style={{ marginLeft: 8, color: "#8a887f", fontSize: "0.72rem" }}>lower-to-upper.txt</span>
+            </div>
+            <pre>{`hello world, this is a test  →  HELLO WORLD, THIS IS A TEST
+  (lower case to upper case, one tap)
+
+free online tools  →  FREE ONLINE TOOLS
+  (uppercase for a label that must stand out)`}</pre>
+          </div>
+        </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />
         <SectionHead label="How it works" title={<>Three steps to <em>perfect casing</em></>} />
