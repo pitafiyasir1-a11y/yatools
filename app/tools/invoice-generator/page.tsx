@@ -16,22 +16,56 @@ import {
   webAppJsonLd,
   breadcrumbJsonLd,
   toolBySlug,
+  SITE,
 } from "@/lib/site";
 
 const tool = toolBySlug("invoice-generator")!;
 
+function softwareAppJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Invoice Generator Online Free — YATools",
+    url: `${SITE.url}/tools/invoice-generator`,
+    applicationCategory: "FinanceApplication",
+    operatingSystem: "Web",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    description: "Free invoice generator online — no sign-up. Make a tax invoice (GST), quote, estimate or receipt in minutes and download it as a PDF. Built for small business.",
+  };
+}
+
 export const metadata = pageMeta({
-  title: "Invoice Generator Free No Sign Up - Make Invoices in Any Currency",
+  title: "Invoice Generator Online Free — Tax Invoice, Quotes & Receipts",
   description:
-    "Invoice generator free, no sign-up: Full mode with your logo and brand colour, discounts, shipping and per-item tax, payment details, and a one-click PDF download — or Simple mode for a small shop (just your business, your client, the items, and the total) — in any currency (USD, PKR, INR, EUR, GBP and more). 100% in-browser.",
+    "Free invoice generator online — no sign-up. Make a tax invoice (GST), quote, estimate or receipt in minutes and download it as a PDF. Built for small business.",
   path: "/tools/invoice-generator",
   keywords: [
+    "invoice generator online free",
+    "invoice generator online",
     "invoice generator free no sign up",
-    "invoice generator free",
-    "free invoice maker",
-    "make invoice online free",
-    "invoice generator pkr",
-    "invoice template free",
+    "invoice generator for small business",
+    "invoice generator app",
+    "invoice maker free",
+    "invoice maker free online",
+    "invoice maker online",
+    "free invoice template",
+    "free invoice template pdf",
+    "free invoice template download",
+    "free invoice template no sign up",
+    "tax invoice template",
+    "tax invoice example",
+    "tax invoice format",
+    "tax invoice vs invoice",
+    "gst invoice generator",
+    "gst invoice format",
+    "quote maker online free",
+    "quote maker free",
+    "estimate maker free",
+    "estimate maker online free",
+    "receipt maker free",
+    "receipt maker online",
+    "invoice vs quotation",
+    "invoice and quotation maker",
   ],
 });
 
@@ -76,6 +110,22 @@ const faqs = [
     q: "Is my business and client data private?",
     a: "Yes. The generator runs entirely in your browser. Business names, client emails, and amounts are never uploaded, stored, or sent anywhere.",
   },
+  {
+    q: "How do I make a tax invoice?",
+    a: "Tap the “Tax invoice” label at the top of the tool so the document reads TAX INVOICE, then set your tax rate — 18% GST in Pakistan, for example — and rename the tax label to GST. Add your NTN or Tax ID with “+ Add custom field” so it prints on the invoice, fill in the line items, and download the PDF. That is the whole tax invoice format: your business details and tax number, a TAX INVOICE heading, itemised lines with GST, and a clear total.",
+  },
+  {
+    q: "Can I make a quotation or estimate instead of an invoice?",
+    a: "Yes — this is an invoice and quotation maker in one tool. Tap the Quote or Estimate label at the top and the same form becomes a quotation or an estimate: same line items, same totals, just a different heading for your client. Send the quote first, then switch the label back to Invoice when the client says yes — you never retype the work.",
+  },
+  {
+    q: "Is there a free invoice template I can download as PDF?",
+    a: "Yes. Every invoice you make here is a free invoice template — fill it in once, press “Download PDF (1-click)”, and you get a free invoice template PDF on your device, no sign-up and no watermark. Save the draft as a .json file and you can load it back later as a reusable template for your next client.",
+  },
+  {
+    q: "Do I need to sign up to use the invoice generator?",
+    a: "No. This is an invoice generator free with no sign-up: open the page, fill in the invoice, and download the PDF. There is no account, no email, and no trial — your details stay in your own browser.",
+  },
 ];
 
 export default function InvoiceGeneratorPage() {
@@ -83,6 +133,7 @@ export default function InvoiceGeneratorPage() {
     <>
       <JsonLd data={faqJsonLd(faqs)} />
       <JsonLd data={webAppJsonLd(tool)} />
+      <JsonLd data={softwareAppJsonLd()} />
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -97,10 +148,10 @@ export default function InvoiceGeneratorPage() {
           badgeColor={tool.badgeColor}
           title={
             <>
-              Free <em>Invoice Generator</em> — Any Currency
+              Invoice Generator <em>Online Free</em>
             </>
           }
-          tagline="Create a professional invoice in minutes. Full mode gives you everything — your logo and brand colour, discounts and tax, payment details, and any currency; Simple mode keeps it to the basics for a small shop — then download a real PDF with one click."
+          tagline="Make a tax invoice, quote, estimate or receipt in minutes. This free invoice maker online needs no sign-up — add your logo, GST and payment details, then download a free invoice template as PDF. Built for small business, in any currency."
         />
 
         <InvoiceGeneratorClient />
@@ -113,20 +164,23 @@ export default function InvoiceGeneratorPage() {
         <SectionHead label="About this tool" title={<>About the <em>invoice generator</em></>} />
         <div style={{ maxWidth: 780 }}>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
-            Freelancers and small businesses lose time — and money — to messy invoices. This free
-            invoice generator keeps it simple: who you are, who you&apos;re billing, what the work
-            was, and what it costs. Totals update live as you type, tax is one field, and the
-            currency dropdown covers USD, PKR, INR, EUR, GBP, AED, SAR and 30 more, so the same
-            tool works whether your client pays in rupees, dollars, or dirhams. A worked example
-            makes the math concrete: a designer bills a client for website fixes — 6 hours at Rs
-            2,500 an hour is Rs 15,000 — plus a logo refresh at a flat Rs 8,000. The subtotal is Rs
-            23,000, tax is 0, and the total is Rs 23,000, due 14 days from today — the due date the
-            tool fills in for you automatically. Our guide, <a href="/blog/invoice-generator-online-free">invoice generator online free: make professional invoices</a>, walks through the same example step by step.
+            Freelancers and small businesses lose time — and money — to messy invoices. This invoice
+            generator for small business keeps it simple: who you are, who you&apos;re billing,
+            what the work was, and what it costs. It is an invoice maker free online — totals
+            update live as you type, tax is one field, and the currency dropdown covers USD, PKR,
+            INR, EUR, GBP, AED, SAR and 30 more, so the same tool works whether your client pays
+            in rupees, dollars, or dirhams. A worked example makes the math concrete: a designer
+            bills a client for website fixes — 6 hours at Rs 2,500 an hour is Rs 15,000 — plus a
+            logo refresh at a flat Rs 8,000. The subtotal is Rs 23,000, tax is 0, and the total is
+            Rs 23,000, due 14 days from today — the due date the tool fills in for you
+            automatically. Our guide, <a href="/blog/invoice-generator-online-free">invoice generator online free: make professional invoices</a>, walks through the same example step by step.
           </p>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
             Press “Download PDF (1-click)” and a real PDF file downloads straight away, named
             after your invoice number and client — the number bumps itself up for the next invoice.
-            The invoice looks the same on every device and prints cleanly on A4 or Letter. A clear
+            Every invoice you make is a free invoice template: download it as a PDF, send it to
+            your client, and load the saved draft back later as a template for the next job. The
+            invoice looks the same on every device and prints cleanly on A4 or Letter. A clear
             invoice gets paid faster: put the invoice number and due date on each one, add your
             payment details (bank, IBAN, Raast, or a payment QR code) in their own box, and keep
             the notes line for payment terms — “Payment due within 14 days” beats chasing a client
@@ -187,6 +241,79 @@ export default function InvoiceGeneratorPage() {
               <p style={{ color: "var(--text2)", fontSize: "0.9rem", lineHeight: 1.65 }}>{c.d}</p>
             </div>
           ))}
+        </div>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead
+          label="Tax invoice"
+          title={<>Make a tax invoice <em>(GST)</em> — the right way</>}
+        />
+        <div style={{ maxWidth: 780 }}>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            A tax invoice is an ordinary invoice with the tax shown clearly: your business name
+            and tax number, a TAX INVOICE heading, itemised lines, the GST rate and amount, and a
+            final total. That is the whole tax invoice format — and this GST invoice generator
+            builds it in a minute. Tap the “Tax invoice” label so the document reads TAX INVOICE,
+            set your tax rate (18% GST in Pakistan, for example), and rename the tax label to GST.
+            Add your NTN or Tax ID with “+ Add custom field” so it prints on the invoice next to
+            your business name, then list the work as line items and download the PDF.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
+            A quick tax invoice example: a designer bills Rs 44,000 of work with no discount,
+            GST at 18% adds Rs 7,920, and the client owes Rs 51,920 — the tool shows every step
+            (subtotal, GST, total) so there is nothing to work out by hand. Use the worked example at the top of the page
+            (“Fill with example” in Full mode) to see a complete tax invoice template with GST,
+            discount, shipping, and a deposit already filled in, then replace the details with
+            your own. If some of your work is not taxed, mark those line items tax-exempt and the
+            GST is charged only on the rest.
+          </p>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
+            Tax invoice vs invoice: the difference is only the tax. A plain invoice asks for
+            payment; a tax invoice also proves the tax charged, which is what your client needs
+            for their own records. If you charge no tax, leave the rate at 0 and send a plain
+            invoice — the same tool, the same one-click PDF.
+          </p>
+        </div>
+
+        <hr className="sec-rule" style={{ margin: "44px 0" }} />
+        <SectionHead
+          label="Invoice vs quotation"
+          title={<>Invoice vs quotation vs <em>receipt</em></>}
+          sub="One tool makes all three — the label is the only thing that changes."
+        />
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+            gap: 14,
+          }}
+        >
+          {[
+            {
+              t: "Invoice — payment due",
+              d: "The work is done and the client owes you. An invoice carries the amount, the due date, and your payment details. Send it after delivery, and the balance due tells the client exactly what is left to pay.",
+            },
+            {
+              t: "Quotation / estimate — price first",
+              d: "The work has not started yet and the client wants a price. A quotation (or estimate) lists the same line items and total, but promises nothing — it is an offer, not a bill. Use this free quote maker online before the job, then flip the label to Invoice when the client says yes.",
+            },
+            {
+              t: "Receipt — payment received",
+              d: "The client has paid and wants proof. A receipt shows the same invoice with the amount paid and a zero balance due — “Paid in full”. Switch the label to Receipt, set the amount paid to the full total, and download the PDF.",
+            },
+          ].map((c) => (
+            <div key={c.t} className="card" style={{ padding: 20 }}>
+              <h3 style={{ fontWeight: 800, fontSize: "1rem", marginBottom: 8 }}>{c.t}</h3>
+              <p style={{ color: "var(--text2)", fontSize: "0.9rem", lineHeight: 1.65 }}>{c.d}</p>
+            </div>
+          ))}
+        </div>
+        <div style={{ maxWidth: 780, marginTop: 14 }}>
+          <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
+            This is an invoice and quotation maker in one place: the Invoice / Quote / Estimate /
+            Receipt toggle sits at the top of the tool, so one form covers the whole job — quote
+            first, invoice after the work, receipt after the payment. No retyping, no second tool.
+          </p>
         </div>
 
         <hr className="sec-rule" style={{ margin: "44px 0" }} />

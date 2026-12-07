@@ -33,10 +33,90 @@ const LS_BIZ = "yatools-invoice-business";
 const LS_NEXT = "yatools-invoice-next";
 const LS_MODE = "yatools-invoice-mode";
 
-const EXAMPLE_ITEMS: Item[] = [
+const FULL_EXAMPLE_ITEMS: Item[] = [
+  { desc: "Website design — homepage + 4 pages", qty: "6", unit: "hrs", rate: "2500", taxable: true },
+  { desc: "Logo design (2 concepts, 2 revisions)", qty: "1", unit: "fixed", rate: "8000", taxable: true },
+  { desc: "Monthly website maintenance", qty: "30", unit: "days", rate: "500", taxable: false },
+  { desc: "Printed brand stationery pack", qty: "50", unit: "pcs", rate: "120", taxable: true },
+];
+
+const SIMPLE_EXAMPLE_ITEMS: Item[] = [
   { desc: "Website design — homepage + 4 pages", qty: "6", unit: "hrs", rate: "2500", taxable: true },
   { desc: "Logo design (2 concepts, 2 revisions)", qty: "1", unit: "fixed", rate: "8000", taxable: true },
 ];
+
+// The sample logo is the YATools logo itself: same-origin fetch, then a
+// Base64 data URL, so it renders in the preview and in the jsPDF download
+// exactly like an uploaded logo. Never a broken image — a failed fetch just
+// means no logo (with a drawn monogram as a last resort).
+async function fetchSiteLogo(): Promise<string> {
+  try {
+    const res = await fetch("/logo-lockup.png");
+    if (!res.ok) return "";
+    const blob = await res.blob();
+    if (!blob.type.startsWith("image/")) return "";
+    return await new Promise<string>((resolve) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result));
+      r.onerror = () => resolve("");
+      r.readAsDataURL(blob);
+    });
+  } catch {
+    return "";
+  }
+}
+
+// Last-resort logo if the site logo cannot be fetched: a plain "YA" monogram
+// on the brand accent colour, drawn on a canvas (solid background, so the
+// PDF never shows a transparency artefact).
+function drawMonogramDataUrl(accentHex: string): string {
+  try {
+    const c = document.createElement("canvas");
+    c.width = 440;
+    c.height = 440;
+    const ctx = c.getContext("2d");
+    if (!ctx) return "";
+    ctx.fillStyle = accentHex;
+    ctx.fillRect(0, 0, 440, 440);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 180px 'DM Sans', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("YA", 220, 232);
+    return c.toDataURL("image/png");
+  } catch {
+    return "";
+  }
+}
+
+// Sample signature for the example invoice: the founder's name in a
+// handwritten-style cursive, drawn on a white canvas (white background, so
+// it renders cleanly in the PDF with no transparency issues).
+function drawSignatureDataUrl(): string {
+  try {
+    const c = document.createElement("canvas");
+    c.width = 480;
+    c.height = 160;
+    const ctx = c.getContext("2d");
+    if (!ctx) return "";
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, 480, 160);
+    ctx.fillStyle = "#141210";
+    ctx.strokeStyle = "#141210";
+    ctx.font = "italic 64px 'Segoe Script', 'Brush Script MT', 'Snell Roundhand', cursive";
+    ctx.textBaseline = "middle";
+    ctx.fillText("Yasir Abbas", 18, 66);
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(18, 116);
+    ctx.bezierCurveTo(150, 130, 320, 106, 462, 120);
+    ctx.stroke();
+    return c.toDataURL("image/png");
+  } catch {
+    return "";
+  }
+}
 
 function sanitizeFileName(s: string): string {
   const clean = s.replace(/[^a-zA-Z0-9-_]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
@@ -221,22 +301,79 @@ export default function InvoiceGeneratorClient() {
     }
   };
 
-  const fillExample = () => {
-    setDocLabel("INVOICE");
-    setBizName("Ayesha Khan — Freelance Designer");
-    setBizEmail("ayesha.khan@example.com");
-    setBizAddr("Lahore, Pakistan");
+  // "Fill with example" fills according to the CURRENT mode. In Full mode
+  // it fills everything, so the preview and the PDF show the complete tool.
+  // In Simple mode it fills only the basics AND clears any Full-mode values
+  // hiding in state, so the Simple sample is truly clean — nothing from
+  // Full mode shows in the Simple preview or PDF at all. (Switching modes
+  // by itself still never loses data; only this button resets the sample.)
+  const fillExample = async () => {
+    const due = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+    setCurrency("PKR");
+    setInvNo("INV-001");
+    setDueDate(due);
+    setNotes("Payment due within 14 days. Thank you for your business!");
+
+    if (isSimple) {
+      setDocLabel("INVOICE");
+      setTemplate("modern");
+      setAccent("#e0263c");
+      setBizName("YATools");
+      setBizEmail("yasirabbas@relianceengineering.com.pk");
+      setBizAddr("");
+      setLogoDataUrl("");
+      setClientName("Northwind Traders");
+      setClientEmail("");
+      setClientAddr("");
+      setCustomFields([]);
+      setItems(SIMPLE_EXAMPLE_ITEMS.map((i) => ({ ...i })));
+      setTaxPct("0");
+      setTaxLabel("Tax");
+      setDiscOn(false);
+      setDiscType("pct");
+      setDiscVal("0");
+      setShipOn(false);
+      setShipVal("");
+      setAmountPaid("");
+      setPayBank("");
+      setPayAccount("");
+      setPayMethod("");
+      setPayQrDataUrl("");
+      setSigDataUrl("");
+      return;
+    }
+
+    setDocLabel("TAX INVOICE");
+    setTaxLabel("GST");
+    setTaxPct("18");
+    setAccent("#e0263c");
+    setTemplate("modern");
+    setBizName("YATools");
+    setBizEmail("yasirabbas@relianceengineering.com.pk");
+    setBizAddr("Karachi, Pakistan");
     setClientName("Northwind Traders");
     setClientEmail("accounts@northwind.example");
     setClientAddr("Karachi, Pakistan");
-    setInvNo("INV-001");
-    setDueDate(new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10));
-    setItems(EXAMPLE_ITEMS.map((i) => ({ ...i })));
-    setTaxPct("0");
+    setCustomFields([
+      { label: "PO Number", value: "PO-2026-0142" },
+      { label: "Project Name", value: "Website redesign" },
+    ]);
+    setItems(FULL_EXAMPLE_ITEMS.map((i) => ({ ...i })));
+    setDiscOn(true);
+    setDiscType("pct");
+    setDiscVal("10");
+    setShipOn(true);
+    setShipVal("1500");
+    setAmountPaid("20000");
     setPayBank("Meezan Bank");
     setPayAccount("PK00 MEZN 0001 2345 6789");
     setPayMethod("Raast ID: 0300-1234567");
-    setNotes("Payment due within 14 days. Thank you for your business!");
+    setPayQrDataUrl(""); // no fake QR — one that scans to nothing is worse than none
+    // Real YATools logo from the site itself; drawn monogram only if the
+    // fetch fails. The signature is the founder's name, drawn on a canvas.
+    const logo = await fetchSiteLogo();
+    setLogoDataUrl(logo || drawMonogramDataUrl("#e0263c"));
+    setSigDataUrl(drawSignatureDataUrl());
   };
 
   const clearAll = () => {
