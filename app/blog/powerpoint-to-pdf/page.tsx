@@ -142,6 +142,21 @@ export default function PowerpointToPdfPage() {
             and privately. We don&apos;t ship tools that are worse than what
             you already have.
           </p>
+          <p>
+            Understanding how to{" "}
+            <a
+              href="https://www.ultimate-tech-news.com/how-to-protect-personal-data-online/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              protect personal data online
+            </a>{" "}
+            is equally important when handling digital documents and
+            presentations. Whether you&apos;re sharing business reports,
+            personal information, or confidential files, following proper
+            cybersecurity practices can help reduce privacy risks and keep
+            sensitive information secure.
+          </p>
 
           <h2>The two settings that prevent formatting disasters</h2>
           <p>

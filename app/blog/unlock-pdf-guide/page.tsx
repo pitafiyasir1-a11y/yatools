@@ -247,15 +247,8 @@ export default function UnlockPdfGuidePage() {
             services, it&apos;s important to understand the potential privacy
             and security threats involved. Some untrusted websites may expose
             personal information, misuse uploaded files, or put users at risk
-            of malware. Understanding{" "}
-            <a
-              href="https://www.ultimate-tech-news.com/cybersecurity-awareness-for-everyday-internet-users/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              online document security risks
-            </a>{" "}
-            and following basic cybersecurity awareness practices can help
+            of malware. Understanding online document security risks and
+            following basic cybersecurity awareness practices can help
             protect sensitive files and personal data when using online tools.
           </p>
 
