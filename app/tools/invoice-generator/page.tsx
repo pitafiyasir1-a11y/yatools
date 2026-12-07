@@ -23,7 +23,7 @@ const tool = toolBySlug("invoice-generator")!;
 export const metadata = pageMeta({
   title: "Invoice Generator Free No Sign Up - Make Invoices in Any Currency",
   description:
-    "Invoice generator free, no sign-up: add line items and tax, pick any currency (USD, PKR, INR, EUR, GBP and more), and save a professional invoice as PDF through your browser's print dialog. 100% in-browser.",
+    "Invoice generator free, no sign-up: unlimited line items, discounts, shipping and per-item tax, your logo and brand colour, payment details, and a one-click PDF download — in any currency (USD, PKR, INR, EUR, GBP and more). 100% in-browser.",
   path: "/tools/invoice-generator",
   keywords: [
     "invoice generator free no sign up",
@@ -38,7 +38,7 @@ export const metadata = pageMeta({
 const faqs = [
   {
     q: "Is this invoice generator really free with no sign-up?",
-    a: "Yes. No account, no trial, no watermark. Fill in your details, pick a currency, and save the invoice as a PDF through your browser's print dialog.",
+    a: "Yes. No account, no trial, no watermark. Fill in your details, pick a currency, and download the invoice as a PDF with one click — or use your browser's print dialog if you prefer.",
   },
   {
     q: "Which currencies can I use?",
@@ -46,19 +46,27 @@ const faqs = [
   },
   {
     q: "How do I save the invoice as a PDF?",
-    a: "Press “Download as PDF”. Your browser's print dialog opens — choose “Save as PDF” as the destination. Only the invoice itself prints, not the rest of the page. There is no one-click direct PDF download button: the print dialog is how the file is made.",
+    a: "Press “Download PDF (1-click)” and a real PDF file downloads straight away, named after your invoice number and client — for example INV-001-Northwind-Traders.pdf. The invoice number bumps itself up for your next invoice. If you prefer, “Print / Save as PDF” still opens your browser's print dialog, where you choose “Save as PDF”. Only the invoice itself prints, not the rest of the page.",
   },
   {
     q: "Does it calculate tax?",
-    a: "Yes. Enter a tax percentage and it is applied to the subtotal automatically. Leave it at 0 if your work is not taxed — freelancers in many countries charge no tax on services.",
+    a: "Yes. Enter a tax percentage and it is applied automatically — and you can mark individual line items as tax-exempt when some of your work is not taxed. Rename the label to GST or VAT if that is what your country calls it. Leave it at 0 if your work is not taxed — freelancers in many countries charge no tax on services.",
   },
   {
     q: "How many line items can I add?",
-    a: "Up to 8. Each item has a description, quantity, and rate; the amount is qty × rate and the totals update live as you type.",
+    a: "As many as you need — there is no limit. Each item has a description, quantity, unit (hours, pieces, days, or a flat fee), and rate; the amount is qty × rate and the totals update live as you type. Drag items to reorder them, and long invoices flow cleanly across pages when printed.",
+  },
+  {
+    q: "Can I add a discount, shipping, or a deposit?",
+    a: "Yes. Turn on Discount (a percentage or a flat amount), Shipping / Handling, and Amount Paid — the invoice shows the balance due, and “Paid in full” when nothing is left to pay.",
+  },
+  {
+    q: "Can I save my business details and re-edit an invoice later?",
+    a: "Yes, without an account. Turn on “Remember my business details” and your name, logo, and payment details are saved in your own browser for next time. “Save draft (.json)” downloads the whole invoice as a file — load it back with “Load draft” weeks later, edit it, and download a fresh PDF.",
   },
   {
     q: "What should I write in the notes field?",
-    a: "Payment terms, mainly. The placeholder suggests “Payment due within 14 days” — and the due date defaults to 14 days from today. Add your bank details there too, so the client has everything in one place.",
+    a: "Payment terms, mainly. The placeholder suggests “Payment due within 14 days” — and the due date defaults to 14 days from today. Bank details have their own box now (bank name, account/IBAN, Raast/UPI/PayPal, even a payment QR code), so the client has everything in one place.",
   },
   {
     q: "Is my business and client data private?",
@@ -88,7 +96,7 @@ export default function InvoiceGeneratorPage() {
               Free <em>Invoice Generator</em> — Any Currency
             </>
           }
-          tagline="Create a professional invoice in minutes: your details, your client, line items, tax, and any currency — then save it as a PDF from your browser."
+          tagline="Create a professional invoice in minutes: your logo and brand colour, your client, unlimited line items, discounts and tax, payment details, and any currency — then download a real PDF with one click."
         />
 
         <InvoiceGeneratorClient />
@@ -112,13 +120,15 @@ export default function InvoiceGeneratorPage() {
             tool fills in for you automatically. Our guide, <a href="/blog/invoice-generator-online-free">invoice generator online free: make professional invoices</a>, walks through the same example step by step.
           </p>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75, marginBottom: 14 }}>
-            The download uses your browser&apos;s print-to-PDF, so the invoice looks the same on
-            every device and prints cleanly on A4 or Letter — press the button, choose “Save as
-            PDF” in the print dialog, and only the invoice prints. A clear invoice gets paid
-            faster: put the invoice number and due date on each one, and keep the notes line for
-            payment terms — “Payment due within 14 days” beats chasing a client later. Each invoice
-            holds up to 8 line items, each with a description, quantity, and rate, and the amount
-            for every line is simply quantity × rate.
+            Press “Download PDF (1-click)” and a real PDF file downloads straight away, named
+            after your invoice number and client — the number bumps itself up for the next invoice.
+            The invoice looks the same on every device and prints cleanly on A4 or Letter. A clear
+            invoice gets paid faster: put the invoice number and due date on each one, add your
+            payment details (bank, IBAN, Raast, or a payment QR code) in their own box, and keep
+            the notes line for payment terms — “Payment due within 14 days” beats chasing a client
+            later. There is no limit on line items: each has a description, quantity, unit, and
+            rate, the amount for every line is simply quantity × rate, and you can add a discount,
+            shipping, or a deposit and watch the balance due update live.
           </p>
           <p style={{ color: "var(--text2)", fontSize: "0.95rem", lineHeight: 1.75 }}>
             When NOT to use this: this generator makes one invoice at a time — it is not an
@@ -133,7 +143,7 @@ export default function InvoiceGeneratorPage() {
         <SectionHead
           label="Fields & limits"
           title={<>What goes on <em>your invoice</em></>}
-          sub="Eight line items, 40+ currencies, live totals."
+          sub="Unlimited line items, 40+ currencies, live totals."
         />
         <div
           style={{
@@ -148,16 +158,20 @@ export default function InvoiceGeneratorPage() {
               d: "“From” carries your business name and details; “Bill to” carries the client's. Add an invoice number and dates — the due date defaults to 14 days from today.",
             },
             {
-              t: "Up to 8 line items",
-              d: "Each item has a description, quantity, and rate; the amount is qty × rate. Add or remove items as needed — totals update live with every keystroke.",
+              t: "Unlimited line items",
+              d: "Each item has a description, quantity, unit (hours, pieces, days, flat), and rate; the amount is qty × rate. Drag items to reorder, mark some tax-exempt, and add as many as the job needs — totals update live with every keystroke.",
             },
             {
-              t: "40+ currencies, one tax field",
-              d: "USD, EUR, GBP, PKR, INR, AED, SAR, CAD, AUD, JPY, CNY and 30 more, formatted in the currency you pick. One tax percentage applies to the subtotal automatically.",
+              t: "40+ currencies, flexible math",
+              d: "USD, EUR, GBP, PKR, INR, AED, SAR, CAD, AUD, JPY, CNY and 30 more, formatted in the currency you pick. Add a discount (percent or flat), shipping, and an amount paid — the balance due updates live.",
             },
             {
-              t: "Print-to-PDF export",
-              d: "There is no direct PDF download button: press “Download as PDF”, choose “Save as PDF” in your browser's print dialog, and only the invoice prints — never the form around it.",
+              t: "One-click PDF download",
+              d: "Press “Download PDF (1-click)” and a real PDF file downloads, named after your invoice number and client. Print-to-PDF through your browser's dialog still works too — and only the invoice prints, never the form around it.",
+            },
+            {
+              t: "Your brand, your details saved",
+              d: "Upload your logo, pick a brand colour and a layout (Modern Bold, Minimal, or Classic Receipt), add payment details and a signature or stamp. “Remember my business details” saves them in your browser, and drafts save as .json files you can re-edit later.",
             },
           ].map((c) => (
             <div key={c.t} className="card" style={{ padding: 20 }}>
@@ -177,11 +191,11 @@ export default function InvoiceGeneratorPage() {
             },
             {
               title: "Pick a currency and tax",
-              text: "Choose from 40+ currencies and set a tax percentage if one applies. Totals update live.",
+              text: "Choose from 40+ currencies and set a tax percentage if one applies. Add a discount, shipping, or a deposit if the job needs one. Totals update live.",
             },
             {
               title: "Download as PDF",
-              text: "Press “Download as PDF” and choose “Save as PDF” in the print dialog. Send it to your client.",
+              text: "Press “Download PDF (1-click)” and send the file to your client — or use Print if you prefer the browser's dialog.",
             },
           ]}
         />
