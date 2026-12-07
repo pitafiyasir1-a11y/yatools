@@ -31,6 +31,7 @@ const TAX_LABELS = ["Tax", "GST", "VAT", "Sales Tax"] as const;
 const ACCENT_PRESETS = ["#e0263c", "#2e6df2", "#1f8a4c", "#7c3aed", "#b45309", "#0f766e"];
 const LS_BIZ = "yatools-invoice-business";
 const LS_NEXT = "yatools-invoice-next";
+const LS_MODE = "yatools-invoice-mode";
 
 const EXAMPLE_ITEMS: Item[] = [
   { desc: "Website design — homepage + 4 pages", qty: "6", unit: "hrs", rate: "2500", taxable: true },
@@ -91,6 +92,10 @@ type BizProfile = {
 
 export default function InvoiceGeneratorClient() {
   const [docLabel, setDocLabel] = useState("INVOICE");
+  // Simple (default) shows just the basics for a small shop; Full shows
+  // everything. The last choice is remembered in this browser.
+  const [mode, setMode] = useState<"simple" | "full">("simple");
+  const isSimple = mode === "simple";
   const [template, setTemplate] = useState<TemplateId>("modern");
   const [accent, setAccent] = useState("#e0263c");
   const [bizName, setBizName] = useState("");
@@ -151,6 +156,8 @@ export default function InvoiceGeneratorClient() {
       }
       const next = localStorage.getItem(LS_NEXT);
       if (next) setInvNo(next);
+      const savedMode = localStorage.getItem(LS_MODE);
+      if (savedMode === "full") setMode("full");
     } catch {
       /* private mode / quota — the tool still works, just without memory */
     }
@@ -192,6 +199,27 @@ export default function InvoiceGeneratorClient() {
     const balance = Math.max(0, total - paid);
     return { subtotal, discount, tax, shipping, total, paid, balance, taxableSubtotal };
   }, [items, taxPct, discOn, discType, discVal, shipOn, shipVal, amountPaid]);
+
+  // In Simple mode the PDF and the preview show the basic math only: the
+  // advanced extras (discount, shipping, amount paid, per-item tax) are
+  // ignored here, so the simple invoice never shows a field the shop never
+  // filled in. The underlying values stay in state — switching back to Full
+  // brings them back untouched.
+  const eff = useMemo(() => {
+    if (!isSimple) return totals;
+    const tax = totals.subtotal * ((parseFloat(taxPct) || 0) / 100);
+    const total = totals.subtotal + tax;
+    return { ...totals, discount: 0, tax, shipping: 0, total, paid: 0, balance: total };
+  }, [isSimple, totals, taxPct]);
+
+  const switchMode = (next: "simple" | "full") => {
+    setMode(next);
+    try {
+      localStorage.setItem(LS_MODE, next);
+    } catch {
+      /* private mode — the tool still works, the choice just is not kept */
+    }
+  };
 
   const fillExample = () => {
     setDocLabel("INVOICE");
@@ -260,6 +288,7 @@ export default function InvoiceGeneratorClient() {
   const invoiceState = () => ({
     app: "yatools-invoice-draft",
     version: 1,
+    mode,
     docLabel, template, accent, bizName, bizEmail, bizAddr, logoDataUrl,
     clientName, clientEmail, clientAddr, invNo, date, dueDate, customFields,
     items, taxPct, taxLabel, currency, discOn, discType, discVal,
@@ -292,6 +321,7 @@ export default function InvoiceGeneratorClient() {
       const str = (k: string, fallback: string) => (typeof d[k] === "string" ? (d[k] as string) : fallback);
       const bool = (k: string, fallback: boolean) => (typeof d[k] === "boolean" ? (d[k] as boolean) : fallback);
       setDocLabel(str("docLabel", "INVOICE"));
+      if (d.mode === "full" || d.mode === "simple") setMode(d.mode as "simple" | "full");
       setTemplate(d.template === "minimal" || d.template === "classic" ? (d.template as TemplateId) : "modern");
       setAccent(str("accent", "#e0263c"));
       setBizName(str("bizName", "")); setBizEmail(str("bizEmail", "")); setBizAddr(str("bizAddr", ""));
@@ -360,7 +390,7 @@ export default function InvoiceGeneratorClient() {
       // --- Header: logo + document label + number/dates ---
       let headerH = 26;
       let logoDims: { w: number; h: number } | null = null;
-      if (logoDataUrl) {
+      if (logoDataUrl && !isSimple) {
         try {
           logoDims = await imageSize(logoDataUrl);
           headerH = Math.max(headerH, 20);
@@ -383,7 +413,7 @@ export default function InvoiceGeneratorClient() {
       doc.setFontSize(10);
       doc.setFont("helvetica", "normal");
       doc.setTextColor(...MUTED);
-      const metaLines = [`${invNo || "INV-001"}`, date ? `Date: ${date}` : "", dueDate ? `Due: ${dueDate}` : "", ...customFields.filter((f) => f.label || f.value).map((f) => `${f.label || "Field"}: ${f.value}`)];
+      const metaLines = [`${invNo || "INV-001"}`, date ? `Date: ${date}` : "", dueDate ? `Due: ${dueDate}` : "", ...(!isSimple ? customFields.filter((f) => f.label || f.value).map((f) => `${f.label || "Field"}: ${f.value}`) : [])];
       const meta = metaLines.filter(Boolean);
       if (centerHeader) {
         meta.forEach((line, i) => doc.text(line, 105, y + 15 + i * 5, { align: "center" }));
@@ -424,13 +454,21 @@ export default function InvoiceGeneratorClient() {
       y = Math.max(endL, endR) + 6;
 
       // --- Items table (paginates across A4 pages) ---
-      const cols = [
-        { x: M, w: 80, align: "left" as const, head: "Description" },
-        { x: 97, w: 14, align: "right" as const, head: "Qty" },
-        { x: 113, w: 16, align: "right" as const, head: "Unit" },
-        { x: 131, w: 24, align: "right" as const, head: "Rate" },
-        { x: 157, w: 38, align: "right" as const, head: "Amount" },
-      ];
+      // Simple PDF: no Unit column — Description, Qty, Rate, Amount only.
+      const cols = isSimple
+        ? [
+            { x: M, w: 96, align: "left" as const, head: "Description" },
+            { x: 113, w: 14, align: "right" as const, head: "Qty" },
+            { x: 129, w: 26, align: "right" as const, head: "Rate" },
+            { x: 157, w: 38, align: "right" as const, head: "Amount" },
+          ]
+        : [
+            { x: M, w: 80, align: "left" as const, head: "Description" },
+            { x: 97, w: 14, align: "right" as const, head: "Qty" },
+            { x: 113, w: 16, align: "right" as const, head: "Unit" },
+            { x: 131, w: 24, align: "right" as const, head: "Rate" },
+            { x: 157, w: 38, align: "right" as const, head: "Amount" },
+          ];
       const drawTableHead = (yy: number) => {
         if (template === "modern") {
           doc.setFillColor(ar, ag, ab);
@@ -471,9 +509,14 @@ export default function InvoiceGeneratorClient() {
         doc.setTextColor(...INK);
         doc.text(descLines, cols[0].x, y + 5.5);
         doc.text(it.qty || "1", cols[1].x + cols[1].w, y + 5.5, { align: "right" });
-        doc.text(it.unit, cols[2].x + cols[2].w, y + 5.5, { align: "right" });
-        doc.text(formatMoney(parseFloat(it.rate) || 0, currency), cols[3].x + cols[3].w, y + 5.5, { align: "right" });
-        doc.text(formatMoney(amt, currency), cols[4].x + cols[4].w, y + 5.5, { align: "right" });
+        if (isSimple) {
+          doc.text(formatMoney(parseFloat(it.rate) || 0, currency), cols[2].x + cols[2].w, y + 5.5, { align: "right" });
+          doc.text(formatMoney(amt, currency), cols[3].x + cols[3].w, y + 5.5, { align: "right" });
+        } else {
+          doc.text(it.unit, cols[2].x + cols[2].w, y + 5.5, { align: "right" });
+          doc.text(formatMoney(parseFloat(it.rate) || 0, currency), cols[3].x + cols[3].w, y + 5.5, { align: "right" });
+          doc.text(formatMoney(amt, currency), cols[4].x + cols[4].w, y + 5.5, { align: "right" });
+        }
         y += rowH;
       });
       y += 4;
@@ -488,18 +531,18 @@ export default function InvoiceGeneratorClient() {
         doc.text(value, 195, y + 5, { align: "right" });
         y += big ? 8 : 7;
       };
-      tRow("Subtotal", formatMoney(totals.subtotal, currency));
-      if (totals.discount > 0) tRow(`Discount${discType === "pct" ? ` (${parseFloat(discVal) || 0}%)` : ""}`, `−${formatMoney(totals.discount, currency)}`);
-      tRow(`${taxLabel} (${parseFloat(taxPct) || 0}%)`, formatMoney(totals.tax, currency));
-      if (totals.shipping > 0) tRow("Shipping / Handling", formatMoney(totals.shipping, currency));
+      tRow("Subtotal", formatMoney(eff.subtotal, currency));
+      if (eff.discount > 0) tRow(`Discount${discType === "pct" ? ` (${parseFloat(discVal) || 0}%)` : ""}`, `−${formatMoney(eff.discount, currency)}`);
+      tRow(`${taxLabel} (${parseFloat(taxPct) || 0}%)`, formatMoney(eff.tax, currency));
+      if (eff.shipping > 0) tRow("Shipping / Handling", formatMoney(eff.shipping, currency));
       doc.setDrawColor(...INK);
       doc.setLineWidth(0.6);
       doc.line(125, y + 1, 195, y + 1);
       y += 2;
-      tRow("Total due", formatMoney(totals.total, currency), true, true, [ar, ag, ab]);
-      if (totals.paid > 0) {
-        tRow("Amount paid", `−${formatMoney(totals.paid, currency)}`);
-        tRow("Balance due", formatMoney(totals.balance, currency), true, true, [ar, ag, ab]);
+      tRow("Total due", formatMoney(eff.total, currency), true, true, [ar, ag, ab]);
+      if (eff.paid > 0) {
+        tRow("Amount paid", `−${formatMoney(eff.paid, currency)}`);
+        tRow("Balance due", formatMoney(eff.balance, currency), true, true, [ar, ag, ab]);
       }
       y += 4;
 
@@ -508,7 +551,7 @@ export default function InvoiceGeneratorClient() {
       if (payBank) payLines.push(`Bank: ${payBank}`);
       if (payAccount) payLines.push(`Account / IBAN: ${payAccount}`);
       if (payMethod) payLines.push(payMethod);
-      if (payLines.length > 0 || payQrDataUrl) {
+      if ((payLines.length > 0 || payQrDataUrl) && !isSimple) {
         const boxH = 8 + payLines.length * 5 + (payQrDataUrl ? 26 : 0);
         ensureSpace(boxH + 4);
         doc.setDrawColor(...INK);
@@ -543,8 +586,8 @@ export default function InvoiceGeneratorClient() {
         y += 5 + doc.splitTextToSize(notes, W).length * 5;
       }
 
-      // --- Signature / stamp ---
-      if (sigDataUrl) {
+      // --- Signature / stamp (Full mode only) ---
+      if (sigDataUrl && !isSimple) {
         ensureSpace(28);
         try {
           const sg = await imageSize(sigDataUrl);
@@ -606,11 +649,41 @@ export default function InvoiceGeneratorClient() {
     <div>
       <PrintStyles rootId="invoice-print" />
       <style>{`@media print { #invoice-print tr, #invoice-print .inv-block { break-inside: avoid; } #invoice-print table { break-inside: auto; } }`}</style>
+      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 14 }}>
+        <span style={{ fontWeight: 800, fontSize: "0.95rem" }}>Mode:</span>
+        <div role="group" aria-label="Invoice mode" style={{ display: "flex", border: "2px solid var(--ink)", borderRadius: 10, overflow: "hidden" }}>
+          <button
+            type="button"
+            aria-pressed={isSimple}
+            onClick={() => switchMode("simple")}
+            style={{ border: "none", padding: "8px 16px", fontWeight: 800, cursor: "pointer", background: isSimple ? accent : "#fff", color: isSimple ? "#fff" : "var(--ink)" }}
+          >
+            Simple
+          </button>
+          <button
+            type="button"
+            aria-pressed={!isSimple}
+            onClick={() => switchMode("full")}
+            style={{ border: "none", padding: "8px 16px", fontWeight: 800, cursor: "pointer", background: !isSimple ? accent : "#fff", color: !isSimple ? "#fff" : "var(--ink)" }}
+          >
+            Full
+          </button>
+        </div>
+        <span style={{ fontSize: "0.85rem", color: "var(--muted)", lineHeight: 1.5 }}>
+          {isSimple
+            ? "Simple — just the basics, for a small shop. Switch to Full any time for branding, discounts and payment details."
+            : "Full — everything: your logo and brand, discounts, deposits, payment details and more. Switch back to Simple any time."}
+        </span>
+      </div>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 16 }}>
         <button type="button" className="btn btn-sm" onClick={fillExample}>Fill with example</button>
         <button type="button" className="btn btn-sm" onClick={clearAll}>Clear all</button>
-        <button type="button" className="btn btn-sm" onClick={exportDraft}>Save draft (.json)</button>
-        <button type="button" className="btn btn-sm" onClick={() => draftInputRef.current?.click()}>Load draft</button>
+        {!isSimple && (
+          <>
+            <button type="button" className="btn btn-sm" onClick={exportDraft}>Save draft (.json)</button>
+            <button type="button" className="btn btn-sm" onClick={() => draftInputRef.current?.click()}>Load draft</button>
+          </>
+        )}
         <input ref={draftInputRef} type="file" accept="application/json,.json" hidden onChange={(e) => { importDraft(e.target.files?.[0]); e.target.value = ""; }} />
         <button type="button" className="btn btn-sm" onClick={() => window.print()} title="Open the print dialog — choose 'Save as PDF'">
           Print / Save as PDF
@@ -621,9 +694,10 @@ export default function InvoiceGeneratorClient() {
       </div>
       <p style={{ fontSize: "0.82rem", color: "var(--muted)", margin: "-6px 0 16px", lineHeight: 1.6 }}>
         “Download PDF” saves a real PDF file straight away, named after your invoice number and
-        client. “Print” still works the old way through your browser&apos;s print dialog. Drafts save
-        as a .json file you can load back later to re-edit. Everything stays on your device;
-        nothing is uploaded — your logo, stamp and details never leave this browser.
+        client. “Print” still works the old way through your browser&apos;s print dialog.
+        {isSimple
+          ? " Everything stays on your device; nothing is uploaded."
+          : " Drafts save as a .json file you can load back later to re-edit. Everything stays on your device; nothing is uploaded — your logo, stamp and details never leave this browser."}
       </p>
       {draftMsg && <p style={{ fontSize: "0.85rem", color: "var(--muted)", margin: "-4px 0 14px" }}>{draftMsg}</p>}
       {pdfError && <p role="alert" style={{ fontSize: "0.85rem", color: "#b3122b", margin: "-4px 0 14px" }}>{pdfError}</p>}
@@ -631,6 +705,8 @@ export default function InvoiceGeneratorClient() {
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16, alignItems: "start" }}>
         <div className="card" style={{ padding: "clamp(16px, 3vw, 24px)" }}>
+          {!isSimple && (
+            <>
           <h2 style={{ fontSize: "1.05rem", fontWeight: 800, marginBottom: 14 }}>Document</h2>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
             {DOC_TYPES.map((t) => (
@@ -658,6 +734,8 @@ export default function InvoiceGeneratorClient() {
               <span style={{ fontSize: "0.82rem", color: "var(--muted)" }}>{accent}</span>
             </div>
           </div>
+            </>
+          )}
 
           <h2 style={{ fontSize: "1.05rem", fontWeight: 800, margin: "22px 0 14px" }}>Invoice details</h2>
           <div style={{ display: "grid", gap: 12 }}>
@@ -674,6 +752,7 @@ export default function InvoiceGeneratorClient() {
               {f("Date", date, setDate, "", "inv-date", "date")}
               {f("Due date", dueDate, setDueDate, "", "inv-due", "date")}
             </div>
+            {!isSimple && (<>
             {customFields.map((cf, i) => (
               <div key={i} style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 8, alignItems: "end" }}>
                 <input className="input" value={cf.label} placeholder="Field name — e.g. PO Number" aria-label="Custom field name" onChange={(e) => setCustomFields(customFields.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} />
@@ -685,10 +764,12 @@ export default function InvoiceGeneratorClient() {
               <button type="button" className="btn btn-sm" onClick={() => setCustomFields([...customFields, { label: "", value: "" }])}>+ Add custom field</button>
               <span style={{ fontSize: "0.8rem", color: "var(--muted)", marginLeft: 8 }}>PO Number, NTN / Tax ID, Project Name…</span>
             </div>
+            </>)}
 
             <h3 style={{ fontSize: "1rem", fontWeight: 800, margin: "8px 0 0" }}>From (your business)</h3>
             {f("Business name", bizName, setBizName, "Your name or business", "inv-biz")}
             {f("Email", bizEmail, setBizEmail, "you@example.com", "inv-biz-email")}
+            {!isSimple && (<>
             {f("Address", bizAddr, setBizAddr, "Street, City, Country", "inv-biz-addr")}
             <div>
               <span className="field-label">Logo (PNG/JPG — stays in your browser)</span>
@@ -706,18 +787,21 @@ export default function InvoiceGeneratorClient() {
               <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} style={{ marginTop: 3 }} />
               <span>Remember my business details — saves your name, logo and payment details in this browser only, so next time you only fill in the client and the work.</span>
             </label>
+            </>)}
 
             <h3 style={{ fontSize: "1rem", fontWeight: 800, margin: "8px 0 0" }}>Bill to (client)</h3>
             {f("Client name", clientName, setClientName, "Client or company", "inv-client")}
+            {!isSimple && (<>
             {f("Client email", clientEmail, setClientEmail, "client@example.com", "inv-client-email")}
             {f("Client address", clientAddr, setClientAddr, "Street, City, Country", "inv-client-addr")}
+            </>)}
           </div>
 
-          <h3 style={{ fontSize: "1rem", fontWeight: 800, margin: "20px 0 10px" }}>Line items <span style={{ fontWeight: 400, fontSize: "0.8rem", color: "var(--muted)" }}>({items.length} — no limit, drag ⋮⋮ to reorder)</span></h3>
+          <h3 style={{ fontSize: "1rem", fontWeight: 800, margin: "20px 0 10px" }}>Line items <span style={{ fontWeight: 400, fontSize: "0.8rem", color: "var(--muted)" }}>({items.length} — no limit{!isSimple && ", drag ⋮⋮ to reorder"})</span></h3>
           {items.map((it, i) => (
             <div
               key={i}
-              draggable
+              draggable={!isSimple}
               onDragStart={(e) => {
                 if (!(e.target as HTMLElement).closest("[data-drag-handle]")) { e.preventDefault(); return; }
                 dragIdx.current = i;
@@ -727,25 +811,37 @@ export default function InvoiceGeneratorClient() {
               onDrop={(e) => { e.preventDefault(); if (dragIdx.current !== null) { moveItem(dragIdx.current, i); dragIdx.current = null; } }}
               style={{ border: "1px solid #d8cdb2", borderRadius: 10, padding: 10, marginBottom: 10, background: "#fffdf7" }}
             >
-              <div style={{ display: "grid", gridTemplateColumns: "22px 1fr 62px 74px 92px", gap: 8, alignItems: "center" }}>
-                <span data-drag-handle title="Drag to reorder" style={{ cursor: "grab", color: "var(--muted)", fontSize: "1rem", userSelect: "none", textAlign: "center" }}>⋮⋮</span>
+              <div style={{ display: "grid", gridTemplateColumns: isSimple ? "1fr 62px 92px" : "22px 1fr 62px 74px 92px", gap: 8, alignItems: "center" }}>
+                {!isSimple && (
+                  <span data-drag-handle title="Drag to reorder" style={{ cursor: "grab", color: "var(--muted)", fontSize: "1rem", userSelect: "none", textAlign: "center" }}>⋮⋮</span>
+                )}
                 <input className="input" value={it.desc} placeholder="Description" onChange={(e) => updateItem(i, { desc: e.target.value })} aria-label="Description" />
                 <input className="input" type="number" min={0} step="any" value={it.qty} placeholder="Qty" onChange={(e) => updateItem(i, { qty: e.target.value })} aria-label="Quantity" />
-                <select className="input" value={it.unit} aria-label="Unit" onChange={(e) => updateItem(i, { unit: e.target.value as Unit })}>
-                  {UNITS.map((u) => (<option key={u.v} value={u.v}>{u.label}</option>))}
-                </select>
+                {!isSimple && (
+                  <select className="input" value={it.unit} aria-label="Unit" onChange={(e) => updateItem(i, { unit: e.target.value as Unit })}>
+                    {UNITS.map((u) => (<option key={u.v} value={u.v}>{u.label}</option>))}
+                  </select>
+                )}
                 <input className="input" type="number" min={0} step="any" value={it.rate} placeholder="Rate" onChange={(e) => updateItem(i, { rate: e.target.value })} aria-label="Rate" />
               </div>
               <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 8, flexWrap: "wrap" }}>
+                {!isSimple && (
+                  <>
                 <label style={{ display: "flex", gap: 5, alignItems: "center", fontSize: "0.82rem", cursor: "pointer" }}>
                   <input type="checkbox" checked={it.taxable} onChange={(e) => updateItem(i, { taxable: e.target.checked })} />
                   Taxable
                 </label>
+                </>
+                )}
                 <span style={{ fontSize: "0.82rem", color: "var(--muted)", marginLeft: "auto" }}>
                   {formatMoney((parseFloat(it.qty) || 0) * (parseFloat(it.rate) || 0), currency)}
                 </span>
+                {!isSimple && (
+                  <>
                 <button type="button" className="btn btn-sm" disabled={i === 0} onClick={() => moveItem(i, i - 1)} aria-label="Move item up">↑</button>
                 <button type="button" className="btn btn-sm" disabled={i === items.length - 1} onClick={() => moveItem(i, i + 1)} aria-label="Move item down">↓</button>
+                  </>
+                )}
                 {items.length > 1 && (
                   <button type="button" className="btn btn-sm" onClick={() => setItems(items.filter((_, j) => j !== i))}>Remove</button>
                 )}
@@ -755,6 +851,9 @@ export default function InvoiceGeneratorClient() {
           <button type="button" className="btn btn-sm" onClick={() => setItems([...items, { ...EMPTY_ITEM }])}>+ Add item</button>
 
           <div style={{ display: "grid", gap: 12, marginTop: 16 }}>
+            {isSimple ? (
+              f("Tax (%)", taxPct, setTaxPct, "0", "inv-tax", "number")
+            ) : (
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               <div>
                 <label className="field-label" htmlFor="inv-taxlabel">{taxLabel} label</label>
@@ -764,6 +863,8 @@ export default function InvoiceGeneratorClient() {
               </div>
               {f(`${taxLabel} (%)`, taxPct, setTaxPct, "0", "inv-tax", "number")}
             </div>
+            )}
+            {!isSimple && (<>
             <div>
               <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: "0.9rem", cursor: "pointer" }}>
                 <input type="checkbox" checked={discOn} onChange={(e) => setDiscOn(e.target.checked)} /> Discount
@@ -789,8 +890,10 @@ export default function InvoiceGeneratorClient() {
               )}
             </div>
             {f("Amount paid / Deposit", amountPaid, setAmountPaid, "0", "inv-paid", "number")}
+            </>)}
           </div>
 
+          {!isSimple && (<>
           <h3 style={{ fontSize: "1rem", fontWeight: 800, margin: "20px 0 10px" }}>Payment details <span style={{ fontWeight: 400, fontSize: "0.8rem", color: "var(--muted)" }}>(optional — shows on the invoice)</span></h3>
           <div style={{ display: "grid", gap: 12 }}>
             {f("Bank name", payBank, setPayBank, "e.g. Meezan Bank", "inv-pay-bank")}
@@ -820,6 +923,7 @@ export default function InvoiceGeneratorClient() {
               </>
             )}
           </div>
+          </>)}
 
           <div style={{ marginTop: 16 }}>
             <label className="field-label" htmlFor="inv-notes">Notes (optional)</label>
@@ -835,14 +939,14 @@ export default function InvoiceGeneratorClient() {
           >
             <div className="inv-block" style={{ display: "flex", justifyContent: "space-between", gap: 12, borderBottom: tmpl.headRule, paddingBottom: 12, marginBottom: 16, textAlign: tmpl.align }}>
               <div style={{ flex: 1 }}>
-                {logoDataUrl && <img src={logoDataUrl} alt="Business logo" style={{ maxHeight: 56, maxWidth: 170, objectFit: "contain", marginBottom: 8, display: "block", marginLeft: tmpl.align === "center" ? "auto" : undefined, marginRight: tmpl.align === "center" ? "auto" : undefined }} />}
+                {logoDataUrl && !isSimple && <img src={logoDataUrl} alt="Business logo" style={{ maxHeight: 56, maxWidth: 170, objectFit: "contain", marginBottom: 8, display: "block", marginLeft: tmpl.align === "center" ? "auto" : undefined, marginRight: tmpl.align === "center" ? "auto" : undefined }} />}
                 <div style={{ fontSize: "1.5rem", fontWeight: 800, lineHeight: 1.1 }}>{docLabel || "INVOICE"}</div>
                 <div style={{ fontSize: "0.85rem", color: "#4c4636", marginTop: 4 }}>{invNo || "INV-001"}</div>
               </div>
               <div style={{ textAlign: "right", fontSize: "0.85rem", color: "#4c4636", lineHeight: 1.6, flexShrink: 0 }}>
                 {date && <div>Date: {date}</div>}
                 {dueDate && <div>Due: {dueDate}</div>}
-                {customFields.filter((cf) => cf.label || cf.value).map((cf, i) => (
+                {!isSimple && customFields.filter((cf) => cf.label || cf.value).map((cf, i) => (
                   <div key={i}>{cf.label ? `${cf.label}: ` : ""}{cf.value}</div>
                 ))}
               </div>
@@ -866,7 +970,7 @@ export default function InvoiceGeneratorClient() {
                 <tr style={{ textAlign: "left", background: tmpl.headFill, color: tmpl.headText, borderBottom: template === "modern" ? "none" : "2px solid #141210" }}>
                   <th style={{ padding: "6px 4px" }}>Description</th>
                   <th style={{ padding: "6px 4px", textAlign: "right" }}>Qty</th>
-                  <th style={{ padding: "6px 4px", textAlign: "right" }}>Unit</th>
+                  {!isSimple && <th style={{ padding: "6px 4px", textAlign: "right" }}>Unit</th>}
                   <th style={{ padding: "6px 4px", textAlign: "right" }}>Rate</th>
                   <th style={{ padding: "6px 4px", textAlign: "right" }}>Amount</th>
                 </tr>
@@ -878,39 +982,39 @@ export default function InvoiceGeneratorClient() {
                     <tr key={i} style={{ borderBottom: tmpl.rowBorder }}>
                       <td style={{ padding: "6px 4px" }}>
                         {it.desc}
-                        {!it.taxable && <span style={{ color: "#8a8168", fontSize: "0.78rem" }}> (no {taxLabel.toLowerCase()})</span>}
+                        {!isSimple && !it.taxable && <span style={{ color: "#8a8168", fontSize: "0.78rem" }}> (no {taxLabel.toLowerCase()})</span>}
                       </td>
                       <td style={{ padding: "6px 4px", textAlign: "right" }}>{it.qty}</td>
-                      <td style={{ padding: "6px 4px", textAlign: "right" }}>{it.unit}</td>
+                      {!isSimple && <td style={{ padding: "6px 4px", textAlign: "right" }}>{it.unit}</td>}
                       <td style={{ padding: "6px 4px", textAlign: "right" }}>{formatMoney(parseFloat(it.rate) || 0, currency)}</td>
                       <td style={{ padding: "6px 4px", textAlign: "right" }}>{formatMoney(amt, currency)}</td>
                     </tr>
                   );
                 })}
                 {items.every((i) => !i.desc && !i.rate) && (
-                  <tr><td colSpan={5} style={{ padding: "10px 4px", color: "#8a8168" }}>Add a line item above — it shows here.</td></tr>
+                  <tr><td colSpan={isSimple ? 4 : 5} style={{ padding: "10px 4px", color: "#8a8168" }}>Add a line item above — it shows here.</td></tr>
                 )}
               </tbody>
             </table>
             <div className="inv-block" style={{ marginLeft: "auto", width: 240, fontSize: "0.92rem", lineHeight: 1.9 }}>
-              <div style={{ display: "flex", justifyContent: "space-between" }}><span>Subtotal</span><strong>{formatMoney(totals.subtotal, currency)}</strong></div>
-              {totals.discount > 0 && (
-                <div style={{ display: "flex", justifyContent: "space-between" }}><span>Discount{discType === "pct" ? ` (${parseFloat(discVal) || 0}%)` : ""}</span><strong>−{formatMoney(totals.discount, currency)}</strong></div>
+              <div style={{ display: "flex", justifyContent: "space-between" }}><span>Subtotal</span><strong>{formatMoney(eff.subtotal, currency)}</strong></div>
+              {eff.discount > 0 && (
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span>Discount{discType === "pct" ? ` (${parseFloat(discVal) || 0}%)` : ""}</span><strong>−{formatMoney(eff.discount, currency)}</strong></div>
               )}
-              <div style={{ display: "flex", justifyContent: "space-between" }}><span>{taxLabel} ({parseFloat(taxPct) || 0}%)</span><strong>{formatMoney(totals.tax, currency)}</strong></div>
-              {totals.shipping > 0 && (
-                <div style={{ display: "flex", justifyContent: "space-between" }}><span>Shipping / Handling</span><strong>{formatMoney(totals.shipping, currency)}</strong></div>
+              <div style={{ display: "flex", justifyContent: "space-between" }}><span>{taxLabel} ({parseFloat(taxPct) || 0}%)</span><strong>{formatMoney(eff.tax, currency)}</strong></div>
+              {eff.shipping > 0 && (
+                <div style={{ display: "flex", justifyContent: "space-between" }}><span>Shipping / Handling</span><strong>{formatMoney(eff.shipping, currency)}</strong></div>
               )}
-              <div style={{ display: "flex", justifyContent: "space-between", borderTop: "2px solid #141210", paddingTop: 6, marginTop: 4, fontSize: "1.05rem" }}><span>Total due</span><strong style={{ color: accent }}>{formatMoney(totals.total, currency)}</strong></div>
-              {totals.paid > 0 && (
+              <div style={{ display: "flex", justifyContent: "space-between", borderTop: "2px solid #141210", paddingTop: 6, marginTop: 4, fontSize: "1.05rem" }}><span>Total due</span><strong style={{ color: accent }}>{formatMoney(eff.total, currency)}</strong></div>
+              {eff.paid > 0 && (
                 <>
-                  <div style={{ display: "flex", justifyContent: "space-between" }}><span>Amount paid</span><strong>−{formatMoney(totals.paid, currency)}</strong></div>
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: "1.05rem" }}><span>Balance due</span><strong style={{ color: accent }}>{formatMoney(totals.balance, currency)}</strong></div>
-                  {totals.balance === 0 && <div style={{ textAlign: "right", fontSize: "0.8rem", color: "#1f8a4c", fontWeight: 700 }}>Paid in full ✓</div>}
+                  <div style={{ display: "flex", justifyContent: "space-between" }}><span>Amount paid</span><strong>−{formatMoney(eff.paid, currency)}</strong></div>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: "1.05rem" }}><span>Balance due</span><strong style={{ color: accent }}>{formatMoney(eff.balance, currency)}</strong></div>
+                  {eff.balance === 0 && <div style={{ textAlign: "right", fontSize: "0.8rem", color: "#1f8a4c", fontWeight: 700 }}>Paid in full ✓</div>}
                 </>
               )}
             </div>
-            {(payBank || payAccount || payMethod || payQrDataUrl) && (
+            {!isSimple && (payBank || payAccount || payMethod || payQrDataUrl) && (
               <div className="inv-block" style={{ border: "1.5px solid #141210", borderRadius: 8, padding: "10px 14px", marginTop: 18, fontSize: "0.88rem", lineHeight: 1.7, display: "flex", justifyContent: "space-between", gap: 12 }}>
                 <div>
                   <div style={{ fontSize: "0.7rem", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 2 }}>Payment details</div>
@@ -922,7 +1026,7 @@ export default function InvoiceGeneratorClient() {
               </div>
             )}
             {notes && <p style={{ fontSize: "0.85rem", color: "#4c4636", marginTop: 18, lineHeight: 1.6 }}>{notes}</p>}
-            {sigDataUrl && (
+            {!isSimple && sigDataUrl && (
               <div className="inv-block" style={{ marginTop: 22, textAlign: "right" }}>
                 <img src={sigDataUrl} alt="Signature or stamp" style={{ maxHeight: 64, maxWidth: 190, objectFit: "contain", marginLeft: "auto", display: "block" }} />
                 <div style={{ borderTop: "1px solid #141210", width: 190, marginLeft: "auto", marginTop: 4, paddingTop: 4, fontSize: "0.78rem", color: "#4c4636" }}>Authorized signature</div>
