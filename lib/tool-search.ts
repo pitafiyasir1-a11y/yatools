@@ -52,7 +52,7 @@ const SYNONYMS: Record<string, string[]> = {
     "reels downloader", "shorts downloader", "status downloader", "social media downloader",
   ],
   "temp-mail": ["temporary email", "disposable email", "fake email", "throwaway email", "10 minute mail", "guerrilla mail"],
-  "heic-to-jpg-converter": ["iphone photo converter", "heic to jpeg", "ios image"],
+  "heic-to-jpg-converter": ["iphone photo converter", "heic to jpeg", "ios image", "heic to jpg on mac", "heic to jpg mac"],
   "heic-to-png-converter": ["iphone photo to png", "heic to png"],
   "jpg-to-png-converter": ["jpeg to png", "jpg to png"],
   "png-to-jpg-converter": ["png to jpeg", "png to jpg"],

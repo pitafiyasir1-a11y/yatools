@@ -586,7 +586,7 @@ export const TOOLS: ToolDef[] = [
     name: "HEIC to JPG Converter",
     tagline: "Turn iPhone HEIC photos into JPGs that open anywhere.",
     description:
-      "Free HEIC to JPG converter: convert HEIC to JPG on iPhone, iPad or desktop photos — JPGs that open on any device. Runs entirely in your browser — no uploads, no sign-up.",
+      "Free HEIC to JPG converter: convert HEIC to JPG on iPhone, iPad, Mac or desktop photos — JPGs that open on any device. Runs entirely in your browser — no uploads, no sign-up.",
     category: "Everyday Utilities",
     keyword: "heic to jpg converter free",
     badge: "Free",

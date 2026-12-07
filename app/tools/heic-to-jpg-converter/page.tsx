@@ -9,7 +9,7 @@ const spec: ConvPageSpec = {
     name: "HEIC to JPG Converter",
     tagline: "A free HEIC to JPG converter: turn iPhone HEIC photos into JPGs that open anywhere — no upload, no sign-up.",
     description:
-      "Free HEIC to JPG converter: turn iPhone and iPad HEIC photos into JPGs that open on any device. Runs entirely in your browser — no uploads, no sign-up.",
+      "Free HEIC to JPG converter: turn iPhone and iPad HEIC photos into JPGs that open on any device — works on Mac too, right in your browser. Runs entirely in your browser — no uploads, no sign-up.",
     category: "Everyday Utilities",
     keyword: "heic to jpg converter free",
     badge: "Free",
@@ -23,16 +23,19 @@ const spec: ConvPageSpec = {
     </>
   ),
   tagline:
-    "A free HEIC to JPG converter: turn iPhone HEIC photos into JPGs that open anywhere — no upload, no sign-up.",
-  metaTitle: "HEIC to JPG Converter Free - Convert iPhone HEIC Online",
+    "A free HEIC to JPG converter: turn iPhone HEIC photos into JPGs that open anywhere — on Mac, Windows, or your phone — no upload, no sign-up.",
+  metaTitle: "HEIC to JPG Converter Free - Convert HEIC to JPG on Mac & iPhone",
   metaDescription:
-    "HEIC to JPG converter free: convert HEIC to JPG on iPhone in your browser - no app, no upload, no sign-up. Photos become JPGs that open anywhere.",
+    "HEIC to JPG converter free: convert HEIC to JPG on Mac or iPhone in your browser - no app, no upload, no sign-up. Photos become JPGs that open anywhere.",
   keywords: [
     "HEIC to JPG",
     "HEIC to JPG converter",
     "convert HEIC to JPG",
     "iPhone HEIC to JPG",
     "HEIC converter",
+    "heic to jpg on mac",
+    "convert heic to jpg on mac",
+    "heic to jpg mac",
 
   ],
   formats: [
@@ -64,7 +67,7 @@ const spec: ConvPageSpec = {
     },
     {
       title: "Download the JPG",
-      text: "Hit “Convert to JPG” and save the result. It opens everywhere: Windows, Android, old software, web uploads.",
+      text: "Hit “Convert to JPG” and save the result. It opens everywhere: Mac, Windows, Android, old software, web uploads.",
     },
   ],
   useCases: [
@@ -83,6 +86,10 @@ const spec: ConvPageSpec = {
     {
       t: "Email attachments everyone can open",
       d: "A parent emails school photos to grandparents whose old tablet has never heard of HEIC. JPG attachments open in every mail app ever made — no “what is this file?” phone call afterwards.",
+    },
+    {
+      t: "Converting iPhone photos on your Mac",
+      d: "Your iPhone photos sync to your Mac as HEIC files, and the app or site you need only takes JPG. Drop the files into this converter in Safari or Chrome, download the JPGs, and upload them — no extra app to install, no Terminal command, no exporting one by one from Preview.",
     },
     {
       t: "Future-proof archiving",
@@ -117,6 +124,10 @@ const spec: ConvPageSpec = {
     {
       q: "How do I convert HEIC to JPG on iPhone?",
       a: "Open this converter in Safari on your iPhone, pick the HEIC photo, and download the JPG - no app to install, nothing uploaded, and the conversion runs entirely in your browser.",
+    },
+    {
+      q: "How do I convert HEIC to JPG on Mac?",
+      a: "Open this converter in Safari or Chrome on your Mac, drop in the HEIC photo from Finder or your Photos library, and download the JPG — no app to install, nothing uploaded, and the conversion runs entirely in your browser. It works in any modern browser, so there is nothing to download from the App Store.",
     },
     {
       q: "Can I convert HEIC to PNG instead?",
