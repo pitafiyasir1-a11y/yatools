@@ -23,7 +23,7 @@ const tool = toolBySlug("invoice-generator")!;
 export const metadata = pageMeta({
   title: "Invoice Generator Free No Sign Up - Make Invoices in Any Currency",
   description:
-    "Invoice generator free, no sign-up: Simple mode for a small shop (just your business, your client, the items, and the total) or Full mode with your logo and brand colour, discounts, shipping and per-item tax, payment details, and a one-click PDF download — in any currency (USD, PKR, INR, EUR, GBP and more). 100% in-browser.",
+    "Invoice generator free, no sign-up: Full mode with your logo and brand colour, discounts, shipping and per-item tax, payment details, and a one-click PDF download — or Simple mode for a small shop (just your business, your client, the items, and the total) — in any currency (USD, PKR, INR, EUR, GBP and more). 100% in-browser.",
   path: "/tools/invoice-generator",
   keywords: [
     "invoice generator free no sign up",
@@ -42,7 +42,7 @@ const faqs = [
   },
   {
     q: "Is there a simple mode for a small shop?",
-    a: "Yes — the tool opens in Simple mode: just your business, your client, the line items, and the total. No logo, tax settings, or payment boxes in the way. Switch to Full at the top any time for branding, discounts, deposits, and payment details. The tool remembers your last choice in your own browser, so a small shop stays on Simple and a bigger business stays on Full.",
+    a: "Yes — tap Simple at the top of the tool: just your business, your client, the line items, and the total. No logo, tax settings, or payment boxes in the way. The tool opens in Full mode, with branding, discounts, deposits, and payment details, and it remembers your last choice in your own browser, so a small shop stays on Simple and a bigger business stays on Full.",
   },
   {
     q: "Which currencies can I use?",
@@ -100,7 +100,7 @@ export default function InvoiceGeneratorPage() {
               Free <em>Invoice Generator</em> — Any Currency
             </>
           }
-          tagline="Create a professional invoice in minutes. Simple mode keeps it to the basics for a small shop; Full mode adds your logo and brand colour, discounts and tax, payment details, and any currency — then download a real PDF with one click."
+          tagline="Create a professional invoice in minutes. Full mode gives you everything — your logo and brand colour, discounts and tax, payment details, and any currency; Simple mode keeps it to the basics for a small shop — then download a real PDF with one click."
         />
 
         <InvoiceGeneratorClient />
@@ -159,7 +159,7 @@ export default function InvoiceGeneratorPage() {
           {[
             {
               t: "Simple or Full — your choice",
-              d: "The tool opens in Simple mode: just your business, your client, the items, and the total — made for a small shop. Switch to Full at the top for branding, discounts, deposits, and payment details. Your last choice is remembered in your own browser.",
+              d: "The tool opens in Full mode: your logo and brand, discounts, deposits, and payment details — everything a bigger business needs. Tap Simple at the top for just the basics, made for a small shop. Your last choice is remembered in your own browser.",
             },
             {
               t: "Your business & your client",

@@ -92,9 +92,9 @@ type BizProfile = {
 
 export default function InvoiceGeneratorClient() {
   const [docLabel, setDocLabel] = useState("INVOICE");
-  // Simple (default) shows just the basics for a small shop; Full shows
-  // everything. The last choice is remembered in this browser.
-  const [mode, setMode] = useState<"simple" | "full">("simple");
+  // Full (default) shows everything; Simple shows just the basics for a
+  // small shop. The last choice is remembered in this browser.
+  const [mode, setMode] = useState<"simple" | "full">("full");
   const isSimple = mode === "simple";
   const [template, setTemplate] = useState<TemplateId>("modern");
   const [accent, setAccent] = useState("#e0263c");
@@ -157,7 +157,7 @@ export default function InvoiceGeneratorClient() {
       const next = localStorage.getItem(LS_NEXT);
       if (next) setInvNo(next);
       const savedMode = localStorage.getItem(LS_MODE);
-      if (savedMode === "full") setMode("full");
+      if (savedMode === "simple") setMode("simple");
     } catch {
       /* private mode / quota — the tool still works, just without memory */
     }
@@ -651,12 +651,12 @@ export default function InvoiceGeneratorClient() {
       <style>{`@media print { #invoice-print tr, #invoice-print .inv-block { break-inside: avoid; } #invoice-print table { break-inside: auto; } }`}</style>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 14 }}>
         <span style={{ fontWeight: 800, fontSize: "0.95rem" }}>Mode:</span>
-        <div role="group" aria-label="Invoice mode" style={{ display: "flex", border: "2px solid var(--ink)", borderRadius: 10, overflow: "hidden" }}>
+        <div role="group" aria-label="Invoice mode" style={{ display: "flex", border: "2px solid var(--text)", borderRadius: 10, overflow: "hidden" }}>
           <button
             type="button"
             aria-pressed={isSimple}
             onClick={() => switchMode("simple")}
-            style={{ border: "none", padding: "8px 16px", fontWeight: 800, cursor: "pointer", background: isSimple ? accent : "#fff", color: isSimple ? "#fff" : "var(--ink)" }}
+            style={{ border: "none", borderRight: "1px solid var(--line)", padding: "8px 16px", fontWeight: 800, cursor: "pointer", background: isSimple ? accent : "var(--surface)", color: isSimple ? "#fff" : "var(--text)" }}
           >
             Simple
           </button>
@@ -664,7 +664,7 @@ export default function InvoiceGeneratorClient() {
             type="button"
             aria-pressed={!isSimple}
             onClick={() => switchMode("full")}
-            style={{ border: "none", padding: "8px 16px", fontWeight: 800, cursor: "pointer", background: !isSimple ? accent : "#fff", color: !isSimple ? "#fff" : "var(--ink)" }}
+            style={{ border: "none", padding: "8px 16px", fontWeight: 800, cursor: "pointer", background: !isSimple ? accent : "var(--surface)", color: !isSimple ? "#fff" : "var(--text)" }}
           >
             Full
           </button>
@@ -798,6 +798,13 @@ export default function InvoiceGeneratorClient() {
           </div>
 
           <h3 style={{ fontSize: "1rem", fontWeight: 800, margin: "20px 0 10px" }}>Line items <span style={{ fontWeight: 400, fontSize: "0.8rem", color: "var(--muted)" }}>({items.length} — no limit{!isSimple && ", drag ⋮⋮ to reorder"})</span></h3>
+          <div aria-hidden="true" style={{ display: "grid", gridTemplateColumns: isSimple ? "1fr 62px 92px" : "22px 1fr 62px 74px 92px", gap: 8, alignItems: "center", padding: "0 12px", marginBottom: 6 }}>
+            {!isSimple && <span />}
+            <span style={{ fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--muted)" }}>Description</span>
+            <span style={{ fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--muted)", textAlign: "right" }}>Qty</span>
+            {!isSimple && <span style={{ fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--muted)", textAlign: "right" }}>Unit</span>}
+            <span style={{ fontSize: "0.72rem", fontWeight: 800, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--muted)", textAlign: "right" }}>Rate</span>
+          </div>
           {items.map((it, i) => (
             <div
               key={i}
@@ -809,7 +816,7 @@ export default function InvoiceGeneratorClient() {
               }}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => { e.preventDefault(); if (dragIdx.current !== null) { moveItem(dragIdx.current, i); dragIdx.current = null; } }}
-              style={{ border: "1px solid #d8cdb2", borderRadius: 10, padding: 10, marginBottom: 10, background: "#fffdf7" }}
+              style={{ border: "1.5px solid var(--line)", borderRadius: 12, padding: 12, marginBottom: 10, background: "var(--surface)", boxShadow: "var(--shadow-sm)" }}
             >
               <div style={{ display: "grid", gridTemplateColumns: isSimple ? "1fr 62px 92px" : "22px 1fr 62px 74px 92px", gap: 8, alignItems: "center" }}>
                 {!isSimple && (
@@ -833,8 +840,8 @@ export default function InvoiceGeneratorClient() {
                 </label>
                 </>
                 )}
-                <span style={{ fontSize: "0.82rem", color: "var(--muted)", marginLeft: "auto" }}>
-                  {formatMoney((parseFloat(it.qty) || 0) * (parseFloat(it.rate) || 0), currency)}
+                <span style={{ fontSize: "0.9rem", fontWeight: 800, color: "var(--text)", marginLeft: "auto" }}>
+                  Amount: {formatMoney((parseFloat(it.qty) || 0) * (parseFloat(it.rate) || 0), currency)}
                 </span>
                 {!isSimple && (
                   <>
@@ -1032,6 +1039,14 @@ export default function InvoiceGeneratorClient() {
                 <div style={{ borderTop: "1px solid #141210", width: 190, marginLeft: "auto", marginTop: 4, paddingTop: 4, fontSize: "0.78rem", color: "#4c4636" }}>Authorized signature</div>
               </div>
             )}
+          </div>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 14 }}>
+            <button type="button" className="btn btn-primary" onClick={downloadPdf} disabled={pdfBusy}>
+              {pdfBusy ? "Making PDF…" : "Download PDF (1-click)"}
+            </button>
+            <button type="button" className="btn" onClick={() => window.print()} title="Open the print dialog — choose 'Save as PDF'">
+              Print / Save as PDF
+            </button>
           </div>
         </div>
       </div>
