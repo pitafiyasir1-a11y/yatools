@@ -792,11 +792,11 @@ export const TOOLS: ToolDef[] = [
   {
     slug: "html-encoder-decoder",
     name: "HTML Encoder & Decoder",
-    tagline: "Convert HTML to entities and entities back to readable text.",
+    tagline: "Free HTML encoder and decoder online: convert HTML to entities and back.",
     description:
       "Free HTML entity encoder and decoder online: escape < > & &#34; ' for safe display or decode named and numeric entities — instant in your browser.",
     category: "Developer Tools",
-    keyword: "html encode decode online",
+    keyword: "html encoder decoder online",
     badge: "Free",
     badgeColor: "green",
     api: null,

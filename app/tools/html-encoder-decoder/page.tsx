@@ -26,7 +26,7 @@ const tool: ToolDef = {
   description:
     "Free HTML entity encoder and decoder online: escape < > & \" ' for safe display or decode named and numeric entities — instant in your browser.",
   category: "Developer Tools",
-  keyword: "html encode decode online",
+  keyword: "html encoder decoder online",
   badge: "Free",
   badgeColor: "green",
   api: null,
@@ -38,14 +38,17 @@ const tool: ToolDef = {
 };
 
 export const metadata = pageMeta({
-  title: "HTML Encoder Decoder - Encode HTML Entities Free Online",
+  title: "HTML Encoder Decoder Online Free — HTML Entity Encoder & Decoder",
   description:
-    "HTML encoder and decoder, free online: convert HTML to entities and entities back to readable text, instantly. No sign-up. No watermarks, ever. Try it now!",
+    "HTML encoder decoder online, free: encode HTML to entities or decode entities back to readable text, instantly in your browser. No sign-up, no uploads. Try it now!",
   path: "/tools/html-encoder-decoder",
   keywords: [
-    "html encode decode online",
-    "html encoder decoder",
+    "html encoder decoder online",
+    "html encoder online",
+    "html decoder online",
     "html entity encoder",
+    "html entity decoder",
+    "html encoder decoder",
     "encode html online",
     "html entities converter",
   ],

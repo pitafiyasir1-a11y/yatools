@@ -97,7 +97,7 @@ export const TOOL_EDIT_DATES: Record<string, string> = {
   "grammar-checker": "2026-12-03",
   "heic-to-jpg-converter": "2026-12-03",
   "heic-to-png-converter": "2026-12-03",
-  "html-encoder-decoder": "2026-12-03",
+  "html-encoder-decoder": "2026-12-08",
   "html-to-markdown-converter": "2026-12-03",
   "image-compressor": "2026-12-04",
   "image-converter": "2026-12-03",
