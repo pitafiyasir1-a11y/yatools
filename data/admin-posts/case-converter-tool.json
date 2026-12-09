@@ -1,0 +1,51 @@
+{
+  "slug": "case-converter-tool",
+  "title": "Case Converter Tool: Convert Case Online Free",
+  "metaDescription": "Use this free case converter tool to convert case online: UPPERCASE, lowercase, Title Case, camelCase and snake_case in one click, no sign-up needed.",
+  "keywords": [
+    "case converter tool",
+    "case converter online",
+    "case converter free",
+    "convert case online free",
+    "title case converter tool",
+    "change case online",
+    "free online case converter tool",
+    "case converter uppercase"
+  ],
+  "excerpt": "Paste any text and convert it to UPPERCASE, lowercase, Title Case, camelCase, snake_case and more in one click — free, private, and no sign-up.",
+  "date": "2026-12-09",
+  "tags": [
+    "Text Tools",
+    "How-to"
+  ],
+  "contentMarkdown": "A case converter tool fixes text that is in the wrong case without retyping a single word. Paste a shouty headline, a messy variable name, or a spreadsheet header, pick the case you want, and copy the result — UPPERCASE, lowercase, Title Case, camelCase, snake_case, and more, all in one click. The free [Case Converter tool](/tools/case-converter) on YATools does this online with no sign-up, and because it runs entirely in your browser, your text is never uploaded anywhere.\n\n## How to convert case online free\n\nConverting case online free takes three steps, and there is no convert button to hunt for — the result updates live as you type or edit.\n\n### Step 1: Paste your text\n\nOpen the [free case converter tool](/tools/case-converter) and paste your text into the box. A headline, a paragraph, a list of variable names, or a row of column headers all work. Nothing is uploaded: the conversion happens on your own device, so drafts, code, and client copy stay private.\n\n### Step 2: Pick a case\n\nTap one of the nine case chips: UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, kebab-case, or aLtErNaTiNg. The output switches instantly, so you can tap through a few options and compare before you settle.\n\n### Step 3: Copy the result\n\nOne click copies the converted text to your clipboard, ready to paste into your document, code editor, or spreadsheet. The tool also shows your input's character and word count, which is handy when a title has a length limit. For a fuller count of the text you just converted, the [Word Counter](/tools/word-counter) is the natural next stop.\n\n## Which case should you use?\n\nEach case has a home, and picking the right one is most of the job. This quick guide covers the nine options in the tool:\n\n| Case | Example | Where it belongs |\n|---|---|---|\n| UPPERCASE | FREE ONLINE TOOLS | Warnings and short labels — never whole paragraphs |\n| lowercase | free online tools | Fixing text that arrived shouting in all caps |\n| Title Case | Free Online Tools | Headlines, blog titles, and book titles |\n| Sentence case | Free online tools | Body copy, UI labels, and email subject lines |\n| camelCase | freeOnlineTools | JavaScript variables and function names |\n| PascalCase | FreeOnlineTools | Class names and React components |\n| snake_case | free_online_tools | Python variables and database columns |\n| kebab-case | free-online-tools | URLs and CSS class names |\n| aLtErNaTiNg | fReE oNlInE tOoLs | Playful social posts and memes |\n\nThe two jobs people search for most are the simplest. Convert upper case to lower case when a headline or pasted paragraph comes in shouting, and convert lower case to upper case for a warning label or short heading that needs to stand out. Both are one tap: paste, tap the lowercase or UPPERCASE chip, copy.\n\n## Title case converter tool: fixing headlines\n\nA title case converter tool is what writers and bloggers reach for most. Paste a draft headline typed in all caps — `HOW TO CONVERT CASE ONLINE` — tap Title Case, and you get `How To Convert Case Online`, ready to publish. The same trick cleans up inconsistent headings across a long document, so every section title follows the same style instead of drifting between sentence case and all caps.\n\nOne honest limit: Title Case here capitalizes the first letter of every word, small words included, with no style-guide exceptions. Strict editorial styles keep words like \"to\", \"of\", and \"the\" lowercase in the middle of a headline, so give the result a quick glance and lowercase those by hand if your style guide demands it.\n\n## Change case online for code and data\n\nDevelopers and data cleaners use a case converter tool just as often as writers. A variable described as \"user profile data\" in a comment becomes `userProfileData` in camelCase for JavaScript, `UserProfileData` in PascalCase for a class or component, or `user_profile_data` in snake_case for Python and database columns. Design labels like \"User Profile Card\" become the CSS class `user-profile-card` in kebab-case.\n\nThe same one-click fix rescues messy spreadsheet exports. When a header row mixes `FirstName`, `first name`, and `FIRST-NAME`, converting the whole row to snake_case gives you consistent column names, and imports stop failing on mismatched headers. Renaming a dozen identifiers by hand invites typos; converting them is deterministic, so one review pass catches everything.\n\n## Edge cases to check after converting\n\nCase conversion is mechanical, which makes it fast — and means a few things always deserve a second look:\n\n- **Acronyms.** Title Case turns `NASA` into `Nasa` and `SEO` into `Seo`. Fix acronyms by hand after converting a headline.\n- **Apostrophes.** Words like \"don't\" can come out with odd capitalization in some cases, so scan contractions before publishing.\n- **Names with internal capitals.** `McDonald` and `iPhone` lose their special casing in most conversions. Restore them manually.\n- **Full URL slugs.** Kebab-case alone is only half a slug — a real slug also strips special characters and stop words. For that job, use the [URL Slug Generator](/tools/slug-generator) instead, which builds the whole slug for you.\n\nNone of these take more than a few seconds to check, and they are the difference between text that looks converted and text that looks finished.\n\n## Why use an online case converter instead of retyping?\n\nRetyping is where errors creep in: a missed capital, a transposed letter, a variable name that no longer matches the rest of the codebase. A case converter tool changes only the casing and leaves every character exactly where it was, so the converted text is safe to paste straight back into code, docs, or designs. It is also faster for lists — paste twenty names at once, convert them all in one tap, and copy the block back.\n\nPrivacy is the other reason. Because this tool runs 100% in your browser, unpublished drafts, internal code names, and client copy never leave your device. There is no account, no upload, and nothing stored.\n\n## Conclusion\n\nWhether you need to change case online for a headline, rename variables to match a codebase, or standardize spreadsheet columns, a case converter tool does it in seconds without retyping. Try the free [Case Converter](/tools/case-converter) — paste your text, tap a case, and copy the result. No sign-up, no upload, just clean casing.\n",
+  "faqs": [
+    {
+      "question": "Is this case converter tool really free, with no sign-up?",
+      "answer": "Yes. Open the tool, paste your text, and convert — there is no account, no payment, and no upload. The conversion runs entirely in your browser, so your text never leaves your device."
+    },
+    {
+      "question": "Which cases can I convert to?",
+      "answer": "Nine: UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case, kebab-case, and aLtErNaTiNg. Tap a case chip and the result updates live as you type, with no convert button to press."
+    },
+    {
+      "question": "How do I convert upper case to lower case?",
+      "answer": "Paste the all-caps text into the tool and tap the lowercase chip. The converted text appears instantly; copy it with one click and paste it back into your document. The reverse — lower case to upper case — works the same way with the UPPERCASE chip."
+    },
+    {
+      "question": "Does Title Case keep small words like 'of' and 'the' lowercase?",
+      "answer": "No. Title Case here capitalizes the first letter of every word, small words included, and it also lowercases acronyms, so NASA becomes Nasa. Give headlines a quick glance after converting and adjust those words by hand if your style guide requires it."
+    },
+    {
+      "question": "Can I use kebab-case output as a URL slug?",
+      "answer": "Kebab-case is only half a slug, because a full slug also strips special characters and stop words. For a complete, SEO-friendly slug, use YATools' URL Slug Generator instead of the case converter."
+    }
+  ],
+  "relatedTools": [
+    "case-converter",
+    "word-counter",
+    "slug-generator",
+    "text-to-speech"
+  ],
+  "status": "published"
+}
