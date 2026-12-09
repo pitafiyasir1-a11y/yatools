@@ -11,7 +11,11 @@ export default function robots(): MetadataRoute.Robots {
         // here on purpose — advertising its path in robots.txt would defeat
         // the point. It's protected instead by noindex headers (next.config),
         // no links, no sitemap entry, and password auth.
-        disallow: ["/api/"],
+        // "/*?" blocks query-string duplicates (tracking params, shared-link
+        // variants) so crawlers spend their budget on real pages — Bing
+        // flagged limited crawl capacity on 2026-12-09 and recommended
+        // limiting URL parameters. Every indexable page here is path-based.
+        disallow: ["/api/", "/*?"],
       },
     ],
     sitemap: [
