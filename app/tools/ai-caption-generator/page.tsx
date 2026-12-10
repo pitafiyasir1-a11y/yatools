@@ -42,7 +42,7 @@ const FAQS = [
   },
   {
     "q": "How many captions do I get, and can I save the ones I like?",
-    "a": "Choose 3, 5, or 8 captions per run, each 1–2 sentences, with no hashtags, 3–5, or 8–10 — your choice. Tap ☆ Save on any caption and it stays in your saved list in this browser for next time. You can also edit a caption in place before copying, or copy only its hashtags."
+    "a": "Choose 3, 5, or 8 captions per run, each 1–2 sentences, with exactly 0, 5, 10, 15, 20, or 30 hashtags — your choice — and short, medium, or long length over 1 line, 2–3 lines, or a paragraph. Tap ☆ Save on any caption and it stays in your saved list in this browser for next time. You can also edit a caption in place before copying, or copy only its hashtags."
   },
   {
     "q": "Which tone should I pick?",
@@ -257,7 +257,7 @@ export default function AiCaptionGeneratorPage() {
         </h2>
         <div className="card p-6 mt-6">
           <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>You describe the post — this free AI caption generator writes the caption. Pick your platform — Instagram, Facebook, TikTok, X, LinkedIn, YouTube, Pinterest, or WhatsApp Status — a tone from funny to romantic to sales, and a language — English, Roman Urdu, Urdu, or Hindi — and get 3, 5, or 8 captions in seconds, with no sign-up. Creators skip the blank-box stare, and social media managers can draft a week of content in one sitting.</p>
-          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>Every caption is 1–2 sentences, with no hashtags, 3–5, or 8–10 as you choose, and emojis on or off. Every caption has its own copy button, a copy-hashtags-only button, in-place editing, and a ☆ Save button that keeps favourites in this browser — or copy them all, or download them as a .txt file. The captions are written by a free text-AI service (Pollinations), which has a daily quota per IP address: when it is spent, the generator pauses until midnight UTC. It never sees your photo, so name the details that matter in your description.</p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>Every caption is 1–2 sentences, with exactly 0, 5, 10, 15, 20, or 30 hashtags as you choose, short/medium/long length, 1 line / 2–3 lines / paragraph layout, and emojis on or off. Every caption has its own copy button, a copy-hashtags-only button, in-place editing, and a ☆ Save button that keeps favourites in this browser — or copy them all, or download them as a .txt file. The captions are written by a free text-AI service (Pollinations), which has a daily quota per IP address: when it is spent, the generator pauses until midnight UTC. It never sees your photo, so name the details that matter in your description.</p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>When NOT to use this: if you need more than a caption — a full post, a product description, or a blog intro — use the <Link href="/tools/ai-writer">AI Writer</Link> instead. And if you want AI to look at the photo itself and tell you what is in it, that is the <Link href="/tools/ai-vision-chat">AI Vision Chat</Link>, not this tool.</p>
         </div>
       </section>
@@ -289,7 +289,7 @@ export default function AiCaptionGeneratorPage() {
             <div className="card p-6">
               <h3 className="font-bold">Output & daily limit</h3>
               <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
-                3, 5, or 8 captions per run, each 1–2 sentences, hashtags none / 3–5 / 8–10. Copy one, copy hashtags only, edit, save favourites in this browser, copy all, or download a .txt file. The free AI service has a daily per-IP quota that resets at midnight UTC.
+                3, 5, or 8 captions per run, each short, medium, or long, hashtags 0 / 5 / 10 / 15 / 20 / 30, length short/medium/long, lines 1 / 2–3 / paragraph. Copy one, copy hashtags only, edit, save favourites in this browser, copy all, or download a .txt file. The free AI service has a daily per-IP quota that resets at midnight UTC.
               </p>
             </div>
         </div>
