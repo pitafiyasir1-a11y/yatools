@@ -117,24 +117,51 @@ export default function AiCaptionGeneratorClient() {
     setError(null);
     setCopiedKey(null);
     setEditingIdx(null);
+    const prompt = `Write exactly ${count} ${tn.hint} captions for ${platform} about the following post, written in ${language}. Each caption should be 1–2 sentences. ${ht.hint} ${emojis ? "Use 1–3 fitting emojis in each caption." : "Do not use any emojis."} Number them exactly like "1. ", "2. ", and so on, with a blank line between captions. No preamble, no explanation, no extra text.\n\nPost: ${t}`;
     try {
-      const res = await fetch("https://text.pollinations.ai/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: [
-            {
-              role: "user",
-              content: `Write exactly ${count} ${tn.hint} captions for ${platform} about the following post, written in ${language}. Each caption should be 1–2 sentences. ${ht.hint} ${emojis ? "Use 1–3 fitting emojis in each caption." : "Do not use any emojis."} Number them exactly like "1. ", "2. ", and so on, with a blank line between captions. No preamble, no explanation, no extra text.\n\nPost: ${t}`,
-            },
-          ],
-        }),
-      });
-      if (!res.ok) throw new Error(`AI service returned ${res.status}. Please try again in a moment.`);
-      const out = (await res.text()).trim();
-      if (!out) throw new Error("The AI returned an empty result. Please try again.");
-      if (/free limit reached|service_unavailable|at its limit/i.test(out)) {
-        throw new Error("The free AI service hit its daily limit — it resets at midnight UTC. Please try again tomorrow.");
+      // Free AI service: try the default model, then a faster model, then
+      // the simple GET endpoint — the daily per-IP quota (402) often hits
+      // one route before the others.
+      const attempts: (() => Promise<Response>)[] = [
+        () =>
+          fetch("https://text.pollinations.ai/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages: [{ role: "user", content: prompt }] }),
+          }),
+        () =>
+          fetch("https://text.pollinations.ai/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model: "openai-fast",
+              messages: [{ role: "user", content: prompt }],
+            }),
+          }),
+        () => fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`),
+      ];
+      let out = "";
+      let lastStatus = 0;
+      for (const attempt of attempts) {
+        try {
+          const res = await attempt();
+          lastStatus = res.status;
+          if (!res.ok) continue;
+          const text = (await res.text()).trim();
+          if (text && !/free limit reached|service_unavailable|at its limit/i.test(text)) {
+            out = text;
+            break;
+          }
+        } catch {
+          /* try next route */
+        }
+      }
+      if (!out) {
+        throw new Error(
+          lastStatus === 402
+            ? "The free AI service hit its daily limit for your connection — it resets at midnight UTC. Please try again tomorrow."
+            : "The AI service is busy right now. Please try again in a moment."
+        );
       }
       setCaptions(parseCaptions(out));
       setStatus("ready");
