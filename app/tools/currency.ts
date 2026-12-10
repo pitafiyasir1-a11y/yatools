@@ -48,11 +48,18 @@ export const CURRENCIES: { code: string; name: string }[] = [
 export function formatMoney(amount: number, currency: string): string {
   const n = Number.isFinite(amount) ? amount : 0;
   try {
+    // Intl puts a narrow/no-break space after letter symbols ("Rs 2,500")
+    // that renders inconsistently between the HTML preview and the jsPDF
+    // download. Normalise to a plain space, and add one after a letter
+    // symbol when Intl omits it, so amounts read the same everywhere.
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency,
       currencyDisplay: "narrowSymbol",
-    }).format(n);
+    })
+      .format(n)
+      .replace(/[\u00a0\u202f]/g, " ")
+      .replace(/^([A-Za-z]+)(?=[\d-])/, "$1 ");
   } catch {
     return `${currency} ${n.toLocaleString("en-US", {
       minimumFractionDigits: 2,

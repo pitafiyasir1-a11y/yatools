@@ -311,6 +311,7 @@ export default function InvoiceGeneratorClient() {
     const due = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
     setCurrency("PKR");
     setInvNo("INV-001");
+    setDate(new Date().toISOString().slice(0, 10));
     setDueDate(due);
     setNotes("Payment due within 14 days. Thank you for your business!");
 
@@ -1126,7 +1127,7 @@ export default function InvoiceGeneratorClient() {
                     <tr key={i} style={{ borderBottom: tmpl.rowBorder }}>
                       <td style={{ padding: "6px 4px" }}>
                         {it.desc}
-                        {!isSimple && !it.taxable && <span style={{ color: "#8a8168", fontSize: "0.78rem" }}> (no {taxLabel.toLowerCase()})</span>}
+                        {!isSimple && !it.taxable && <span style={{ color: "#8a8168", fontSize: "0.78rem" }}> (no {taxLabel})</span>}
                       </td>
                       <td style={{ padding: "6px 4px", textAlign: "right" }}>{it.qty}</td>
                       {!isSimple && <td style={{ padding: "6px 4px", textAlign: "right" }}>{it.unit}</td>}
