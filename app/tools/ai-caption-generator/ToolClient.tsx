@@ -1,61 +1,122 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const PLATFORMS = [
-  { value: "Instagram", label: "Instagram" },
-  { value: "Facebook", label: "Facebook" },
-  { value: "TikTok", label: "TikTok" },
-  { value: "X (Twitter)", label: "X (Twitter)" },
-  { value: "LinkedIn", label: "LinkedIn" },
+  "Instagram",
+  "Facebook",
+  "TikTok",
+  "X (Twitter)",
+  "LinkedIn",
+  "YouTube",
+  "Pinterest",
+  "WhatsApp Status",
 ];
 
 const TONES = [
-  { value: "funny", label: "Funny", hint: "funny and playful" },
-  { value: "professional", label: "Professional", hint: "professional and polished" },
-  { value: "inspirational", label: "Inspirational", hint: "inspirational and uplifting" },
-  { value: "short", label: "Short & punchy", hint: "short and punchy, under 25 words each" },
+  { value: "funny", label: "😂 Funny", hint: "funny and playful" },
+  { value: "professional", label: "💼 Professional", hint: "professional and polished" },
+  { value: "inspirational", label: "✨ Inspirational", hint: "inspirational and uplifting" },
+  { value: "short", label: "⚡ Short & punchy", hint: "short and punchy, under 25 words each" },
+  { value: "romantic", label: "❤️ Romantic", hint: "romantic and heartfelt" },
+  { value: "attitude", label: "😎 Attitude", hint: "confident with attitude, bold one-liners" },
+  { value: "sad", label: "🌧️ Sad / deep", hint: "sad, deep and emotional" },
+  { value: "sales", label: "🛍️ Sales / promo", hint: "sales-focused with a clear call to action to buy or order" },
+  { value: "question", label: "💬 Ask a question", hint: "ending with an engaging question that invites comments" },
 ];
 
-const COUNTS = [
-  { value: "3", label: "3 captions" },
-  { value: "5", label: "5 captions" },
+const LANGUAGES = [
+  { value: "English", label: "English" },
+  { value: "Roman Urdu (Urdu written in English letters, like 'bohat khoobsurat din tha')", label: "Roman Urdu" },
+  { value: "Urdu script", label: "اردو Urdu" },
+  { value: "Hindi (Devanagari script)", label: "हिंदी Hindi" },
+];
+
+const COUNTS = ["3", "5", "8"];
+
+const HASHTAG_OPTIONS = [
+  { value: "none", label: "No hashtags", hint: "Do not add any hashtags." },
+  { value: "few", label: "3–5 hashtags", hint: "End each caption with 3–5 relevant hashtags." },
+  { value: "many", label: "8–10 hashtags", hint: "End each caption with 8–10 relevant hashtags, mixing popular and niche tags." },
+];
+
+const EXAMPLES = [
+  "Sunset photo at Clifton beach with friends",
+  "Our new handmade soap launch, lavender scent",
+  "Graduation day photo with my family",
+  "Morning coffee and mountain view on my trip",
+  "Before/after photo of my home workout results",
 ];
 
 const MAX_LEN = 500;
+const FAV_KEY = "yatools-caption-favorites";
 
 type Status = "idle" | "loading" | "ready" | "error";
 
 function parseCaptions(text: string): string[] {
-  // Expected format (enforced by the prompt): numbered captions.
   const parts = text.split(/(?=^\d+[.)]\s)/m).filter((p) => /^\d+[.)]\s/.test(p));
   if (parts.length === 0) return [text];
   return parts.map((p) => p.replace(/^\d+[.)]\s*/, "").trim()).filter(Boolean);
+}
+
+function hashtagsOf(text: string): string {
+  return (text.match(/#[\p{L}\p{N}_]+/gu) ?? []).join(" ");
 }
 
 export default function AiCaptionGeneratorClient() {
   const [topic, setTopic] = useState("");
   const [platform, setPlatform] = useState("Instagram");
   const [tone, setTone] = useState("funny");
-  const [count, setCount] = useState("3");
+  const [language, setLanguage] = useState(LANGUAGES[0].value);
+  const [count, setCount] = useState("5");
+  const [hashtags, setHashtags] = useState("few");
+  const [emojis, setEmojis] = useState(true);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
   const [captions, setCaptions] = useState<string[]>([]);
-  const [copiedAll, setCopiedAll] = useState(false);
-  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [editingIdx, setEditingIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(FAV_KEY) ?? "[]");
+      if (Array.isArray(saved)) setFavorites(saved.filter((x) => typeof x === "string"));
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const saveFavorites = (next: string[]) => {
+    setFavorites(next);
+    try {
+      localStorage.setItem(FAV_KEY, JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const toggleFavorite = (text: string) => {
+    saveFavorites(
+      favorites.includes(text)
+        ? favorites.filter((f) => f !== text)
+        : [text, ...favorites].slice(0, 50)
+    );
+  };
 
   const generate = async () => {
     const t = topic.trim();
     if (!t) {
       setStatus("error");
-      setError("Describe your post first.");
+      setError("Describe your post first — or tap one of the examples.");
       return;
     }
     const tn = TONES.find((x) => x.value === tone)!;
+    const ht = HASHTAG_OPTIONS.find((x) => x.value === hashtags)!;
     setStatus("loading");
     setError(null);
-    setCopiedAll(false);
-    setCopiedIdx(null);
+    setCopiedKey(null);
+    setEditingIdx(null);
     try {
       const res = await fetch("https://text.pollinations.ai/", {
         method: "POST",
@@ -64,7 +125,7 @@ export default function AiCaptionGeneratorClient() {
           messages: [
             {
               role: "user",
-              content: `Write exactly ${count} ${tn.hint} captions for ${platform} about the following post. Each caption should be 1–2 sentences followed by 3–5 relevant hashtags. Number them exactly like "1. ", "2. ", and so on, with a blank line between captions. No preamble, no explanation, no extra text.\n\nPost: ${t}`,
+              content: `Write exactly ${count} ${tn.hint} captions for ${platform} about the following post, written in ${language}. Each caption should be 1–2 sentences. ${ht.hint} ${emojis ? "Use 1–3 fitting emojis in each caption." : "Do not use any emojis."} Number them exactly like "1. ", "2. ", and so on, with a blank line between captions. No preamble, no explanation, no extra text.\n\nPost: ${t}`,
             },
           ],
         }),
@@ -72,9 +133,6 @@ export default function AiCaptionGeneratorClient() {
       if (!res.ok) throw new Error(`AI service returned ${res.status}. Please try again in a moment.`);
       const out = (await res.text()).trim();
       if (!out) throw new Error("The AI returned an empty result. Please try again.");
-      // The free text model returns a plain-text "limit reached" message
-      // with HTTP 200 when the daily per-IP quota is spent — never show
-      // that as captions. Say so plainly instead.
       if (/free limit reached|service_unavailable|at its limit/i.test(out)) {
         throw new Error("The free AI service hit its daily limit — it resets at midnight UTC. Please try again tomorrow.");
       }
@@ -86,21 +144,11 @@ export default function AiCaptionGeneratorClient() {
     }
   };
 
-  const copyOne = async (text: string, idx: number) => {
+  const copyText = async (text: string, key: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      setCopiedIdx(idx);
-      setTimeout(() => setCopiedIdx(null), 2000);
-    } catch {
-      setError("Copy failed — select the text manually instead.");
-    }
-  };
-
-  const copyAll = async () => {
-    try {
-      await navigator.clipboard.writeText(captions.join("\n\n"));
-      setCopiedAll(true);
-      setTimeout(() => setCopiedAll(false), 2000);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 2000);
     } catch {
       setError("Copy failed — select the text manually instead.");
     }
@@ -119,6 +167,7 @@ export default function AiCaptionGeneratorClient() {
   };
 
   const busy = status === "loading";
+  const pill = (active: boolean) => `tab${active ? " tab-active" : ""}`;
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -139,63 +188,93 @@ export default function AiCaptionGeneratorClient() {
           placeholder="e.g. a photo of my morning coffee in the mountains, or our new handmade soap launch…"
           rows={3}
         />
+        <div className="flex flex-wrap gap-2 mt-3">
+          {EXAMPLES.map((ex) => (
+            <button
+              key={ex}
+              type="button"
+              className="tab"
+              style={{ fontSize: 12 }}
+              onClick={() => setTopic(ex)}
+            >
+              {ex}
+            </button>
+          ))}
+        </div>
 
-        <div className="grid sm:grid-cols-3 gap-4 mt-5">
+        <p className="field-label mt-6">Platform</p>
+        <div className="flex flex-wrap gap-2">
+          {PLATFORMS.map((p) => (
+            <button key={p} type="button" className={pill(platform === p)} onClick={() => setPlatform(p)}>
+              {p}
+            </button>
+          ))}
+        </div>
+
+        <p className="field-label mt-6">Tone</p>
+        <div className="flex flex-wrap gap-2">
+          {TONES.map((t) => (
+            <button key={t.value} type="button" className={pill(tone === t.value)} onClick={() => setTone(t.value)}>
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-4 mt-6">
           <div>
-            <label className="field-label" htmlFor="caption-platform">
-              Platform
+            <label className="field-label" htmlFor="caption-language">
+              Language
             </label>
             <select
-              id="caption-platform"
+              id="caption-language"
               className="select"
-              value={platform}
-              onChange={(e) => setPlatform(e.target.value)}
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
             >
-              {PLATFORMS.map((p) => (
-                <option key={p.value} value={p.value}>
-                  {p.label}
+              {LANGUAGES.map((l) => (
+                <option key={l.value} value={l.value}>
+                  {l.label}
                 </option>
               ))}
             </select>
           </div>
           <div>
-            <label className="field-label" htmlFor="caption-tone">
-              Tone
+            <label className="field-label" htmlFor="caption-hashtags">
+              Hashtags
             </label>
             <select
-              id="caption-tone"
+              id="caption-hashtags"
               className="select"
-              value={tone}
-              onChange={(e) => setTone(e.target.value)}
+              value={hashtags}
+              onChange={(e) => setHashtags(e.target.value)}
             >
-              {TONES.map((t) => (
-                <option key={t.value} value={t.value}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="field-label" htmlFor="caption-count">
-              How many?
-            </label>
-            <select
-              id="caption-count"
-              className="select"
-              value={count}
-              onChange={(e) => setCount(e.target.value)}
-            >
-              {COUNTS.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.label}
+              {HASHTAG_OPTIONS.map((h) => (
+                <option key={h.value} value={h.value}>
+                  {h.label}
                 </option>
               ))}
             </select>
           </div>
         </div>
 
-        <button className="btn btn-primary w-full mt-5" onClick={generate} disabled={busy}>
-          {busy ? "Writing captions…" : "Generate captions"}
+        <div className="flex flex-wrap items-center gap-2 mt-6">
+          <span className="field-label !mb-0 mr-1">How many?</span>
+          {COUNTS.map((c) => (
+            <button key={c} type="button" className={pill(count === c)} onClick={() => setCount(c)}>
+              {c} captions
+            </button>
+          ))}
+          <span className="field-label !mb-0 ml-4 mr-1">Emojis</span>
+          <button type="button" className={pill(emojis)} onClick={() => setEmojis(true)}>
+            On
+          </button>
+          <button type="button" className={pill(!emojis)} onClick={() => setEmojis(false)}>
+            Off
+          </button>
+        </div>
+
+        <button className="btn btn-primary w-full mt-6" onClick={generate} disabled={busy}>
+          {busy ? "Writing captions…" : "✨ Generate captions"}
         </button>
 
         {status === "loading" && (
@@ -218,21 +297,51 @@ export default function AiCaptionGeneratorClient() {
         <div className="mt-6">
           <p className="sec-label">Your captions — copy your favourite</p>
           {captions.map((c, i) => (
-            <div key={i} className="card p-6 mt-4">
-              <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.8 }}>{c}</p>
-              <div className="flex flex-wrap gap-3 mt-4">
-                <button className="btn btn-sm" onClick={() => copyOne(c, i)}>
-                  {copiedIdx === i ? "Copied!" : "Copy this caption"}
+            <div key={i} className="card card-hover p-6 mt-4">
+              <div className="flex items-start justify-between gap-3">
+                <span className="badge badge-red">#{i + 1}</span>
+                <span className="font-mono2 text-xs" style={{ color: "var(--muted)" }}>
+                  {c.length} characters
+                </span>
+              </div>
+              {editingIdx === i ? (
+                <textarea
+                  className="textarea mt-3"
+                  value={c}
+                  rows={3}
+                  onChange={(e) =>
+                    setCaptions(captions.map((x, j) => (j === i ? e.target.value : x)))
+                  }
+                />
+              ) : (
+                <p className="mt-3" style={{ whiteSpace: "pre-wrap", lineHeight: 1.8 }}>
+                  {c}
+                </p>
+              )}
+              <div className="flex flex-wrap gap-2 mt-4">
+                <button className="btn btn-sm btn-primary" onClick={() => copyText(c, `c${i}`)}>
+                  {copiedKey === `c${i}` ? "Copied!" : "Copy"}
+                </button>
+                {hashtagsOf(c) && (
+                  <button className="btn btn-sm" onClick={() => copyText(hashtagsOf(c), `h${i}`)}>
+                    {copiedKey === `h${i}` ? "Copied!" : "Copy hashtags only"}
+                  </button>
+                )}
+                <button className="btn btn-sm" onClick={() => setEditingIdx(editingIdx === i ? null : i)}>
+                  {editingIdx === i ? "Done editing" : "Edit"}
+                </button>
+                <button className="btn btn-sm" onClick={() => toggleFavorite(c)}>
+                  {favorites.includes(c) ? "★ Saved" : "☆ Save"}
                 </button>
               </div>
             </div>
           ))}
           <div className="flex flex-wrap gap-3 mt-5">
-            <button className="btn btn-primary" onClick={copyAll}>
-              {copiedAll ? "Copied!" : "Copy all"}
+            <button className="btn btn-primary" onClick={() => copyText(captions.join("\n\n"), "all")}>
+              {copiedKey === "all" ? "Copied!" : "Copy all"}
             </button>
             <button className="btn" onClick={generate} disabled={busy}>
-              New captions, same post
+              🔄 New captions, same post
             </button>
             <button className="btn" onClick={download}>
               Download .txt
@@ -241,6 +350,31 @@ export default function AiCaptionGeneratorClient() {
           <p className="text-xs mt-3" style={{ color: "var(--muted)" }}>
             AI captions are a first draft — read them in your own voice and check the hashtags before posting.
           </p>
+        </div>
+      )}
+
+      {favorites.length > 0 && (
+        <div className="mt-10">
+          <p className="sec-label">★ Your saved captions ({favorites.length})</p>
+          <p className="text-xs mt-1" style={{ color: "var(--muted)" }}>
+            Saved in this browser only — they stay here when you come back.
+          </p>
+          {favorites.map((f, i) => (
+            <div key={i} className="card p-5 mt-3">
+              <p style={{ whiteSpace: "pre-wrap", lineHeight: 1.8 }}>{f}</p>
+              <div className="flex flex-wrap gap-2 mt-3">
+                <button className="btn btn-sm" onClick={() => copyText(f, `f${i}`)}>
+                  {copiedKey === `f${i}` ? "Copied!" : "Copy"}
+                </button>
+                <button
+                  className="btn btn-sm"
+                  onClick={() => saveFavorites(favorites.filter((x) => x !== f))}
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
       )}
     </div>

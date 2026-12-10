@@ -15,7 +15,7 @@ const tool = toolBySlug("ai-caption-generator")!;
 export const metadata = pageMeta({
   title: "AI Caption Generator Free — Instagram, TikTok & Facebook Captions",
   description:
-    "Generate captions free with AI — describe your post, pick a platform and tone, and get ready-to-post captions with hashtags in seconds. No sign-up. Try it now!",
+    "Generate captions free with AI — Instagram, TikTok, Facebook & more, in English, Roman Urdu, Urdu or Hindi. Pick a tone, get captions with hashtags. No sign-up!",
   path: "/tools/ai-caption-generator",
   keywords: [
   "ai caption generator",
@@ -41,12 +41,12 @@ const FAQS = [
     "a": "No. This tool only reads the description you type — it never sees your image. Describe the photo clearly: who is in it, where it was taken, and the mood. If you want AI to actually look at a photo and describe what is in it, use the AI Vision Chat instead."
   },
   {
-    "q": "Why 3 or 5 captions, and why 1–2 sentences each?",
-    "a": "Those are the tool’s only options: 3 or 5 captions per run, each 1–2 sentences followed by 3–5 relevant hashtags. If none fits, press “New captions, same post” for a fresh set, or change the tone."
+    "q": "How many captions do I get, and can I save the ones I like?",
+    "a": "Choose 3, 5, or 8 captions per run, each 1–2 sentences, with no hashtags, 3–5, or 8–10 — your choice. Tap ☆ Save on any caption and it stays in your saved list in this browser for next time. You can also edit a caption in place before copying, or copy only its hashtags."
   },
   {
     "q": "Which tone should I pick?",
-    "a": "Funny for casual and personal posts; professional and polished for business posts and LinkedIn; inspirational for milestones and announcements; short & punchy — under 25 words each — for TikTok and X, where long captions get skipped. Read the result in your own voice before posting: a caption that sounds like you outperforms one that sounds like a template."
+    "a": "Funny for casual posts; professional for business and LinkedIn; inspirational for milestones; short & punchy (under 25 words) for TikTok and X; romantic, attitude, or sad/deep for personal photos; sales/promo when the post should sell; and ask-a-question when you want comments. Captions can be written in English, Roman Urdu, Urdu, or Hindi. Read the result in your own voice before posting."
   },
   {
     "q": "Should I trust the hashtags it picks?",
@@ -54,7 +54,7 @@ const FAQS = [
   },
   {
     "q": "How do captions change between platforms?",
-    "a": "The wording and hashtag style change with the platform you pick — short and punchy for TikTok, more polished for LinkedIn, conversational for Facebook and Instagram. Generate for the platform you are actually posting to."
+    "a": "The wording and hashtag style change with the platform you pick — Instagram, Facebook, TikTok, X, LinkedIn, YouTube, Pinterest, or WhatsApp Status. Short and punchy for TikTok, more polished for LinkedIn, conversational for Facebook and Instagram. Generate for the platform you are actually posting to."
   }
 ];
 
@@ -65,11 +65,11 @@ const STEPS = [
   },
   {
     "title": "Pick platform and tone",
-    "text": "Instagram, Facebook, TikTok, X, or LinkedIn; funny, professional, inspirational, or short and punchy (under 25 words each). The same description reads differently on LinkedIn than on TikTok — pick the platform you are actually posting to."
+    "text": "Eight platforms from Instagram to WhatsApp Status, nine tones from funny to sales, and four languages including Roman Urdu. The same description reads differently on LinkedIn than on TikTok — pick the platform you are actually posting to."
   },
   {
     "title": "Copy your favourite",
-    "text": "Each caption has its own copy button, so you take exactly the one you like — or copy them all, or download them as a .txt file. Press “New captions, same post” for a fresh set without retyping."
+    "text": "Each caption has its own copy button — or copy only its hashtags, edit it in place, or tap ☆ Save to keep it in this browser. Copy them all or download a .txt file, and press “New captions, same post” for a fresh set without retyping."
   }
 ];
 
@@ -256,8 +256,8 @@ export default function AiCaptionGeneratorPage() {
           About the <em>AI Caption Generator</em>
         </h2>
         <div className="card p-6 mt-6">
-          <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>You describe the post — this free AI caption generator writes the caption. Pick your platform — Instagram, Facebook, TikTok, X, or LinkedIn — and a tone — funny, professional, inspirational, or short and punchy — and get 3 or 5 captions with hashtags in seconds, with no sign-up. Creators skip the blank-box stare, and social media managers can draft a week of content in one sitting.</p>
-          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>Every caption is 1–2 sentences followed by 3–5 hashtags, and every one has its own copy button, so you take exactly the one you like — or copy them all, or download them as a .txt file. The captions are written by a free text-AI service (Pollinations), which has a daily quota per IP address: when it is spent, the generator pauses until midnight UTC. It never sees your photo, so name the details that matter in your description.</p>
+          <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>You describe the post — this free AI caption generator writes the caption. Pick your platform — Instagram, Facebook, TikTok, X, LinkedIn, YouTube, Pinterest, or WhatsApp Status — a tone from funny to romantic to sales, and a language — English, Roman Urdu, Urdu, or Hindi — and get 3, 5, or 8 captions in seconds, with no sign-up. Creators skip the blank-box stare, and social media managers can draft a week of content in one sitting.</p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>Every caption is 1–2 sentences, with no hashtags, 3–5, or 8–10 as you choose, and emojis on or off. Every caption has its own copy button, a copy-hashtags-only button, in-place editing, and a ☆ Save button that keeps favourites in this browser — or copy them all, or download them as a .txt file. The captions are written by a free text-AI service (Pollinations), which has a daily quota per IP address: when it is spent, the generator pauses until midnight UTC. It never sees your photo, so name the details that matter in your description.</p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>When NOT to use this: if you need more than a caption — a full post, a product description, or a blog intro — use the <Link href="/tools/ai-writer">AI Writer</Link> instead. And if you want AI to look at the photo itself and tell you what is in it, that is the <Link href="/tools/ai-vision-chat">AI Vision Chat</Link>, not this tool.</p>
         </div>
       </section>
@@ -277,19 +277,19 @@ export default function AiCaptionGeneratorPage() {
             <div className="card p-6">
               <h3 className="font-bold">Platforms</h3>
               <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
-                Instagram, Facebook, TikTok, X (Twitter), and LinkedIn. Wording and hashtag style change per platform — short and punchy for TikTok, more polished for LinkedIn.
+                Instagram, Facebook, TikTok, X (Twitter), LinkedIn, YouTube, Pinterest, and WhatsApp Status. Wording and hashtag style change per platform — short and punchy for TikTok, more polished for LinkedIn.
               </p>
             </div>
             <div className="card p-6">
               <h3 className="font-bold">Tones</h3>
               <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
-                Funny, professional, inspirational, or short & punchy. Short captions stay under 25 words each — built for TikTok and X, where long captions get skipped.
+                Nine tones: funny, professional, inspirational, short & punchy, romantic, attitude, sad/deep, sales/promo, and ask-a-question. Languages: English, Roman Urdu, Urdu, and Hindi. Emojis on or off.
               </p>
             </div>
             <div className="card p-6">
               <h3 className="font-bold">Output & daily limit</h3>
               <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
-                3 or 5 captions per run, each 1–2 sentences plus 3–5 hashtags. Copy one, copy all, or download a .txt file. The free AI service has a daily per-IP quota that resets at midnight UTC.
+                3, 5, or 8 captions per run, each 1–2 sentences, hashtags none / 3–5 / 8–10. Copy one, copy hashtags only, edit, save favourites in this browser, copy all, or download a .txt file. The free AI service has a daily per-IP quota that resets at midnight UTC.
               </p>
             </div>
         </div>
