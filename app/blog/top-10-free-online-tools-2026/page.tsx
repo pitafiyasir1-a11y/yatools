@@ -232,6 +232,17 @@ export default function Top10FreeOnlineTools2026Page() {
                 <strong>One-line verdict:</strong> {t.verdict}
               </p>
               <p>{t.detail}</p>
+              {t.slug === "json-formatter" && (
+                <p>
+                  AI agents rely on the same JSON checks in their daily work
+                  — this guide explains how small free tools like these fit
+                  into an agent&apos;s workflow:{" "}
+                  <a href="https://aitrendora.com/free-tools-for-ai-agents/">
+                    Free Tools for AI Agents
+                  </a>
+                  .
+                </p>
+              )}
             </div>
           ))}
 
