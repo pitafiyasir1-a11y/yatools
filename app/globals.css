@@ -7,7 +7,7 @@
   --surface2: #f1f5f9;
   --text: #0f172a;
   --text2: #475569;
-  --muted: #94a3b8;
+  --muted: #64748b;
   --line: #e2e8f0;
   --red: #e0263c;
   --red-dark: #b3122b;
@@ -28,7 +28,7 @@
   --surface2: #1e293b;
   --text: #e2e8f0;
   --text2: #94a3b8;
-  --muted: #64748b;
+  --muted: #94a3b8;
   --line: #1e293b;
   --red: #ff4a5f;
   --red-dark: #ff8a96;
@@ -110,7 +110,7 @@ a { color: inherit; }
   width: 100%;
   border: 1px solid var(--line); border-radius: 10px;
   background: var(--bg); color: var(--text);
-  padding: 11px 14px; font-size: 0.94rem;
+  padding: 11px 14px; font-size: 1rem;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .input::placeholder, .textarea::placeholder { color: var(--muted); }
@@ -131,7 +131,7 @@ a { color: inherit; }
 .badge {
   display: inline-flex; align-items: center; gap: 4px;
   font-family: var(--font-mono), "DM Mono", ui-monospace, monospace;
-  font-size: 0.64rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em;
+  font-size: 0.68rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em;
   border: 1px solid; border-radius: 100px; padding: 3px 10px; line-height: 1.4;
   white-space: nowrap;
 }
@@ -144,7 +144,7 @@ a { color: inherit; }
 .tab {
   display: inline-flex; align-items: center; gap: 6px;
   border: 1px solid var(--line); border-radius: 100px;
-  padding: 8px 16px; font-size: 0.85rem; font-weight: 600;
+  padding: 10px 16px; min-height: 44px; font-size: 0.85rem; font-weight: 600;
   background: var(--bg); color: var(--text2);
   transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
   cursor: pointer; white-space: nowrap;
@@ -193,7 +193,7 @@ a { color: inherit; }
 
 /* ============ Layout helpers ============ */
 .wrap { max-width: 1280px; margin: 0 auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); }
-.tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 16px; }
 .sec-rule { border: none; border-top: 1px solid var(--line); margin: 0; }
 
 /* Tool card icon tile */

@@ -12,6 +12,7 @@ import {
 import SectionHead from "@/components/SectionHead";
 import ToolsExplorer from "@/components/ToolsExplorer";
 import Faq from "@/components/Faq";
+import { ToolIcon } from "@/components/tool-icons";
 
 const meta = pageMeta({
   title: "YATools — 89 Free Online Tools: PDF, Image, Audio & More",
@@ -122,8 +123,8 @@ const WHY_FREE = [
     text: "API-powered tools get a free daily allowance per user. It keeps one person's heavy day from spoiling the service for everyone else.",
   },
   {
-    title: "Six tools cost nothing to run",
-    text: "The QR generator, word counter, JSON formatter, password generator, case converter, and color picker run entirely in your browser — zero server cost, zero limits.",
+    title: "Most tools cost nothing to run",
+    text: "77 of the 89 tools — QR generator, word counter, JSON formatter, PDF tools and more — run entirely in your browser. Zero server cost, zero limits, and your files never leave your device.",
   },
 ];
 
@@ -232,19 +233,19 @@ export default function HomePage() {
       <JsonLd data={faqJsonLd(FAQS)} />
 
       {/* ================= HERO ================= */}
-      <section className="wrap pt-28 pb-10 md:pt-32 md:pb-12">
+      <section className="wrap pt-24 pb-10 md:pt-28 md:pb-12">
         <div className="max-w-3xl">
           <span className="eyebrow">
             <span className="dot" aria-hidden="true" />
             Free online tools
           </span>
           <h1 className="hero-title mt-4 mb-4">
-            Free tools for <em>screenshots</em>, audio, documents &amp; everyday work.
+            Free <em>PDF, image, audio &amp; AI</em> tools — no sign-up.
           </h1>
           <p className="mb-8 max-w-xl text-lg leading-relaxed" style={{ color: "var(--text2)" }}>
-            89 genuinely free tools — capture pages, convert audio, generate images,
-            format JSON, and more. No signup, no card, and twelve of them come with a
-            free API you can call from your own apps.
+            89 genuinely free tools — merge and compress PDFs, remove image
+            backgrounds, make QR codes, turn text into speech, and more. No signup,
+            no card, and twelve of them come with a free API for your own apps.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/#tools" className="btn btn-primary no-underline">
@@ -290,9 +291,9 @@ export default function HomePage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURED_TOOLS.map((t) => (
             <Link key={t.slug} href={`/tools/${t.slug}`} className="card card-hover no-underline p-6">
-              <p className="font-mono2 mb-2 text-xs uppercase" style={{ color: "var(--red-dark)", letterSpacing: "0.08em" }}>
-                Tool
-              </p>
+              <span aria-hidden="true" className="tool-icon mb-4">
+                <ToolIcon slug={t.slug} />
+              </span>
               <h3 className="mb-2 text-xl font-bold" style={{ color: "var(--text)" }}>
                 {t.name}
               </h3>
@@ -447,7 +448,7 @@ export default function HomePage() {
       <section id="use-cases" className="wrap scroll-mt-20 pb-14">
         <hr className="sec-rule mb-10" />
         <SectionHead
-          eyebrow="Guides"
+          eyebrow="Workflows"
           title={
             <>
               Real jobs, <em>done faster</em>.
@@ -459,7 +460,7 @@ export default function HomePage() {
           {USE_CASES.map((u) => (
             <Link key={u.slug} href={`/use-cases/${u.slug}`} className="card card-hover no-underline p-6">
               <p className="font-mono2 mb-2 text-xs uppercase" style={{ color: "var(--red-dark)", letterSpacing: "0.08em" }}>
-                Guide
+                Workflow
               </p>
               <h3 className="mb-2 text-xl font-bold" style={{ color: "var(--text)" }}>
                 {u.title}
@@ -468,7 +469,7 @@ export default function HomePage() {
                 {u.description}
               </p>
               <span className="mt-4 inline-block text-sm font-semibold" style={{ color: "var(--red-dark)" }}>
-                Read the guide &rarr;
+                See the workflow &rarr;
               </span>
             </Link>
           ))}

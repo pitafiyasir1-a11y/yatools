@@ -30,14 +30,14 @@ function softwareAppJsonLd() {
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Web",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    description: "Convert case online free — switch text to UPPERCASE, lowercase, Title Case, and more. The fastest upper case to lower case and lower case to upper case converter. Instant, private. Try it free now!",
+    description: "Convert case online free — switch text to UPPERCASE, lowercase, Title Case, and more. Upper case to lower case and lower case to upper case, in one click. Instant, private. Try it free now!",
   };
 }
 
 export const metadata = pageMeta({
   title: "Convert Case Online Free — Uppercase, Lowercase, Title Case & More",
   description:
-    "Convert case online free — switch text to UPPERCASE, lowercase, Title Case, and more. The fastest upper case to lower case and lower case to upper case converter. Instant, private, no sign-up.",
+    "Convert case online free — switch text to UPPERCASE, lowercase, Title Case, and more. Upper case to lower case and lower case to upper case, in one click. Instant, private, no sign-up.",
   path: "/tools/case-converter",
   keywords: [
     "convert case",
@@ -89,7 +89,7 @@ const faqs = [
   },
   {
     q: "How do I convert lower case to upper case?",
-    a: "Paste your text and tap the UPPERCASE chip — the whole text switches to upper case at once. It is the fastest way to turn a quiet sentence into a warning label or a shouty headline back into shape.",
+    a: "Paste your text and tap the UPPERCASE chip — the whole text switches to upper case at once. It is a quick way to turn a quiet sentence into a warning label or a shouty headline back into shape.",
   },
   {
     q: "Is this convert case tool really free?",

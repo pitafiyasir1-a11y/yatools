@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
+export const metadata: Metadata = {
+  title: "Page not found",
+  robots: { index: false },
+};
+
 const POPULAR = [
-  { label: "Website Screenshot", href: "/tools/website-screenshot" },
+  { label: "Merge PDF", href: "/tools/merge-pdf" },
   { label: "Text to Speech", href: "/tools/text-to-speech" },
-  { label: "AI Image Generator", href: "/tools/ai-image-generator" },
+  { label: "Image Compressor", href: "/tools/image-compressor" },
   { label: "QR Code Generator", href: "/tools/qr-code-generator" },
   { label: "Word Counter", href: "/tools/word-counter" },
   { label: "JSON Formatter", href: "/tools/json-formatter" },

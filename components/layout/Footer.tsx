@@ -7,7 +7,7 @@ const RESOURCES = [
   { label: "Rate Limits", href: "/developers/rate-limits" },
   { label: "Error Codes", href: "/developers/errors" },
   { label: "Changelog", href: "/developers/changelog" },
-  { label: "Guides", href: "/#use-cases" },
+  { label: "Guides", href: "/blog" },
 ];
 
 const LEGAL = [
@@ -101,8 +101,8 @@ export default function Footer() {
         <div>
           <FooterLogo />
           <p className="text-sm leading-relaxed" style={{ color: "var(--text2)" }}>
-            A collection of free online tools for screenshots, audio, documents, Urdu
-            content, and developers. No signups, no cards — just tools that work.
+            89 free online tools — PDF, image, audio, AI and developer utilities.
+            No signups, no cards, no watermarks — just tools that work.
           </p>
           <p className="mt-3 text-sm" style={{ color: "var(--text2)" }}>
             Built by Yasir Abbas.
@@ -145,16 +145,13 @@ export default function Footer() {
           <p className="m-0 mb-3 text-xs font-medium uppercase" style={{ color: "var(--muted)", letterSpacing: "0.08em" }}>
             Popular searches
           </p>
-          <p className="m-0 text-sm leading-loose" style={{ color: "var(--text2)" }}>
-            {POPULAR_SEARCHES.map((s, i) => (
-              <span key={s.href}>
-                {i > 0 && <span style={{ color: "var(--muted)" }}> &middot; </span>}
-                <Link href={s.href} className="no-underline hover:underline" style={{ color: "var(--text2)" }}>
-                  {s.label}
-                </Link>
-              </span>
+          <div className="flex flex-wrap gap-2">
+            {POPULAR_SEARCHES.map((s) => (
+              <Link key={s.href} href={s.href} className="tab no-underline" style={{ fontSize: "0.8rem" }}>
+                {s.label}
+              </Link>
             ))}
-          </p>
+          </div>
         </div>
       </div>
 
