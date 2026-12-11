@@ -1,0 +1,49 @@
+{
+  "slug": "jwt-decoder-online-free",
+  "title": "JWT Decoder Online: Read a Token's Header and Payload",
+  "metaDescription": "Use a free JWT decoder online to read a token's header, payload and expiry in your browser. Nothing is uploaded, and decoding is explained honestly.",
+  "keywords": [
+    "jwt decoder online",
+    "jwt token decoder online",
+    "jwt decode tool online",
+    "jwt decoder tool",
+    "jwt base64 decode online",
+    "local jwt decode"
+  ],
+  "excerpt": "Paste a JSON Web Token and read its header, payload and expiry as plain JSON — locally in your browser, with an honest explanation of why decoding is not verifying.",
+  "date": "2026-12-11",
+  "tags": [
+    "Developer Tools",
+    "How-to"
+  ],
+  "contentMarkdown": "A JWT decoder online is the fastest way to answer a simple debugging question: what is actually inside this token? Paste a JSON Web Token into a decoder and you can read its header and payload as plain JSON in seconds — the algorithm, the claims, and, most usefully when login is failing, the expiry time. This guide shows how to decode a JWT safely, what each part means, and the one limit every developer must keep in mind: decoding a token is not the same as verifying it.\n\n![Programmer code on a computer screen](https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&q=80)\n\n## How to use a JWT decoder online\n\nYou do not need to install anything or create an account. The [free JWT decoder online](/tools/jwt-decoder) on YATools runs entirely in your browser, so the token you paste is never uploaded, stored, or sent anywhere.\n\n1. Copy the full token — all three parts, including the dots between them.\n2. Open the [JWT decoder tool](/tools/jwt-decoder) and paste the token into the box.\n3. Read the header and payload, which appear instantly as formatted JSON.\n4. Check the issued and expiry times, shown as readable dates rather than raw numbers.\n5. Look for the warning badges before you trust anything you see — an expired token or an unsigned one is flagged in plain sight.\n\nIf you have no token handy, press \"Try a sample token\" to see a real example load: a token for John Doe, signed with HS256, issued on 18 January 2018 and expired on 1 January 2025. The red \"expired\" badge appears the moment it loads, which is exactly the kind of signal you want when you are hunting an authentication bug.\n\n## What the three parts of a JWT token mean\n\nA JSON Web Token is three base64url-encoded parts joined by dots: `header.payload.signature`. A JWT token decoder online reads the first two parts for you.\n\n### The header: algorithm and type\n\nThe header is small. It usually holds `alg`, the signing algorithm such as HS256 or RS256, and `typ`, which is normally `JWT`. The algorithm matters more than it looks: if `alg` says `none`, the token is unsigned and nothing in it can be trusted. The decoder shows an \"alg none\" badge in that case, before the JSON, not buried in it.\n\n### The payload: the claims\n\nThe payload holds the claims — statements about the user and the token itself. The standard ones you will meet most often are:\n\n- `sub` — the subject, usually the user ID\n- `iss` — the issuer, the service that created the token\n- `aud` — the audience, the service the token is meant for\n- `iat` — issued at, a Unix timestamp for when the token was created\n- `exp` — expiry, a Unix timestamp for when the token stops being valid\n\nYour own app may add custom claims too, such as a role, a plan, or a tenant ID. The decoder shows every claim in the payload, including custom ones, and converts `iat` and `exp` into readable dates with \"issued\" and \"expired / not expired\" badges, so you never have to convert timestamps by hand. If you ever need to convert a timestamp yourself, a [Unix timestamp converter](/tools/unix-timestamp-converter) does that job.\n\n### The signature: shown, never checked\n\nThe third part is the signature. The decoder displays it but never verifies it, and it never asks for your secret key. That is deliberate, and the next section explains why it matters.\n\n## Decoding is not verifying — the honest limit\n\nThis is the most important sentence in this guide: anyone can read a JWT. The header and payload are only base64url-encoded, not encrypted, so decoding them proves nothing about whether the token is genuine. A token is trustworthy only if its signature checks out on the server with the secret key, and only the server holding that secret can perform that check.\n\nSo use a JWT decode tool online for reading and debugging — never as proof that a token is valid. If your question is \"is this token genuine?\", a decoder cannot answer it. If your question is \"why does my app keep rejecting this token?\", a decoder is exactly the right tool.\n\nTwo safety habits follow from this. First, never paste a real production token into any website, and never share a token publicly — whoever holds a valid token can usually act as that user until it expires. Second, prefer a decoder that works locally in your browser, like this one, over one that sends your token to a server. Decoding is simple base64url work; there is no reason for a token to leave your device. For plain base64 text that is not a JWT at all, use the [Base64 Encoder & Decoder](/tools/base64-encoder-decoder) instead, which handles any base64 value rather than expecting three dot-separated parts.\n\n## When reading a token answers the bug\n\nDecode first, guess never. A few common cases:\n\n**Login keeps failing after an hour.** Paste the token and check `exp`. If it expired twenty minutes ago, the frontend is probably not refreshing tokens, and you have found the bug in a minute instead of an afternoon.\n\n**An admin button is hidden.** Check the role claim in the payload. If the role says `user` where you expected `admin`, the problem is in how the token was issued, not in the page that hides the button.\n\n**The API says \"unauthorized\" with a fresh token.** Compare `iss` and `aud` against what the API expects. A token issued for one service or environment is often rejected by another, and the mismatch is visible the moment you decode it.\n\n**You are not sure the token is a JWT at all.** If the string does not have three dot-separated parts, it is not a JWT. The decoder expects that structure; a plain base64 value belongs in the base64 tool linked above.\n\n## A short checklist before you trust a decoded token\n\n1. Is `exp` still in the future? An expired token should be rejected no matter what else it says.\n2. Does `alg` name a real algorithm? `none` means unsigned — trust nothing in the token.\n3. Do `iss` and `aud` match the service that should accept this token?\n4. Do the custom claims (role, plan, tenant) match what the user should have?\n5. Remember the boundary: these checks tell you what the token *claims*. Only signature verification on the server tells you the claims are genuine.\n\n## Conclusion\n\nA JWT decoder online turns an unreadable token string into answers: who it claims to be, what role it carries, and when it expires. Used for debugging, with the decoding-versus-verifying limit kept firmly in mind, it is one of the quickest wins in an authentication investigation. Try the [free JWT decoder](/tools/jwt-decoder) with the sample token first, then with a test token from your own app — and keep real production tokens out of every website, including this one.",
+  "faqs": [
+    {
+      "question": "What does a JWT decoder online actually do?",
+      "answer": "It base64url-decodes the first two parts of a JSON Web Token — the header and the payload — and shows them as formatted JSON, with the issued and expiry timestamps converted to readable dates. It does not verify the signature, so it tells you what the token claims, not whether those claims are genuine."
+    },
+    {
+      "question": "Is it safe to paste a JWT into an online decoder?",
+      "answer": "Only with care. This decoder runs entirely in your browser, so the token is never uploaded, stored, or sent anywhere. Even so, never paste a real production token into any website and never share a token publicly, because whoever holds a valid token can usually act as that user until it expires."
+    },
+    {
+      "question": "Why does my decoded token show an expired badge?",
+      "answer": "The payload's exp claim is a Unix timestamp for when the token stops being valid. When that time has passed, the decoder flags the token as expired. In an app, that usually means the token needs refreshing rather than the login itself being broken."
+    },
+    {
+      "question": "What does alg none mean in a JWT header?",
+      "answer": "It means the token is unsigned — there is no signature protecting it, so anyone could have written its contents. The decoder shows an alg none badge as a warning, and nothing in such a token should be trusted."
+    },
+    {
+      "question": "Can a JWT decoder verify a token's signature?",
+      "answer": "No, and this one does not try. Verifying a signature requires the secret key, which only the server that issued the token should hold. The decoder shows the signature but never checks it and never asks for your secret."
+    }
+  ],
+  "relatedTools": [
+    "jwt-decoder",
+    "base64-encoder-decoder",
+    "json-formatter",
+    "unix-timestamp-converter"
+  ],
+  "status": "published"
+}
