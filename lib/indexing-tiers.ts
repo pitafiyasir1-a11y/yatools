@@ -63,7 +63,6 @@ export const TIER3_POST_SLUGS: ReadonlySet<string> = new Set([
   // P3 merges (2026-12-03): the 3 remove-bg / compression posts folded into
   // their survivors. The 5 PDF-to-X posts were KEPT — read them: each is a
   // distinct 800+ word guide for a different conversion, not a thin duplicate.
-  "remove-bg-shutting-down-alternative",
   "removebg-vs-free-alternatives",
   "compress-jpg-to-200kb",
 ]);
