@@ -1,0 +1,50 @@
+{
+  "slug": "qr-code-generator-free-no-expiration-no-sign-up",
+  "title": "QR Code Generator Free, No Expiration, No Sign Up",
+  "metaDescription": "Use a qr code generator free no expiration no sign up to make static QR codes for links, text and Wi-Fi. No account, no redirect — download PNG or SVG.",
+  "keywords": [
+    "qr code generator free no expiration no sign up",
+    "qr code generator free no expiration",
+    "qr code generator free no sign up",
+    "static qr code generator free",
+    "qr code generator free forever",
+    "qr code generator free no login",
+    "static qr code generator no expiration",
+    "qr code generator free with logo"
+  ],
+  "excerpt": "Make a static QR code that never expires — no sign-up, no redirect link, no account. Free in your browser, with PNG and SVG downloads for print.",
+  "date": "2026-12-12",
+  "tags": [
+    "QR Code",
+    "How-to",
+    "Free Tools"
+  ],
+  "contentMarkdown": "A **qr code generator free no expiration no sign up** is exactly what most people need before printing a menu, poster, business card, or Wi-Fi sign: a code that keeps working, without an account, a trial, or a surprise paywall later. The [free QR Code Generator](/tools/qr-code-generator) on YATools makes static QR codes in your browser for links, text, Wi-Fi, email, SMS, and phone numbers. Your content is encoded directly into the image, so there is no short link in the middle and nothing stored on a server to expire.\n\nThis guide explains why some free QR codes expire, how to make one that does not, and how to print it so phones can scan it.\n\n## Why some free QR codes expire\n\nMany QR services create **dynamic** codes. The printed square does not contain your real link. It contains a short redirect link owned by that service, and the service forwards scanners to your page. That design lets you edit the destination later and count scans, but it also means the code depends on your account and their server. If a free trial ends, a plan is cancelled, or the redirect is switched off, the printed code can stop working even though the paper is still perfect.\n\nA **static** QR code works differently. Your URL, text, or Wi-Fi details are written into the pattern itself. A phone reads the content straight from the image, with no account lookup and no redirect. That is why a static qr code generator free no expiration is the safer choice for anything printed: menus, packaging, shop signs, classroom posters, and business cards.\n\nThe trade-off is honest and simple: because the destination is baked into the image, you cannot change where a printed static code points. If the link changes, you make a new code and reprint. For a stable link, that is a small price for a code with no expiry date.\n\n## How to use a qr code generator free no sign up\n\nYou do not need to register, install an app, or upload your content anywhere. Everything runs in your browser.\n\n1. Open the [free QR Code Generator](/tools/qr-code-generator).\n2. Choose the content type: **Text / URL**, **Wi-Fi**, **Email**, **SMS**, or **Phone**.\n3. Type or paste your content. For a link, paste the full address, including `https://`, so phones open it as a website instead of treating it as plain text.\n4. Watch the live preview. The code updates as you type, so check that the content shown is exactly what you meant to share.\n5. Pick a style if you want one: square, rounded, or dot modules, corner-eye shapes, and custom colours. Keep strong contrast — dark code on a light background scans far more reliably than light on dark.\n6. Add a centre logo only if you need one. It is auto-sized to at most 20% of the code, and error correction rises to at least Medium (15%) to keep the code readable. Note that SVG exports do not carry the logo, so download PNG if you added one.\n7. Download the file. PNG at 512, 1024, or 2048 px suits screens and most printing; SVG is a vector file that scales cleanly for large posters and professional print.\n8. Test-scan the downloaded code with your phone before you print a batch or share it widely.\n\nFor Wi-Fi, guests scan once and join without typing a long password — see our guide on [QR codes for Wi-Fi](/blog/qr-code-generator-for-wifi).\n\n## Static vs dynamic: which one should you choose?\n\n| Question | Static QR code | Dynamic QR code |\n|---|---|---|\n| Does it expire? | No — content is in the image | It can, if the redirect service or plan ends |\n| Can you edit the destination later? | No — reprint to change it | Yes, through the service dashboard |\n| Scan tracking? | No built-in counts | Usually yes |\n| Account needed? | No | Usually yes |\n| Best for | Print, menus, cards, Wi-Fi signs | Campaigns you plan to retarget |\n\nIf you are printing once and want the code to keep working, static wins. If you need to change destinations every week or measure every scan, a dynamic service may be worth paying for — just go in knowing the printed code depends on that subscription staying alive.\n\n## How to print a QR code that scans first time\n\nA code that never expires is still useless if phones cannot read it. A few practical rules prevent most failures:\n\n- **Keep the quiet zone.** Leave a clear white margin around the code — four modules is the standard scanners expect. Do not crop tight to the pattern or place text inside the margin.\n- **Mind the size.** For a table tent or flyer read at arm's length, print at least about 2 x 2 cm. For a poster scanned from further away, go bigger and download the 2048 px PNG or the SVG.\n- **Use strong contrast.** Black or another dark colour on white is safest. Pale colours, gradients, and inverted light-on-dark codes fail on many cameras.\n- **Choose error correction wisely.** Low (7%) suits clean screens; Medium (15%) is a good default for print; Quartile (25%) or High (30%) helps when a logo covers the centre or the print may get scuffed. Higher correction also means the code holds less content, so very long text may need a lower level.\n- **Test before the print run.** Scan the final printed proof, not just the screen preview, with more than one phone if you can. Glossy paper and low light are where weak codes get found out.\n\nTo read a code instead of making one, use the [QR Scanner](/tools/qr-scanner).\n\n## Common mistakes that make a \"free forever\" code fail\n\nThe code itself does not expire, but the thing it points to can still break. Check these before printing:\n\n- **A link that later moves.** If you redesign your website and the page address changes, old printed codes will land on a dead page. Use a stable address you control, and keep it alive.\n- **A typo in the URL.** The preview shows your content — read it character by character, then test-scan.\n- **Too much text.** A QR code holds a limited number of bytes. Long paragraphs make a dense pattern that is harder to scan, especially printed small. Link to a page instead of encoding a whole document.\n- **Styling over substance.** Dots, rounded corners, and colours are fine on modern phones when contrast stays strong, but every decoration is a small risk. For important print, plain and bold beats pretty and fragile.\n\n## Conclusion\n\nIf you searched for a qr code generator free no expiration no sign up, the answer is a static code: your content lives in the image, so there is no account, no redirect, and no expiry date to worry about. Make yours with the [free QR Code Generator](/tools/qr-code-generator), download a high-resolution PNG or SVG, test-scan it once, and print with confidence.",
+  "faqs": [
+    {
+      "q": "Do static QR codes really never expire?",
+      "a": "Yes. A static QR code has your content encoded directly in the image, with no redirect link or account behind it, so there is nothing to expire. It keeps working as long as the printed code is readable and, for a link, the destination page stays online."
+    },
+    {
+      "q": "Why do some free QR codes stop working?",
+      "a": "Those are usually dynamic codes: the square points to a short redirect link owned by the QR service. If a trial ends, a plan is cancelled, or the redirect is switched off, the printed code stops working even though the image itself is unchanged."
+    },
+    {
+      "q": "Can I change where my QR code points after printing?",
+      "a": "Not with a static code — the destination is baked into the image, so changing it means making a new code and reprinting. If you need to edit destinations often, you would need a dynamic QR service, knowing the code then depends on that account staying active."
+    },
+    {
+      "q": "What file should I download for printing?",
+      "a": "For posters and professional print, download the SVG vector file, which scales without losing sharpness. For everyday use, a 1024 px or 2048 px PNG is plenty. If you added a centre logo, download PNG, because SVG exports do not carry the logo."
+    },
+    {
+      "q": "Is my Wi-Fi password uploaded when I make a Wi-Fi QR code?",
+      "a": "No. The generator runs entirely in your browser, so your text, URLs, and Wi-Fi passwords are never uploaded or stored anywhere. The password is encoded into the code image on your own device."
+    }
+  ],
+  "relatedTools": [
+    "qr-code-generator",
+    "qr-scanner"
+  ],
+  "status": "published"
+}
