@@ -129,7 +129,7 @@ export default function RegexTesterClient() {
           </p>
           <div
             className="card"
-            style={{ padding: 16, fontFamily: "var(--font-mono, 'DM Mono', monospace)", fontSize: "0.9rem", lineHeight: 1.7, whiteSpace: "pre-wrap", wordBreak: "break-word", background: "var(--paper2, #efe7d6)" }}
+            style={{ padding: 16, fontFamily: "var(--font-mono, 'DM Mono', monospace)", fontSize: "0.9rem", lineHeight: 1.7, whiteSpace: "pre-wrap", wordBreak: "break-word", background: "var(--surface2)", color: "var(--text)" }}
           >
             {result.segments.map((s, i) =>
               s.match ? (
@@ -154,7 +154,7 @@ export default function RegexTesterClient() {
                     {m.groups.length > 0 && (
                       <div style={{ marginTop: 6, fontSize: "0.82rem", color: "var(--text2)" }}>
                         Groups: {m.groups.map((g, gi) => (
-                          <code key={gi} style={{ fontFamily: "var(--font-mono, 'DM Mono', monospace)", background: "var(--paper2, #efe7d6)", padding: "1px 6px", borderRadius: 4, marginRight: 4 }}>
+                          <code key={gi} style={{ fontFamily: "var(--font-mono, 'DM Mono', monospace)", background: "var(--surface2)", color: "var(--text)", padding: "1px 6px", borderRadius: 4, marginRight: 4 }}>
                             ${gi + 1} = {g === undefined ? "undefined" : JSON.stringify(g)}
                           </code>
                         ))}
