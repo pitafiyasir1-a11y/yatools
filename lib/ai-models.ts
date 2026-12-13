@@ -372,7 +372,7 @@ export async function runAi(rawPrompt: string, opts: { model?: string; kind?: "c
   const isCode = opts.kind === "code";
   const simple = !isCode && rawPrompt.length <= 1500
     && !/essay|article|blog|story|\b\d{3,}\s*words|detailed|complete code/i.test(rawPrompt);
-  const base = { maxTokens: isCode ? 8000 : simple ? 1000 : 4000, totalMs: isCode ? 110_000 : simple ? 60_000 : 90_000 };
+  const base = { maxTokens: isCode ? 4000 : simple ? 1000 : 4000, totalMs: isCode ? 110_000 : simple ? 60_000 : 90_000 };
   const { models, backup } = modelsFast(); // instant, no list-fetch wait
   for (const m of backup) BACKUP_MODELS.add(m.label);
   const usable = (m: AiModel) => (breaker.get(m.id) || 0) <= Date.now();
