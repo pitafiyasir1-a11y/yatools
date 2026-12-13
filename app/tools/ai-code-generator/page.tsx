@@ -15,7 +15,7 @@ const tool = toolBySlug("ai-code-generator")!;
 export const metadata = pageMeta({
   title: "AI Code Generator Free No Sign-Up — Write Python, JavaScript & HTML Code",
   description:
-    "AI code generator free, no sign-up — describe what you need in plain words and get working Python, JavaScript, HTML, SQL, or Java code. No account, no login. Try it now!",
+    "AI code generator free, no sign-up — describe what you need in plain words and get working Python, JavaScript, HTML, SQL, Java and 11 more languages, streamed live. No account, no login. Try it now!",
   path: "/tools/ai-code-generator",
   keywords: [
   "ai code generator free no sign up",
@@ -36,7 +36,7 @@ const FAQS = [
   },
   {
     "q": "What should I include in the task description?",
-    "a": "The inputs, the expected output, and the edge cases. “A function that checks if a string is a palindrome” works; adding “ignore spaces and capital letters, return true or false” works better. The box allows up to 1,000 characters."
+    "a": "The inputs, the expected output, and the edge cases. “A function that checks if a string is a palindrome” works; adding “ignore spaces and capital letters, return true or false” works better. The box allows up to 8,000 characters, and code streams in live as it is generated."
   },
   {
     "q": "Can it build a whole app?",
@@ -48,7 +48,7 @@ const FAQS = [
   },
   {
     "q": "Why does the result have no explanation?",
-    "a": "By design: the tool asks the model for only the code with one short comment at the top, and strips any markdown fences the model adds anyway. If you need an explanation of what the code does, paste it into the AI Chatbot and ask."
+    "a": "By design: the tool asks the model for only the code with one short comment at the top, and strips any markdown fences the model adds anyway. Press the Explain code button under any result for a plain-English explanation, or Fix / improve to get a corrected version."
   },
   {
     "q": "What if the result is empty or an error appears?",
@@ -56,18 +56,18 @@ const FAQS = [
   },
   {
     "q": "Does it work for SQL and HTML too?",
-    "a": "Yes — SQL and HTML/CSS are first-class choices alongside Python, JavaScript, and Java. Describe the tables for SQL (“total sales by city, highest first”) or the layout for HTML (“a login form with email and password fields”), and the model returns the matching code."
+    "a": "Yes — 16 languages are supported, including SQL, HTML/CSS, TypeScript, React, PHP, C++, Go and Rust alongside Python, JavaScript, and Java. Describe the tables for SQL (“total sales by city, highest first”) or the layout for HTML (“a login form with email and password fields”), and the model returns the matching code."
   }
 ];
 
 const STEPS = [
   {
     "title": "Describe the task",
-    "text": "Plain words work — “a function that checks if a string is a palindrome”. The task box allows up to 1,000 characters; include the inputs, the expected output, and any edge cases."
+    "text": "Plain words work — “a function that checks if a string is a palindrome”. The task box allows up to 8,000 characters; include the inputs, the expected output, and any edge cases."
   },
   {
     "title": "Pick a language",
-    "text": "Python, JavaScript, HTML/CSS, SQL, or Java. The model returns only the code with one short comment at the top — no explanation, no markdown fences."
+    "text": "16 languages including Python, JavaScript, TypeScript, HTML/CSS, React, SQL, Java, PHP, C++, Go and Rust. Code streams in live, complete and runnable, with comments you can turn off."
   },
   {
     "title": "Copy and test",
@@ -235,7 +235,7 @@ export default function AiCodeGeneratorPage() {
         <h1 className="hero-title mt-5">
           AI Code Generator <em>Free</em>
         </h1>
-        <p className="sec-sub mx-auto mt-4">AI code generator free, no sign-up: describe what you need in plain words and get working Python, JavaScript, HTML/CSS, SQL, or Java code.</p>
+        <p className="sec-sub mx-auto mt-4">AI code generator free, no sign-up: describe what you need in plain words and get working code in 16 languages — Python, JavaScript, TypeScript, HTML/CSS, React, SQL, Java, PHP, C++, Go, Rust and more — streamed live as it generates.</p>
       </header>
 
       <section aria-label="AI Code Generator tool">
@@ -255,10 +255,10 @@ export default function AiCodeGeneratorPage() {
         </h2>
         <div className="card p-6 mt-6">
           <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            You know what you want the code to do — this free AI code generator writes it for you. Describe the task in plain words, pick a language (Python, JavaScript, HTML/CSS, SQL, or Java), and get working code back in seconds, with no sign-up. Beginners get unstuck on homework, developers scaffold boilerplate fast, and non-programmers build small utilities without learning to code first.
+            You know what you want the code to do — this free AI code generator writes it for you. Describe the task in plain words, pick from 16 languages, and watch complete working code stream in live, with no sign-up. Beginners get unstuck on homework, developers scaffold boilerplate fast, and non-programmers build small utilities without learning to code first.
           </p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            The generator returns only the code with a short comment — no explanation to wade through — and strips any markdown fences the model adds. But AI code can contain bugs, security holes, or outdated patterns, so always read it and test it before using it, and never run code you do not understand on important data. It writes functions and snippets, not whole applications, and it runs on a free shared text model with per-IP daily limits, so a busy hour can mean a failed generation — wait a minute and try again.
+            The generator streams only the code, with line numbers and syntax colours, and strips any markdown fences the model adds. Copy it, download it as a file, ask it to explain or fix/improve the code, or switch language and regenerate without refreshing — your previous result is never lost if a generation fails, because backup routes retry automatically. But AI code can contain bugs, security holes, or outdated patterns, so always read it and test it before using it, and never run code you do not understand on important data. It writes functions and snippets, not whole applications, and it runs on a free shared text model with per-IP daily limits, so a busy hour can mean a failed generation — wait a minute and try again.
           </p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
             When not to use this: when the code touches money, passwords, or production data — payment handling, authentication, database migrations — a snippet you haven't reviewed is a liability, not a shortcut. Write those paths yourself or have a human review every line. For understanding code you already have, the <a href="/tools/ai-chatbot">AI Chatbot</a> explains it line by line, and for testing a generated pattern, the <a href="/tools/regex-tester">Regex Tester</a> runs it safely first.
@@ -275,19 +275,19 @@ export default function AiCodeGeneratorPage() {
           <div className="card p-6">
             <h3 className="font-bold">Languages</h3>
             <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
-              Five languages: Python, JavaScript, HTML/CSS, SQL, and Java
+              16 languages: Python, JavaScript, TypeScript, HTML/CSS, React, SQL, Java, PHP, C++, C#, Go, Rust, Ruby, Kotlin, Swift, Bash
             </p>
           </div>
           <div className="card p-6">
             <h3 className="font-bold">Input</h3>
             <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
-              Task description up to 1,000 characters in plain words — inputs, expected output, and edge cases included
+              Task description up to 8,000 characters in plain words — inputs, expected output, and edge cases included
             </p>
           </div>
           <div className="card p-6">
             <h3 className="font-bold">Output</h3>
             <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
-              Code only, with one short comment at the top — explanation and markdown fences are stripped before you see it
+              Complete runnable code streamed live with line numbers — copy, download as a file, explain, or fix/improve
             </p>
           </div>
           <div className="card p-6">
