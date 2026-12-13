@@ -1,4 +1,5 @@
 "use client";
+import AiModelSelect from "@/lib/AiModelSelect";
 
 import { useEffect, useState } from "react";
 
@@ -80,6 +81,7 @@ function hashtagsOf(text: string): string {
 
 export default function AiCaptionGeneratorClient() {
   const [topic, setTopic] = useState("");
+  const [aiModel, setAiModel] = useState("auto");
   const [platform, setPlatform] = useState("Instagram");
   const [tone, setTone] = useState("funny");
   const [language, setLanguage] = useState(LANGUAGES[0].value);
@@ -164,7 +166,7 @@ export default function AiCaptionGeneratorClient() {
           const res = await fetch("/api/v1/captions", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ prompt }),
+            body: JSON.stringify({ prompt, model: aiModel }),
           });
           if (!res.ok) return res;
           const json = (await res.json()) as { data?: { text?: string } };
@@ -346,6 +348,7 @@ export default function AiCaptionGeneratorClient() {
           </button>
         </div>
 
+        <AiModelSelect id="caption-model" value={aiModel} onChange={setAiModel} />
         <button className="btn btn-primary w-full mt-6" onClick={generate} disabled={busy}>
           {busy ? "Writing captions…" : "✨ Generate captions"}
         </button>

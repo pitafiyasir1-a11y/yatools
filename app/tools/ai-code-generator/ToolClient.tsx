@@ -93,7 +93,7 @@ export default function AiCodeGeneratorClient() {
   const [expanded, setExpanded] = useState(false);
   const [wrap, setWrap] = useState(true);
   const [model, setModel] = useState("auto");
-  const [models, setModels] = useState<{ id: string; label: string; provider: string; pricePerRequest: number | null; free: boolean }[]>([]);
+  const [models, setModels] = useState<{ id: string; label: string; provider: string; pricePerRequest: number | null; free: boolean; priceLabel?: string; tokenPrice?: { input: number; output: number } }[]>([]);
   const [modelNote, setModelNote] = useState("");
   const [turns, setTurns] = useState<{ role: string; text: string }[]>([]);
   const [followUp, setFollowUp] = useState("");
@@ -264,7 +264,7 @@ export default function AiCodeGeneratorClient() {
             <option value="auto">Auto — recommended (cheapest free model)</option>
             {models.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.label} · {m.provider} · {m.free ? "FREE" : m.pricePerRequest !== null ? m.pricePerRequest + " credits/request" : "price unknown"}
+                {m.label} · {m.provider} · {m.priceLabel || (m.free ? "FREE" : m.tokenPrice ? `in ${m.tokenPrice.input} / out ${m.tokenPrice.output} credits per 1M tokens` : m.pricePerRequest !== null ? m.pricePerRequest + " credits/request" : "price unknown")}
               </option>
             ))}
           </select>
