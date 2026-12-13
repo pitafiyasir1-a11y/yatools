@@ -407,7 +407,8 @@ async function autoRun(order: AiModel[], prompt: string,
   base: { maxTokens: number; totalMs: number }, isCode: boolean, onChunk: (t: string) => void):
   Promise<{ text: string; model: string }> {
   const usable = order.filter((m) => (breaker.get(m.id) || 0) <= Date.now());
-  const racers = usable.filter((m) => m.free && (!isCode || m.coding)).slice(0, 3);
+  const free = usable.filter((m) => m.free);
+  const racers = [...free.filter((m) => !isCode || m.coding), ...free.filter((m) => isCode && !m.coding)].slice(0, 3);
   let lastErr: unknown = null;
   if (racers.length > 1) {
     const r = await raceFree(racers, prompt, { ...base, firstTokenMs: 10_000 }, onChunk);
