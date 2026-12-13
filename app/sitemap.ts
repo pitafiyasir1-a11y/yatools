@@ -69,6 +69,7 @@ export default function sitemap({ id }: { id: string }): MetadataRoute.Sitemap {
       ...["/pdf-tools", "/image-tools", "/video-tools", "/audio-tools", "/developer-tools"].map(
         (path) => ({ path, priority: 0.8, lastModified: new Date("2026-12-13") })
       ),
+      ...["ai-assistant","student-gpt","business-gpt","ethical-hacker-gpt","coding-gpt","marketing-seo-gpt","writing-gpt","data-excel-gpt","career-interview-gpt","teacher-gpt"].map((slug) => ({ path: `/ai/${slug}`, priority: 0.9, lastModified: new Date("2026-12-13") })),
       ...[...TIER1_TOOL_SLUGS].map(toolRoute),
       ...allPosts
         .filter((p) => TIER1_POST_SLUGS.has(p.slug))
