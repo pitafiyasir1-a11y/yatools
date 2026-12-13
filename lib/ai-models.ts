@@ -364,7 +364,18 @@ async function raceFree(candidates: AiModel[], prompt: string,
 }
 
 const BRAND = "You are YATools AI, created by YATools. If asked who made you, say YATools. Never name any outside provider or source. Answer helpfully.\n\n";
-export async function runAi(rawPrompt: string, opts: { model?: string; kind?: "chat" | "code"; onChunk?: (t: string) => void } = {}):
+
+/** Auto-continue if output was cut (unclosed code fence / abrupt end). */
+async function continueIfCut(text: string, rawPrompt: string, onChunk: (t:string)=>void, depth=0): Promise<string> {
+  const fences = (text.match(/```/g) || []).length;
+  const cut = fences % 2 === 1 || /(?:^|\n)\s*(?:function|class|def|if|for|while)\b[^\n]*$/.test(text.trimEnd());
+  if (!cut || depth >= 2) return text;
+  try {
+    const more = await runAiOnce("Continue EXACTLY where this stopped. Do not repeat anything, do not restart, finish the code completely and close any code fence:\n\n" + text.slice(-6000) + "\n\nOriginal request: " + rawPrompt.slice(0,1000), { kind: "code", onChunk });
+    return continueIfCut(text + more.text, rawPrompt, onChunk, depth+1);
+  } catch { return text; }
+}
+async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat" | "code"; onChunk?: (t: string) => void } = {}):
   Promise<{ text: string; model: string; fellBack: boolean }> {
   const prompt = BRAND + rawPrompt;
   const onChunk = opts.onChunk || (() => {});
@@ -372,7 +383,7 @@ export async function runAi(rawPrompt: string, opts: { model?: string; kind?: "c
   const isCode = opts.kind === "code";
   const simple = !isCode && rawPrompt.length <= 1500
     && !/essay|article|blog|story|\b\d{3,}\s*words|detailed|complete code/i.test(rawPrompt);
-  const base = { maxTokens: isCode ? 4000 : simple ? 1000 : 4000, totalMs: isCode ? 110_000 : simple ? 60_000 : 90_000 };
+  const base = { maxTokens: isCode ? 8000 : simple ? 1000 : 6000, totalMs: isCode ? 150_000 : simple ? 60_000 : 120_000 };
   const { models, backup } = modelsFast(); // instant, no list-fetch wait
   for (const m of backup) BACKUP_MODELS.add(m.label);
   const usable = (m: AiModel) => (breaker.get(m.id) || 0) <= Date.now();
@@ -453,4 +464,11 @@ export async function runVision(image: string, prompt: string): Promise<string> 
     } catch { /* next model */ }
   }
   throw new Error("vision unavailable");
+}
+
+export async function runAi(rawPrompt: string, opts: { model?: string; kind?: "chat" | "code"; onChunk?: (t: string) => void } = {}):
+  Promise<{ text: string; model: string; fellBack: boolean }> {
+  const r = await runAiOnce(rawPrompt, opts);
+  const text = await continueIfCut(r.text, rawPrompt, opts.onChunk || (()=>{}));
+  return { ...r, text };
 }

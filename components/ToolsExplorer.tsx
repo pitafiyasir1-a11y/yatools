@@ -92,7 +92,7 @@ export default function ToolsExplorer({ tools }: { tools: ToolDef[] }) {
                 setActive(null);
               }}
             >
-              Show all 85 tools
+              Show all {tools.length} tools
             </button>
           )}
         </div>

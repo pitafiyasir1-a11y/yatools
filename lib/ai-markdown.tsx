@@ -1,13 +1,71 @@
 "use client";
 /** Minimal safe markdown renderer for AI answers: headings, bold,
  * inline code, lists, paragraphs. No raw ** / ### shown to users. */
-import React from "react";
+import React, { useState } from "react";
 function renderInline(text: string) {
   return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
     if (part.startsWith("`") && part.endsWith("`")) return <code key={i} style={{ background: "var(--surface2, rgba(127,127,127,.15))", padding: "1px 5px", borderRadius: 4, fontSize: "0.92em" }}>{part.slice(1, -1)}</code>;
     return part;
   });
+}
+
+function CodeBlock({ code, lang, ext }: { code: string; lang: string; ext: string }) {
+  const [run, setRun] = useState(false); const [out, setOut] = useState("");
+  const runnable = ["html","javascript","js","typescript","ts","css","python","py","sql","lua"].includes(lang.toLowerCase());
+  const srcDoc = lang.toLowerCase()==="html" ? code : lang.toLowerCase()==="css" ? `<style>${code}</style><p>CSS preview</p>` : `<script>${code.replace(/<\/script>/g,"<\\/script>")}<\/script>`;
+  async function runPython() {
+    setRun(true); setOut("Loading Python…");
+    try {
+      const w = window as any;
+      if (!w.loadPyodide) await new Promise<void>((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";s.onload=()=>res();s.onerror=()=>rej(new Error("load"));document.head.appendChild(s);});
+      if (!w.__py) w.__py = await w.loadPyodide();
+      let buf=""; w.__py.setStdout({batched:(s:string)=>{buf+=s+"\n";}}); w.__py.setStderr({batched:(s:string)=>{buf+=s+"\n";}});
+      await w.__py.runPythonAsync(code); setOut(buf || "(ran, no output)");
+    } catch(e:any){ setOut("Error: "+(e?.message||e)); }
+  }
+
+  async function loadScript(src:string){const w=window as any; if(document.querySelector(`script[src="${src}"]`)) return; await new Promise<void>((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=()=>res();s.onerror=()=>rej(new Error("load failed"));document.head.appendChild(s);});}
+  async function runCode(){
+    const L=lang.toLowerCase();
+    if(["html","css","javascript","js"].includes(L)){setRun(!run);return;}
+    setRun(true); setOut("Loading runtime…");
+    try{
+      if(L==="python"||L==="py"){await runPython();return;}
+      if(L==="typescript"||L==="ts"){
+        await loadScript("https://cdn.jsdelivr.net/npm/@babel/standalone@7/babel.min.js");
+        const js=(window as any).Babel.transform(code,{presets:["typescript"],filename:"code.ts"}).code;
+        const logs:string[]=[]; const fn=new Function("console",js); fn({log:(...a:any[])=>logs.push(a.join(" "))});
+        setOut(logs.join("\n")||"(ran, no output)"); return;
+      }
+      if(L==="sql"){
+        await loadScript("https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js");
+        const SQL=await (window as any).initSqlJs({locateFile:(f:string)=>`https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/${f}`});
+        const db=new SQL.Database(); const res=db.exec(code);
+        setOut(res.length?res.map((r:any)=>r.columns.join(" | ")+"\n"+r.values.map((v:any[])=>v.join(" | ")).join("\n")).join("\n\n"):"(ran, no rows)"); return;
+      }
+      if(L==="lua"){
+        await loadScript("https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js");
+        const logs:string[]=[]; const w=window as any;
+        // fengari-web runs script tags; use its lua API if present
+        if(w.fengari?.load){ const fn=w.fengari.load(code); const r=fn(); setOut(String(r??"(ran)")); }
+        else setOut("Lua runtime loaded; use Copy/Download if output unavailable.");
+        return;
+      }
+    }catch(e:any){setOut("Error: "+(e?.message||e));}
+  }
+  return (<div style={{margin:"10px 0",border:"2px solid var(--line)",borderRadius:10,overflow:"hidden"}}>
+    <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",padding:"6px 10px",background:"var(--surface2,rgba(127,127,127,.12))"}}>
+      <span style={{fontSize:12,fontWeight:700}}>{lang}</span><span style={{flex:1}}/>
+      {runnable && <button className="btn btn-primary" style={{minHeight:36,fontSize:13}} onClick={()=>runCode()}>{run?"Hide":"▶ Run"}</button>}
+      <button className="btn" style={{minHeight:36,fontSize:13}} onClick={()=>navigator.clipboard?.writeText(code)}>Copy code</button>
+      <button className="btn" style={{minHeight:36,fontSize:13}} onClick={()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([code],{type:"text/plain"}));a.download=`yatools-code.${ext}`;a.click();}}>Download</button>
+    </div>
+    <pre style={{margin:0,padding:12,overflowX:"auto",fontSize:13,lineHeight:1.55}}><code>{code}</code></pre>
+    {run && ["html","css","javascript","js"].includes(lang.toLowerCase()) && <iframe title="Code preview" sandbox="allow-scripts" srcDoc={srcDoc} style={{width:"100%",height:420,border:0,background:"#fff"}} />}
+    {run && !["html","css","javascript","js"].includes(lang.toLowerCase()) && <pre style={{margin:0,padding:12,background:"#111",color:"#0f0",overflowX:"auto",fontSize:13}}>{out}</pre>}
+    {!runnable && <p style={{margin:0,padding:"6px 10px",fontSize:12}}>Run in browser: HTML/CSS/JS/TypeScript/Python/SQL/Lua. This language (e.g. Java/C++/PHP/Ruby/Go/Rust): copy or download to run — no fake compile.</p>}
+  </div>);
 }
 export function AiMarkdown({ text }: { text: string }) {
   const blocks: React.ReactNode[] = []; let list: string[] = []; let k = 0;
@@ -22,14 +80,7 @@ export function AiMarkdown({ text }: { text: string }) {
   for (const seg of segments) {
    if (seg.code !== undefined) { flush(); const code = seg.code; const lang = seg.lang || "txt";
      const ext = ({python:"py",javascript:"js",typescript:"ts",html:"html",css:"css",bash:"sh",sh:"sh",java:"java",php:"php",sql:"sql",json:"json"} as Record<string,string>)[lang] || "txt";
-     blocks.push(<div key={k++} style={{margin:"10px 0",border:"2px solid var(--line)",borderRadius:10,overflow:"hidden"}}>
-       <div style={{display:"flex",gap:8,alignItems:"center",padding:"6px 10px",background:"var(--surface2,rgba(127,127,127,.12))"}}>
-         <span style={{fontSize:12,fontWeight:700}}>{lang}</span><span style={{flex:1}}/>
-         <button className="btn" style={{minHeight:36,fontSize:13}} onClick={()=>navigator.clipboard?.writeText(code)}>Copy code</button>
-         <button className="btn" style={{minHeight:36,fontSize:13}} onClick={()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([code],{type:"text/plain"}));a.download=`yatools-code.${ext}`;a.click();}}>Download</button>
-       </div>
-       <pre style={{margin:0,padding:12,overflowX:"auto",fontSize:13,lineHeight:1.55}}><code>{code}</code></pre></div>);
-     continue; }
+     blocks.push(<CodeBlock key={k++} code={code} lang={lang} ext={ext} />); continue; }
    for (const raw of (seg.text || "").split("\n")) {
     const line = raw.trim();
     if (!line) { flush(); continue; }

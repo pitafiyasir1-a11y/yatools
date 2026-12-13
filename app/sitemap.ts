@@ -71,6 +71,7 @@ export default function sitemap({ id }: { id: string }): MetadataRoute.Sitemap {
         (path) => ({ path, priority: 0.8 })
       ),
       ...[...TIER1_TOOL_SLUGS].map(toolRoute),
+      ...AI_PERSONAS.map((p) => ({ path: `/ai/${p.slug}`, priority: 0.9, lastModified: new Date("2026-12-13") })),
       ...allPosts
         .filter((p) => TIER1_POST_SLUGS.has(p.slug))
         .map((p) => postRoute(p.slug, p.date)),
@@ -80,7 +81,6 @@ export default function sitemap({ id }: { id: string }): MetadataRoute.Sitemap {
       ...TOOLS.filter(
         (t) => !TIER1_TOOL_SLUGS.has(t.slug) && !TIER3_TOOL_SLUGS.has(t.slug)
       ).map((t) => toolRoute(t.slug)),
-      ...AI_PERSONAS.map((p) => ({ path: `/ai/${p.slug}`, priority: 0.8, lastModified: new Date("2026-12-13") })),
     ];
   } else {
     // guides: Tier-2 posts + static pages

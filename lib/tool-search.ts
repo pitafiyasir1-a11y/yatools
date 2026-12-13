@@ -1,4 +1,5 @@
-import { TOOLS, topToolRank, type ToolDef } from "./site";
+import { topToolRank, type ToolDef } from "./site";
+import { ALL_TOOLS } from "./all-tools";
 
 /* Extra search terms per tool, so visitors find tools even when they use
    different words than the tool's name — e.g. "insta downloader" finds the
@@ -114,7 +115,7 @@ let index: IndexedTool[] | null = null;
 
 function getIndex(): IndexedTool[] {
   if (!index) {
-    index = TOOLS.map((tool) => ({
+    index = ALL_TOOLS.map((tool) => ({
       tool,
       name: normalize(tool.name),
       keyword: normalize(tool.keyword),

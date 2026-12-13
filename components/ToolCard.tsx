@@ -6,12 +6,12 @@ import { ToolIcon } from "./tool-icons";
 export default function ToolCard({ tool }: { tool: ToolDef }) {
   return (
     <Link
-      href={`/tools/${tool.slug}`}
+      href={tool.href ?? `/tools/${tool.slug}`}
       className="card card-hover flex flex-col gap-3 p-5 no-underline"
     >
       <div className="flex items-start justify-between gap-3">
         <span aria-hidden="true" className="tool-icon">
-          <ToolIcon slug={tool.slug} />
+          <ToolIcon slug={tool.href ? "ai-chatbot" : tool.slug} />
         </span>
         <span className={`badge badge-${tool.badgeColor}`}>{tool.badge}</span>
       </div>
@@ -25,7 +25,7 @@ export default function ToolCard({ tool }: { tool: ToolDef }) {
       </div>
       <div className="mt-auto flex items-center justify-between pt-1">
         <span className="font-mono2 text-xs" style={{ color: "var(--muted)" }}>
-          {tool.api ?? "100% in-browser"}
+          {tool.href ? "Free AI GPT" : tool.api ?? "100% in-browser"}
         </span>
         <span aria-hidden="true" className="text-base font-semibold" style={{ color: "var(--red)" }}>
           &rarr;
