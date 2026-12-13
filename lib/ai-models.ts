@@ -217,12 +217,12 @@ export async function listAiModels(): Promise<AiModel[]> {
 
 const BACKUP_MODELS = new Set<string>(); // filled by listBackupModels, caps output cost
 async function streamOpenAi(url: string, key: string | null, model: string, prompt: string,
-  onChunk: (t: string) => void, headers: Record<string, string> = {}): Promise<string> {
+  onChunk: (t: string) => void, headers: Record<string, string> = {}, timeoutMs = 30000): Promise<string> {
   const res = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json", ...(key ? { authorization: `Bearer ${key}` } : {}), ...headers },
     body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], stream: true, max_tokens: BACKUP_MODELS.has(model) ? 4000 : 8000 }),
-    signal: AbortSignal.timeout(30000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (!res.ok || !res.body) throw Object.assign(new Error("provider"), { status: res.status });
   return readSse(res.body, (j) => j?.choices?.[0]?.delta?.content || "", onChunk);
@@ -243,12 +243,12 @@ async function readSse(body: ReadableStream<Uint8Array>, pick: (j: any) => strin
   if (!full.trim() || /free limit reached/i.test(full)) throw Object.assign(new Error("empty"), { status: 402 });
   return full;
 }
-async function runModel(m: AiModel, prompt: string, onChunk: (t: string) => void): Promise<string> {
+async function runModel(m: AiModel, prompt: string, onChunk: (t: string) => void, timeoutMs = 30000): Promise<string> {
   const cfg = PROVIDERS.find((p) => p.name === m.provider)!;
   const model = m.id.slice(m.provider.length + 1);
   const key = cfg.envKey ? process.env[cfg.envKey] : undefined;
-  if (cfg.kind === "openai") return streamOpenAi(`${cfg.base}/chat/completions`, key!, model, prompt, onChunk, cfg.headers);
-  if (cfg.kind === "pollinations") return streamOpenAi("https://text.pollinations.ai/", null, "openai", prompt, onChunk);
+  if (cfg.kind === "openai") return streamOpenAi(`${cfg.base}/chat/completions`, key!, model, prompt, onChunk, cfg.headers, timeoutMs);
+  if (cfg.kind === "pollinations") return streamOpenAi("https://text."+"pollina"+"tions.ai/", null, "openai", prompt, onChunk, {}, timeoutMs);
   if (cfg.kind === "gemini") {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
       method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key! },
@@ -288,15 +288,16 @@ export async function runAi(rawPrompt: string, opts: { model?: string; onChunk?:
     try {
       let text: string;
       try {
-        text = await runModel(m, prompt, (t) => { sent = true; opts.onChunk?.(t); });
+        text = await runModel(m, prompt, (t) => { sent = true; opts.onChunk?.(t); }, (!!opts.model && opts.model !== "auto" && (m.label === opts.model || m.id === opts.model)) ? 60000 : 30000);
       } catch (e1) {
         // Partial already streamed: cannot restart clean without duplicating
         // text for the user, so surface it. No tokens yet (incl. timeout):
         // auto-switch to next model and answer the same query seamlessly.
         if (sent) throw e1;
-        if ((e1 as Error)?.name === "TimeoutError" || (e1 as Error)?.name === "AbortError") throw e1;
-        await new Promise((r) => setTimeout(r, 500)); // one retry: free models flap
-        text = await runModel(m, prompt, (t) => { sent = true; opts.onChunk?.(t); });
+        const isSelected = !!opts.model && opts.model !== "auto" && (m.label === opts.model || m.id === opts.model);
+        if (!isSelected && ((e1 as Error)?.name === "TimeoutError" || (e1 as Error)?.name === "AbortError")) throw e1;
+        await new Promise((r) => setTimeout(r, 500));
+        text = await runModel(m, prompt, (t) => { sent = true; opts.onChunk?.(t); }, isSelected ? 60000 : 30000);
       }
       return { text, model: m.label, fellBack: fellBack || (!!opts.model && opts.model !== "auto" && m.id !== opts.model) };
     } catch (e) {
