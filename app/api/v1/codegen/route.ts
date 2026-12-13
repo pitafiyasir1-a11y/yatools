@@ -3,7 +3,7 @@
  * Free→cheapest dynamic models (lib/ai-models). SSE when stream:true:
  * data {"content"} ... data {"done":true,"model","fellBack"} [DONE] */
 import { createHash } from "crypto";
-import { runAi } from "@/lib/ai-models";
+import { runAi, looksCut } from "@/lib/ai-models";
 import { getClientIp } from "@/lib/proxy/rate-limit";
 import { okJson, errJson } from "@/lib/proxy/upstream";
 export const runtime = "nodejs";
@@ -23,13 +23,13 @@ export async function POST(req: Request): Promise<Response> {
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
   if (prompt.length < 1 || prompt.length > 40000) return errJson("BAD_PROMPT", "Prompt must be 1-40000 characters.", 400, "yatools");
   const model = typeof body.model === "string" ? body.model : "auto";
-  const hash = createHash("sha256").update(model + prompt).digest("hex");
+  const hash = createHash("sha256").update("v2" + model + prompt).digest("hex");
   const cached = cache.get(hash);
   const fresh = cached && Date.now() - cached.at < 24 * 3600_000 ? cached.text : null;
   const run = async (onChunk: (t: string) => void) => {
     if (fresh) { onChunk(fresh); return { text: fresh, model: "cache", fellBack: false }; }
     const r = await runAi(prompt, { model, kind: "code", onChunk });
-    cache.set(hash, { text: r.text, at: Date.now() });
+    if (!looksCut(r.text)) cache.set(hash, { text: r.text, at: Date.now() });
     if (cache.size > 500) cache.delete(cache.keys().next().value as string);
     return r;
   };

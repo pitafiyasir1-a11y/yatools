@@ -402,7 +402,10 @@ async function continueIfCut(text: string, rawPrompt: string, onChunk: (t:string
     const merged = mergeContinue(text, more.text);
     onChunk(merged.slice(text.length));
     return continueIfCut(merged, rawPrompt, onChunk, depth+1);
-  } catch { return text; }
+  } catch {
+    if (depth < 2) { await new Promise(r=>setTimeout(r,1500)); return continueIfCut(text, rawPrompt, onChunk, depth+1); }
+    return text;
+  }
 }
 async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat" | "code"; onChunk?: (t: string) => void } = {}):
   Promise<{ text: string; model: string; fellBack: boolean }> {
@@ -448,14 +451,15 @@ async function autoRun(order: AiModel[], prompt: string,
   Promise<{ text: string; model: string }> {
   const usable = order.filter((m) => (breaker.get(m.id) || 0) <= Date.now());
   const free = usable.filter((m) => m.free);
-  const racers = [...free.filter((m) => !isCode || m.coding), ...free.filter((m) => isCode && !m.coding)].slice(0, 3);
+  const codingFree = free.filter((m) => m.coding);
+  const racers = (isCode && codingFree.length ? codingFree : free).slice(0, 3);
   let lastErr: unknown = null;
   if (racers.length > 1) {
     const r = await raceFree(racers, prompt, { ...base, firstTokenMs: 10_000 }, onChunk);
     if (r) return r;
   }
   const raced = new Set(racers.length > 1 ? racers.map((m) => m.id) : []);
-  for (const m of usable) {
+  for (const m of isCode ? [...usable.filter(m=>m.coding), ...usable.filter(m=>!m.coding)] : usable) {
     if (raced.has(m.id)) continue;
     let sent = false;
     try {
@@ -498,6 +502,8 @@ export async function runVision(image: string, prompt: string): Promise<string> 
 export async function runAi(rawPrompt: string, opts: { model?: string; kind?: "chat" | "code"; onChunk?: (t: string) => void } = {}):
   Promise<{ text: string; model: string; fellBack: boolean }> {
   const r = await runAiOnce(rawPrompt, opts);
-  const text = await continueIfCut(r.text, rawPrompt, opts.onChunk || (()=>{}));
+  let text = await continueIfCut(r.text, rawPrompt, opts.onChunk || (()=>{}));
+  // HTML complete but fence left open: close fence ourselves (not truncation)
+  if ((text.match(/```/g)||[]).length % 2 === 1 && /<\/html>/i.test(text)) { text += "\n```"; (opts.onChunk||(()=>{}))("\n```"); }
   return { ...r, text };
 }
