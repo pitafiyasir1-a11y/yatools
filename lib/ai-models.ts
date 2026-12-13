@@ -409,13 +409,13 @@ async function continueIfCut(text: string, rawPrompt: string, onChunk: (t:string
 }
 async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat" | "code"; onChunk?: (t: string) => void } = {}):
   Promise<{ text: string; model: string; fellBack: boolean }> {
-  const prompt = BRAND + (opts.kind === "code" ? "Write COMPLETE working code in ONE answer. Never stop in the middle, never use placeholders or TODO. Keep it as compact as possible while complete and advanced, and close every brace, tag and code fence (HTML ends with </html>).\n\n" : "") + rawPrompt;
+  const prompt = BRAND + (opts.kind === "code" ? "Write COMPLETE working code in ONE answer. Never stop in the middle, never use placeholders or TODO. Keep code compact (aim under 6000 characters) while complete, playable and advanced; no long explanations, code first, and close every brace, tag and code fence (HTML ends with </html>).\n\n" : "") + rawPrompt;
   const onChunk = opts.onChunk || (() => {});
   // Simple chat: small output cap = faster. Code/long asks: full size.
   const isCode = opts.kind === "code";
   const simple = !isCode && rawPrompt.length <= 1500
     && !/essay|article|blog|story|\b\d{3,}\s*words|detailed|complete code/i.test(rawPrompt);
-  const base = { maxTokens: isCode ? 16000 : simple ? 1000 : 12000, totalMs: isCode ? 270_000 : simple ? 60_000 : 240_000 };
+  const base = { maxTokens: isCode ? 8000 : simple ? 1000 : 12000, totalMs: isCode ? 150_000 : simple ? 60_000 : 240_000 };
   const { models, backup } = modelsFast(); // instant, no list-fetch wait
   for (const m of backup) BACKUP_MODELS.add(m.label);
   const usable = (m: AiModel) => (breaker.get(m.id) || 0) <= Date.now();
@@ -463,10 +463,10 @@ async function autoRun(order: AiModel[], prompt: string,
   if (!usable.length) usable = order; // never exclude all: last-resort pass
   const free = usable.filter((m) => m.free);
   const codingFree = free.filter((m) => m.coding);
-  const racers = (isCode && codingFree.length ? codingFree : free).slice(0, 3);
+  const racers = free.slice(0, 4);
   let lastErr: unknown = null;
   if (racers.length > 1) {
-    const r = await raceFree(racers, prompt, { ...base, firstTokenMs: isCode ? 25_000 : 10_000 }, onChunk);
+    const r = await raceFree(racers, prompt, { ...base, firstTokenMs: 12_000 }, onChunk);
     if (r) return r;
   }
   const raced = new Set(racers.length > 1 ? racers.map((m) => m.id) : []);
@@ -474,7 +474,7 @@ async function autoRun(order: AiModel[], prompt: string,
     if (raced.has(m.id)) continue;
     let sent = false;
     try {
-      const text = await attempt(m, prompt, { ...base, firstTokenMs: isCode ? 25_000 : 10_000, onChunk: (t) => { sent = true; onChunk(t); } });
+      const text = await attempt(m, prompt, { ...base, firstTokenMs: 12_000, onChunk: (t) => { sent = true; onChunk(t); } });
       return { text, model: m.label };
     } catch (e) {
       lastErr = e; noteFailure(m, e);
