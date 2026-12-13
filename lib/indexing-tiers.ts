@@ -70,10 +70,10 @@ export const TIER3_POST_SLUGS: ReadonlySet<string> = new Set([
 export const TOOL_EDIT_DATES: Record<string, string> = {
   "age-calculator": "2026-12-03",
   "ai-caption-generator": "2026-12-10",
-  "ai-chatbot": "2026-12-13",
+  "ai-chatbot": "2026-12-14",
   "ai-code-generator": "2026-12-14",
   "run-code-online": "2026-12-13",
-  "ai-image-generator": "2026-12-03",
+  "ai-image-generator": "2026-12-14",
   "ai-logo-generator": "2026-12-03",
   "ai-quiz-generator": "2026-12-03",
   "ai-vision-chat": "2026-12-03",
