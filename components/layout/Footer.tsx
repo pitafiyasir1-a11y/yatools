@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TOOLS, TOP_TOOL_SLUGS, sortByTopTools } from "@/lib/site";
+import { AI_PERSONAS } from "@/lib/ai-personas";
 import FooterLogo from "./FooterLogo";
 
 const RESOURCES = [
@@ -88,7 +89,7 @@ export default function Footer() {
         <div>
           <FooterLogo />
           <p className="text-sm leading-relaxed" style={{ color: "var(--text2)" }}>
-            89 free online tools — PDF, image, audio, AI and developer utilities.
+            99 free online tools & AI GPT assistants — PDF, image, audio, AI and developer utilities.
             No signups, no cards, no watermarks — just tools that work.
           </p>
           <p className="mt-3 text-sm" style={{ color: "var(--text2)" }}>
@@ -104,6 +105,9 @@ export default function Footer() {
             ))}
             {sortByTopTools(TOOLS.filter((t) => FOOTER_TIER1.has(t.slug))).map((t) => (
               <FooterLink key={t.slug} href={`/tools/${t.slug}`} label={t.name} />
+            ))}
+            {AI_PERSONAS.map((p) => (
+              <FooterLink key={p.slug} href={`/ai/${p.slug}`} label={p.name} />
             ))}
           </ul>
         </nav>

@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `${p.name} Free — ${cap(p.keyword)}`,
     description: `${p.name}: ${p.tagline}. Free ${p.keyword} with streaming answers, example prompts and code copy/download. No sign-up, works on mobile.`,
     path: `/ai/${p.slug}`,
-    keywords: [p.keyword, `${p.name.toLowerCase()} free`, "free gpt assistants", "ai chatbot free no sign up"],
+    keywords: [p.keyword, `${p.keyword} no sign up`, `${p.name.toLowerCase()} free`, `${p.name.toLowerCase()} free online`, "free gpt assistants", "ai chatbot free no sign up", "ai assistant free online"],
   });
 }
 
@@ -26,11 +26,20 @@ export default async function AiPersonaPage({ params }: { params: Promise<{ slug
     { q: "Does it work on mobile?", a: "Yes, the chat is mobile-friendly with large tap targets and a model selector showing free models first." },
   ];
   return (
-    <main className="max-w-4xl mx-auto px-4 py-8">
+    <main className="wrap max-w-4xl mx-auto px-4 pt-24 md:pt-28 pb-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faqs)) }} />
-      <h1 className="text-3xl md:text-4xl font-bold mb-2">{p.name} — {cap(p.keyword)}</h1>
-      <p className="mb-6" style={{ color: "var(--muted)" }}>{p.tagline}. Free, no sign-up, streaming answers. Pick another assistant from the menu below.</p>
+      <header className="card mb-6 p-6 md:p-8" style={{ position: "relative", zIndex: 1 }}>
+        <p className="eyebrow mb-3"><span className="dot" aria-hidden="true" /> Free AI GPT · No sign-up</p>
+        <h1 className="text-3xl md:text-5xl font-bold mb-3" style={{ color: "var(--text)", lineHeight: 1.1 }}>{p.name}</h1>
+        <p className="text-lg md:text-xl font-semibold mb-2" style={{ color: "var(--text2)" }}>{cap(p.keyword)}</p>
+        <p className="m-0 text-base leading-relaxed" style={{ color: "var(--muted)" }}>{p.tagline}. Free, no sign-up, streaming answers. Pick another assistant from the menu below. <a href="/tools/ai-code-generator"><strong>Run Code →</strong></a></p>
+      </header>
+      <p className="mb-6 text-base leading-relaxed">Looking for a <strong>{p.keyword}</strong> with no sign-up? {p.name} is a free online AI assistant for {p.tagline.toLowerCase()} — ask in plain words, get streaming step-by-step answers, and copy or download any code. Also try our <a href="/tools/text-to-speech"><strong>Text to Speech</strong></a>, <a href="/tools/ai-code-generator"><strong>AI Code Generator</strong></a> and <a href="/#tools">all 99 free tools &amp; GPTs</a>.</p>
       <ToolClient initialPersona={p.id} />
+      <section className="mt-10">
+        <h2 className="text-2xl font-bold mb-3">{p.name} free online — {p.keyword}</h2>
+        <p>{p.name} works in your browser on mobile and desktop. Short questions get fast answers; longer tasks get structured steps and examples. No account, no card, no install.</p>
+      </section>
       <section className="mt-10">
         <h2 className="text-2xl font-bold mb-4">Frequently asked questions</h2>
         {faqs.map((f) => (<div key={f.q} className="mb-4"><h3 className="font-bold">{f.q}</h3><p>{f.a}</p></div>))}

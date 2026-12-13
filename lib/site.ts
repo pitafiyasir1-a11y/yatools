@@ -6,7 +6,7 @@ export const SITE = {
   name: "YATools",
   url: "https://yatools-tan.vercel.app",
   description:
-    "89 free online tools: PDF, image, audio, QR, converters and more. No sign-up, no watermarks — most tools run in your browser.",
+    "99 free online tools & AI GPT assistants: PDF, image, audio, QR, converters and more. No sign-up, no watermarks — most tools run in your browser.",
   tagline: "Free tools for screenshots, audio, documents, and everyday work.",
   email: "yasirabbas@relianceengineering.com.pk",
   owner: "Yasir Abbas",
@@ -32,6 +32,7 @@ export interface ToolDef {
   badgeColor: "red" | "green" | "blue" | "purple";
   api: string | null; // our proxy route, e.g. "/api/v1/websnap"; null = pure client-side
   related: string[]; // slugs of genuinely related tools
+  href?: string; // override for GPT pages (/ai/...) in All Tools/search
 }
 
 export const TOOLS: ToolDef[] = [
@@ -1257,7 +1258,7 @@ export function pageMeta(opts: {
       url,
       siteName: SITE.name,
       type: "website",
-      images: [{ url: `${SITE.url}/logo-full.png`, width: 1200, height: 1200, alt: "YATools — 89 free online tools" }],
+      images: [{ url: `${SITE.url}/logo-full.png`, width: 1200, height: 1200, alt: "YATools — 99 free online tools and AI GPTs" }],
     },
     twitter: {
       card: "summary_large_image",
