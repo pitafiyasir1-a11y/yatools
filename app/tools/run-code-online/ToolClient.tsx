@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CodeBlock } from "@/lib/ai-markdown";
 const SNAKE = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Snake</title><style>body{font-family:sans-serif;text-align:center;background:#111;color:#fff}canvas{background:#1b2a24;border:2px solid #4caf50}</style></head><body><h2>Snake — Score: <span id="s">0</span></h2><canvas id="c" width="400" height="400"></canvas><p>Arrow keys / WASD. Eat food, avoid walls and yourself.</p><button onclick="reset()">Restart</button><script>
 const cv=document.getElementById('c'),x=cv.getContext('2d');let snake,dir,food,score,alive,timer;
@@ -22,6 +22,7 @@ const EXAMPLES: Record<string,string> = {
 };
 export default function ToolClient(){
   const [lang,setLang]=useState("html"); const [code,setCode]=useState(SNAKE); const [show,setShow]=useState(0); const [copied,setCopied]=useState(false);
+  useEffect(()=>{ try{ const q=new URLSearchParams(location.search); const raw=localStorage.getItem("yatools-run-code"); if(raw){ const d=JSON.parse(raw); const l=String(d.lang||q.get("lang")||"html").toLowerCase().replace("js","javascript").replace("ts","typescript").replace("py","python"); if(d.code){ setLang(EXAMPLES[l]?l:"html"); setCode(String(d.code)); if(q.get("autorun")==="1") setShow(1); } } }catch{} },[]);
   const ext=lang==="python"?"py":lang==="javascript"?"js":lang==="typescript"?"ts":lang;
   return (<section className="card p-4 md:p-5" style={{width:"100%"}}>
     <div className="flex flex-wrap gap-2 mb-4 items-center" role="group" aria-label="Language">

@@ -279,7 +279,7 @@ export default function AiCodeGeneratorClient() {
             <button className="btn btn-primary" onClick={copy} disabled={!code}>{copied ? "Copied!" : "Copy code"}</button>
             <button className="btn" onClick={download} disabled={!code}>Download .{ext}</button>
             <button className="btn" onClick={() => { setTask(resultTask); run("generate", resultTask); }} disabled={busy || !resultTask}>Regenerate</button>
-            <button className="btn btn-primary" onClick={() => setShowRun(!showRun)} disabled={!code}>{showRun ? "Hide preview" : "▶ Run / Preview"}</button>
+            <button className="btn btn-primary" onClick={() => { try{localStorage.setItem("yatools-run-code",JSON.stringify({code,lang:(resultLang||language).toLowerCase(),at:Date.now()}));}catch{} window.open(`/tools/run-code-online?lang=${encodeURIComponent((resultLang||language).toLowerCase())}&autorun=1`,"_blank"); }} disabled={!code}>▶ Run / Preview in Compiler</button>
             <button className="btn" onClick={() => setEditing(!editing)} disabled={busy || !code}>{editing ? "Done editing" : "✎ Edit in IDE"}</button>
             <button className="btn" onClick={() => run("improve")} disabled={busy || !code}>Upgrade / improve</button>
             <button className="btn" onClick={() => run("generate", `Extend this ${resultLang||language} code with more advanced features, keeping everything existing. Return ONLY complete updated code:\n${code.slice(0,24000)}`, "Extend code")} disabled={busy || !code}>Extend with AI</button>

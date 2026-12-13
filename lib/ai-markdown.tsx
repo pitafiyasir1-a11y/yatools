@@ -59,7 +59,7 @@ export function CodeBlock({ code, lang, ext, autoRun, hideCode }: { code: string
   return (<div style={{margin:"10px 0",border:"2px solid var(--line)",borderRadius:10,overflow:"hidden"}}>
     <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",padding:"6px 10px",background:"var(--surface2,rgba(127,127,127,.12))"}}>
       <span style={{fontSize:12,fontWeight:700}}>{lang}</span><span style={{flex:1}}/>
-      {runnable && <button className="btn btn-primary" style={{minHeight:36,fontSize:13}} onClick={()=>runCode()}>{run?"Hide":"▶ Run"}</button>}
+      {runnable && <button className="btn btn-primary" style={{minHeight:36,fontSize:13}} onClick={()=>{ if(hideCode){runCode();return;} try{localStorage.setItem("yatools-run-code",JSON.stringify({code,lang,at:Date.now()}));}catch{} window.open(`/tools/run-code-online?lang=${encodeURIComponent(lang)}&autorun=1`,"_blank"); }}>{hideCode?(run?"▶ Run again":"▶ Run"):"▶ Run in Compiler"}</button>}
       <button className="btn" style={{minHeight:36,fontSize:13}} onClick={()=>navigator.clipboard?.writeText(code)}>Copy code</button>
       <button className="btn" style={{minHeight:36,fontSize:13}} onClick={()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([code],{type:"text/plain"}));a.download=`yatools-code.${ext}`;a.click();}}>Download</button>
     </div>
