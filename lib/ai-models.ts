@@ -33,13 +33,15 @@ const PROVIDERS: ProviderCfg[] = [
   { name: "openrouter", envKey: "OPENROUTER_API_KEY", base: "https://openrouter.ai/api/v1", kind: "openai", freeTier: true, tier: 0,
     prefs: ["openrouter/free"], headers: { "http-referer": "https://yatools-tan.vercel.app", "x-title": "YATools" } },
   { name: "hcnsec", envKey: "HCNSEC_API_KEY", base: "https://api.hcnsec.cn/v1", kind: "openai", freeTier: false, tier: 1,
-    prefs: ["Qwen3.8-Flash-Next", "step-5-preview", "MiniMax-M3.1-Flash", "DeepSeek-V4.1-Flash", "glm-5.3-flash", "spark-x2.5", "Qwen3.6-35B-A3B", "Qwen3.8-27B", "glm-5.3", "kimi-k3.1-pro"] },
+    prefs: ["Qwen3.8-Flash-Next", "MiniMax-M3.1-Flash", "DeepSeek-V4.1-Flash", "glm-5.3-flash", "spark-x2.5", "Qwen3.6-35B-A3B", "Qwen3.8-27B", "glm-5.3", "kimi-k3.1-pro"] },
   { name: "pollinations", kind: "pollinations", freeTier: true, tier: 2, prefs: ["YATools Free"] },
 ];
-/** Verified on hcnsec dashboard 2026-12-13 (credits/request). Live API
+/** Verified on hcnsec dashboard 2026-12-13 18:10 PKT hourly check (credits/request;
+ * only Qwen3.8-Flash-Next + MiniMax-M3.1-Flash are free 0; no step-5-preview exists,
+ * step-5 is 1.6). Live API
  * price, when exposed, overrides these automatically. */
 const KNOWN_PRICES: Record<string, number> = {
-  "hcnsec:Qwen3.8-Flash-Next": 0, "hcnsec:step-5-preview": 0, "hcnsec:MiniMax-M3.1-Flash": 0, "hcnsec:DeepSeek-V4.1-Flash": 0.9,
+  "hcnsec:Qwen3.8-Flash-Next": 0, "hcnsec:MiniMax-M3.1-Flash": 0, "hcnsec:DeepSeek-V4.1-Flash": 0.9, "hcnsec:step-5": 1.6,
   "hcnsec:glm-5.3-flash": 1.6, "hcnsec:spark-x2.5": 2.19,
   "hcnsec:Qwen3.8-27B": 3.431, "hcnsec:kimi-k3.1-pro": 5, "hcnsec:glm-5.3": 5.3,
 };
