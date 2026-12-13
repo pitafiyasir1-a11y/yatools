@@ -3,12 +3,15 @@ import Link from "next/link";
 import {
   SITE,
   TOOLS,
+  TOP_TOOL_SLUGS,
+  toolBySlug,
   USE_CASES,
   pageMeta,
   orgJsonLd,
   faqJsonLd,
   breadcrumbJsonLd,
 } from "@/lib/site";
+import { AI_PERSONAS } from "@/lib/ai-personas";
 import SectionHead from "@/components/SectionHead";
 import ToolsExplorer from "@/components/ToolsExplorer";
 import Faq from "@/components/Faq";
@@ -199,20 +202,11 @@ function CodeWindow({ code, title }: { code: string; title: string }) {
 // Most popular tools (indexing recovery, Dec 2026): the 12 Tier-1 tools, shown
 // in body copy above the full grid so Google (and visitors) can tell which
 // tools matter most. Names/taglines copied from lib/site.ts — keep in sync.
-const FEATURED_TOOLS = [
-  { slug: "merge-pdf", name: "Merge PDF", tagline: "Combine multiple PDFs into one, in your chosen order." },
-  { slug: "compress-pdf", name: "Compress PDF", tagline: "Shrink PDF file size by cleaning up its structure." },
-  { slug: "qr-code-generator", name: "QR Code Generator", tagline: "Create QR codes for links, text, and Wi-Fi." },
-  { slug: "image-compressor", name: "Image Compressor", tagline: "Shrink image file sizes without visible loss." },
-  { slug: "text-to-speech", name: "Text to Speech", tagline: "Convert any text into natural-sounding audio." },
-  { slug: "pdf-to-word-converter", name: "PDF to Word Converter", tagline: "Extract editable text from any PDF into a real .docx file." },
-  { slug: "image-to-text", name: "Image to Text OCR", tagline: "Extract editable text from any image." },
-  { slug: "background-remover", name: "Background Remover", tagline: "Remove background from image free — right in your browser." },
-  { slug: "word-counter", name: "Word Counter", tagline: "Count words, characters, and reading time." },
-  { slug: "video-trimmer", name: "Video Trimmer", tagline: "Cut out the part you want — frame-accurate trims, exported as MP4." },
-  { slug: "excel-to-pdf-converter", name: "Excel to PDF Converter", tagline: "Turn spreadsheet sheets into clean, printable PDFs." },
-  { slug: "webp-to-jpg-converter", name: "WebP to JPG Converter", tagline: "Convert WebP images to JPG for maximum compatibility." },
-];
+const FEATURED_TOOLS = TOP_TOOL_SLUGS.flatMap((slug) =>
+  slug === "ai-chatbot"
+    ? AI_PERSONAS.map((p) => ({ slug: p.slug, href: `/ai/${p.slug}`, name: p.name, tagline: p.tagline + ". Free AI assistant, streaming answers, no sign-up." }))
+    : [toolBySlug(slug)].filter(Boolean).map((t) => ({ slug: t!.slug, href: `/tools/${t!.slug}`, name: t!.name, tagline: t!.tagline }))
+);
 
 // Most-read guides (indexing recovery, Dec 2026): the 5 indexed blog posts,
 // linked in body copy from the homepage so they pass strength to each other.
@@ -290,9 +284,9 @@ export default function HomePage() {
         />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURED_TOOLS.map((t) => (
-            <Link key={t.slug} href={`/tools/${t.slug}`} className="card card-hover no-underline p-6">
+            <Link key={t.href} href={t.href} className="card card-hover no-underline p-6">
               <span aria-hidden="true" className="tool-icon mb-4">
-                <ToolIcon slug={t.slug} />
+                <ToolIcon slug={t.href.startsWith("/ai/") ? "ai-chatbot" : t.slug} />
               </span>
               <h3 className="mb-2 text-xl font-bold" style={{ color: "var(--text)" }}>
                 {t.name}

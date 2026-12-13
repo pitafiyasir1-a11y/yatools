@@ -1194,6 +1194,10 @@ export const TOOLS: ToolDef[] = [
   },
 ];
 
+/** Yasir top order 2026-12-13: homepage, footer, search, related. */
+export const TOP_TOOL_SLUGS = ["text-to-speech", "ai-code-generator", "ai-chatbot", "website-screenshot", "ai-writer", "ai-caption-generator", "ai-image-generator", "invoice-generator", "background-remover", "image-to-text", "urdu-handwriting", "qr-code-generator", "certificate-maker", "image-to-pdf", "merge-pdf", "compress-pdf", "image-compressor", "pdf-to-word-converter", "word-counter", "video-trimmer"];
+export const topToolRank = (slug: string) => { const i = TOP_TOOL_SLUGS.indexOf(slug); return i === -1 ? 999 : i; };
+export const sortByTopTools = <T extends { slug: string }>(list: T[]): T[] => [...list].sort((a,b)=>topToolRank(a.slug)-topToolRank(b.slug));
 export const toolBySlug = (slug: string): ToolDef | undefined =>
   TOOLS.find((t) => t.slug === slug);
 
