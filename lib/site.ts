@@ -6,7 +6,7 @@ export const SITE = {
   name: "YATools",
   url: "https://yatools-tan.vercel.app",
   description:
-    "99 free online tools & AI GPT assistants: PDF, image, audio, QR, converters and more. No sign-up, no watermarks — most tools run in your browser.",
+    "100 free online tools & AI GPT assistants: PDF, image, audio, QR, converters and more. No sign-up, no watermarks — most tools run in your browser.",
   tagline: "Free tools for screenshots, audio, documents, and everyday work.",
   email: "yasirabbas@relianceengineering.com.pk",
   owner: "Yasir Abbas",
@@ -178,6 +178,19 @@ export const TOOLS: ToolDef[] = [
     badgeColor: "purple",
     api: null,
     related: ["json-formatter", "regex-tester", "ai-chatbot"],
+  },
+  {
+    slug: "run-code-online",
+    name: "Run Code Online — Online Compiler",
+    tagline: "Run HTML, JavaScript, Python, TypeScript, SQL and Lua in your browser.",
+    description:
+      "Run code online free with no sign-up: an online compiler and code runner for HTML/CSS/JavaScript, TypeScript, Python, SQL and Lua. Paste code, press Run, see live output or preview instantly. Python compiler online, HTML editor with run button, JavaScript playground — all in your browser.",
+    category: "Developer Tools",
+    keyword: "run code online free",
+    badge: "Dev",
+    badgeColor: "red",
+    api: null,
+    related: ["ai-code-generator", "json-formatter", "regex-tester"],
   },
   {
     slug: "ai-quiz-generator",
@@ -1196,7 +1209,7 @@ export const TOOLS: ToolDef[] = [
 ];
 
 /** Yasir top order 2026-12-13: homepage, footer, search, related. */
-export const TOP_TOOL_SLUGS = ["text-to-speech", "ai-code-generator", "ai-chatbot", "website-screenshot", "ai-writer", "ai-caption-generator", "ai-image-generator", "invoice-generator", "background-remover", "image-to-text", "urdu-handwriting", "qr-code-generator", "certificate-maker", "image-to-pdf", "merge-pdf", "compress-pdf", "image-compressor", "pdf-to-word-converter", "word-counter", "video-trimmer"];
+export const TOP_TOOL_SLUGS = ["text-to-speech", "ai-code-generator", "run-code-online", "ai-chatbot", "website-screenshot", "ai-writer", "ai-caption-generator", "ai-image-generator", "invoice-generator", "background-remover", "image-to-text", "urdu-handwriting", "qr-code-generator", "certificate-maker", "image-to-pdf", "merge-pdf", "compress-pdf", "image-compressor", "pdf-to-word-converter", "word-counter", "video-trimmer"];
 export const topToolRank = (slug: string) => { const i = TOP_TOOL_SLUGS.indexOf(slug); return i === -1 ? 999 : i; };
 export const sortByTopTools = <T extends { slug: string }>(list: T[]): T[] => [...list].sort((a,b)=>topToolRank(a.slug)-topToolRank(b.slug));
 export const toolBySlug = (slug: string): ToolDef | undefined =>
@@ -1258,7 +1271,7 @@ export function pageMeta(opts: {
       url,
       siteName: SITE.name,
       type: "website",
-      images: [{ url: `${SITE.url}/logo-full.png`, width: 1200, height: 1200, alt: "YATools — 99 free online tools and AI GPTs" }],
+      images: [{ url: `${SITE.url}/logo-full.png`, width: 1200, height: 1200, alt: "YATools — 100 free online tools and AI GPTs" }],
     },
     twitter: {
       card: "summary_large_image",
