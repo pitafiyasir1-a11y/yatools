@@ -30,7 +30,7 @@ const PROVIDERS: ProviderCfg[] = [
   { name: "openrouter", envKey: "OPENROUTER_API_KEY", base: "https://openrouter.ai/api/v1", kind: "openai", freeTier: true, tier: 0,
     prefs: ["openrouter/free"], headers: { "http-referer": "https://yatools-tan.vercel.app", "x-title": "YATools" } },
   { name: "hcnsec", envKey: "HCNSEC_API_KEY", base: "https://api.hcnsec.cn/v1", kind: "openai", freeTier: false, tier: 1,
-    prefs: ["Qwen3.8-Flash-Next", "DeepSeek-V4.1-Flash", "glm-5.3-flash", "spark-x2.5", "Qwen3.6-35B-A3B", "Qwen3.8-27B", "glm-5.3", "kimi-k3.1-pro"] },
+    prefs: ["Qwen3.8-Flash-Next", "MiniMax-M3.1-Flash", "DeepSeek-V4.1-Flash", "glm-5.3-flash", "spark-x2.5", "Qwen3.6-35B-A3B", "Qwen3.8-27B", "glm-5.3", "kimi-k3.1-pro"] },
   { name: "pollinations", kind: "pollinations", freeTier: true, tier: 2, prefs: ["pollinations-default"] },
 ];
 /** Verified on hcnsec dashboard 2026-12-13 (credits/request). Live API
@@ -53,12 +53,12 @@ const RELIABILITY: Record<string, { success: number; latencySec: number }> = {
 const CODING_RE = /code|coder|qwen|deepseek|glm|gpt|llama|kimi|spark|gemini|gemma/i;
 const cache = new Map<string, { at: number; models: AiModel[] }>();
 const breaker = new Map<string, number>();
-const CACHE_MS = 3 * 3600_000;
-/** HARD CAP (Yasir 2026-12-13): only 0-cost free + cheap models.
+const CACHE_MS = 3600_000; // 1h: hcnsec went 14→20 models in one day
+/** HARD CAP (Yasir 2026-12-13): only 0-cost free + models at or under 0.6 credits/request (Yasir FINAL cap).
  * No higher-price model in auto-pick or selector, ever. Unknown-price
  * credit models are excluded until a live/known price proves cheap.
  * If only high models remain, friendly error — do not spend. */
-export const MAX_CREDITS_PER_REQUEST = 6;
+export const MAX_CREDITS_PER_REQUEST = 0.6; // FINAL cap: price must be <= 0.6
 
 function extractPrice(m: Record<string, unknown>): number | null {
   for (const k of ["credits_per_request", "credit_per_request", "credits", "cost_per_request", "price_per_request"]) {
@@ -103,7 +103,7 @@ async function fetchProviderModels(cfg: ProviderCfg): Promise<AiModel[]> {
           const prefLive = cfg.prefs.filter((p) => byId.has(p)).map((p) => normalize(cfg, p, byId.get(p) ?? null));
           const rest = live.map((m) => String(m.id)).filter((id) => !cfg.prefs.includes(id))
             .map((id) => normalize(cfg, id, byId.get(id) ?? null))
-            .filter((m) => m.coding && (m.pricePerRequest === null ? cfg.freeTier : m.pricePerRequest <= 6))
+            .filter((m) => m.coding && (m.pricePerRequest === null ? cfg.freeTier : m.pricePerRequest <= 0.6))
             .sort((a, b) => (a.pricePerRequest ?? 999) - (b.pricePerRequest ?? 999));
           models = [...prefLive, ...rest];
         }
@@ -202,7 +202,14 @@ export async function runAi(prompt: string, opts: { model?: string; onChunk?: (t
     if ((breaker.get(m.id) || 0) > Date.now()) { if (opts.model === m.id) fellBack = true; continue; }
     let sent = false;
     try {
-      const text = await runModel(m, prompt, (t) => { sent = true; opts.onChunk?.(t); });
+      let text: string;
+      try {
+        text = await runModel(m, prompt, (t) => { sent = true; opts.onChunk?.(t); });
+      } catch (e1) {
+        if (sent) throw e1;
+        await new Promise((r) => setTimeout(r, 2000)); // one retry: free models flap
+        text = await runModel(m, prompt, (t) => { sent = true; opts.onChunk?.(t); });
+      }
       return { text, model: m.id, fellBack: fellBack || (!!opts.model && opts.model !== "auto" && m.id !== opts.model) };
     } catch (e) {
       lastErr = e;
