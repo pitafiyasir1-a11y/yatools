@@ -18,6 +18,11 @@ export const metadata = pageMeta({
     "Chat with a free AI chatbot online — ask questions, get explanations, brainstorm ideas, and draft messages. No sign-up, no app. Free model with a daily limit, so replies can slow at peak times. Try it now!",
   path: "/tools/ai-chatbot",
   keywords: [
+    "free ai tools",
+    "ai chat free online",
+    "free ai chat",
+    "chat ai",
+    "ai chat",
   "ai chatbot free no sign up",
   "free ai chatbot",
   "chat with ai online",

@@ -18,6 +18,10 @@ export const metadata = pageMeta({
     "Generate AI images free online — describe anything in words and get high-quality art, no sign-up. Eleven aspect ratios, 10 generations a day. Powered by free AI models. Try now!",
   path: "/tools/ai-image-generator",
   keywords: [
+    "ai free image generator",
+    "free ai image generator online",
+    "free ai image generator no sign up",
+    "free ai image generator",
     "AI image generator",
     "text to image AI",
     "AI art generator",

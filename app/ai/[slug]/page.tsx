@@ -13,7 +13,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `${p.name} Free — ${cap(p.keyword)}`,
     description: `${p.name}: ${p.tagline}. Free ${p.keyword} with streaming answers, example prompts and code copy/download. No sign-up, works on mobile.`,
     path: `/ai/${p.slug}`,
-    keywords: [p.keyword, `${p.keyword} no sign up`, `${p.name.toLowerCase()} free`, `${p.name.toLowerCase()} free online`, "free gpt assistants", "ai chatbot free no sign up", "ai assistant free online", "claude ai alternative free", "gemini ai alternative free", "meta ai alternative free", "free ai chatbot no sign up unlimited"],
+    keywords: [
+    "free ai tools online",
+    "free ai chat",
+    "ai chat",p.keyword, `${p.keyword} no sign up`, `${p.name.toLowerCase()} free`, `${p.name.toLowerCase()} free online`, "free gpt assistants", "ai chatbot free no sign up", "ai assistant free online", "claude ai alternative free", "gemini ai alternative free", "meta ai alternative free", "free ai chatbot no sign up unlimited"],
   });
 }
 
