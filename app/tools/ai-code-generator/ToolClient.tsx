@@ -95,6 +95,8 @@ export default function AiCodeGeneratorClient() {
   const [model, setModel] = useState("auto");
   const [models, setModels] = useState<{ id: string; label: string; provider: string; pricePerRequest: number | null; free: boolean }[]>([]);
   const [modelNote, setModelNote] = useState("");
+  const [turns, setTurns] = useState<{ role: string; text: string }[]>([]);
+  const [followUp, setFollowUp] = useState("");
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const abortRef = useRef<AbortController | null>(null);
   const preRef = useRef<HTMLDivElement>(null);
@@ -197,6 +199,7 @@ export default function AiCodeGeneratorClient() {
       if (!out.trim()) throw lastErr || new Error("Empty result");
       const final = mode === "explain" ? out.trim() : cleanCode(out);
       apply(final); setStatus("ready"); setStage("");
+      if (mode === "generate") setTurns((prev) => [...prev, { role: "You", text: t }, { role: "AI", text: lang + " code generated (" + final.split("\n").length + " lines)" }]);
       if (mode !== "explain") {
         const item: HistoryItem = { task: mode === "generate" ? t : resultTask || "Improved code", language: lang, code: final, at: Date.now() };
         setHistory((h) => { const next = [item, ...h].slice(0, 8); try { localStorage.setItem("ya-codegen-history", JSON.stringify(next)); } catch {} return next; });
@@ -310,6 +313,27 @@ export default function AiCodeGeneratorClient() {
         <div className="card p-6 mt-6">
           <h3 className="font-bold mb-2">Explanation</h3>
           <Explanation text={explanation} />
+        </div>
+      )}
+
+      {turns.length > 0 && (
+        <div className="card p-6 mt-6">
+          <h3 className="font-bold mb-3">Chat — keep improving this code</h3>
+          <div className="flex flex-col gap-2 mb-4">
+            {turns.map((m, i) => (
+              <div key={i} style={{ alignSelf: m.role === "You" ? "flex-end" : "flex-start", maxWidth: "85%", padding: "8px 14px", borderRadius: 16, background: m.role === "You" ? "var(--accent, #2563eb)" : "var(--surface2, rgba(127,127,127,.15))", color: m.role === "You" ? "#fff" : "inherit", lineHeight: 1.5 }}>
+                <strong>{m.role}:</strong> {m.text}
+              </div>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <input className="input" style={{ flex: 1, fontSize: 16, minHeight: 48 }} value={followUp}
+              onChange={(e) => setFollowUp(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && followUp.trim() && !busy) { const f = followUp.trim(); setFollowUp(""); run("generate", `Previous task: ${resultTask}\nPrevious ${resultLang} code:\n${code.slice(0, 4000)}\n\nNow change/extend it: ${f}\nReturn the complete updated code only.`); } }}
+              placeholder="Ask a follow-up… e.g. add dark mode, fix the error, explain simply" />
+            <button className="btn btn-primary" style={{ minHeight: 48 }} disabled={busy || !followUp.trim()}
+              onClick={() => { const f = followUp.trim(); setFollowUp(""); run("generate", `Previous task: ${resultTask}\nPrevious ${resultLang} code:\n${code.slice(0, 4000)}\n\nNow change/extend it: ${f}\nReturn the complete updated code only.`); }}>Send</button>
+          </div>
         </div>
       )}
 
