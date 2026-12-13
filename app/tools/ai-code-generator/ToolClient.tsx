@@ -24,7 +24,7 @@ type Status = "idle" | "streaming" | "ready" | "error";
 type HistoryItem = { task: string; language: string; code: string; at: number };
 const KEYWORDS = /\b(def|return|import|from|class|if|else|elif|for|while|function|const|let|var|new|public|private|static|void|int|fn|func|package|using|namespace|async|await|try|catch|throw|throws|SELECT|FROM|WHERE|GROUP|ORDER|BY|INSERT|UPDATE|DELETE|CREATE|TABLE|echo|print|println|console|true|false|null|None|True|False|this|self|extends|implements|interface|enum|switch|case|break|continue|in|of|typeof)\b/g;
 
-function Highlighted({ code }: { code: string }) {
+function Highlighted({ code, wrap }: { code: string; wrap: boolean }) {
   return (<>{code.split("\n").map((line, i) => {
     const parts: React.ReactNode[] = []; let k = 0;
     const pushPlain = (text: string) => {
@@ -47,10 +47,33 @@ function Highlighted({ code }: { code: string }) {
     return (
       <div key={i} style={{ display: "flex" }}>
         <span aria-hidden style={{ width: 44, flexShrink: 0, textAlign: "right", paddingRight: 14, color: "#5c5c55", userSelect: "none" }}>{i + 1}</span>
-        <span style={{ whiteSpace: "pre" }}>{parts.length ? parts : " "}</span>
+        <span style={{ whiteSpace: wrap ? "pre-wrap" : "pre", wordBreak: wrap ? "break-word" : "normal", overflowWrap: wrap ? "anywhere" : "normal", flex: 1, minWidth: 0 }}>{parts.length ? parts : " "}</span>
       </div>
     );
   })}</>);
+}
+
+function renderInline(text: string) {
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**")) return <strong key={i}>{part.slice(2, -2)}</strong>;
+    if (part.startsWith("`") && part.endsWith("`")) return <code key={i} style={{ background: "var(--surface2, rgba(127,127,127,.15))", padding: "1px 5px", borderRadius: 4, fontSize: "0.92em" }}>{part.slice(1, -1)}</code>;
+    return part;
+  });
+}
+function Explanation({ text }: { text: string }) {
+  const blocks: React.ReactNode[] = []; let list: string[] = []; let k = 0;
+  const flush = () => { if (list.length) { const items = list; list = []; blocks.push(<ul key={k++} style={{ margin: "6px 0 12px", paddingLeft: 22, lineHeight: 1.7 }}>{items.map((it, i) => <li key={i}>{renderInline(it)}</li>)}</ul>); } };
+  for (const raw of text.replace(/```[a-zA-Z]*\n?/g, "").split("\n")) {
+    const line = raw.trim();
+    if (!line) { flush(); continue; }
+    const h = line.match(/^#{1,6}\s+(.*)$/);
+    if (h) { flush(); blocks.push(<h4 key={k++} style={{ fontWeight: 700, margin: "16px 0 6px", fontSize: 16 }}>{renderInline(h[1])}</h4>); continue; }
+    const li = line.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/);
+    if (li) { list.push(li[1]); continue; }
+    flush(); blocks.push(<p key={k++} style={{ margin: "0 0 10px", lineHeight: 1.7 }}>{renderInline(line)}</p>);
+  }
+  flush();
+  return <div>{blocks}</div>;
 }
 const cleanCode = (out: string) => out.replace(/^```[a-zA-Z+#]*\n?/, "").replace(/\n?```\s*$/, "").trim();
 
@@ -68,10 +91,15 @@ export default function AiCodeGeneratorClient() {
   const [explanation, setExplanation] = useState("");
   const [copied, setCopied] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [wrap, setWrap] = useState(true);
+  const [model, setModel] = useState("auto");
+  const [models, setModels] = useState<{ id: string; label: string; provider: string; pricePerRequest: number | null; free: boolean }[]>([]);
+  const [modelNote, setModelNote] = useState("");
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const abortRef = useRef<AbortController | null>(null);
   const preRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => { fetch("/api/v1/models").then((r) => r.json()).then((j) => setModels(j?.data?.models || [])).catch(() => {}); }, []);
   useEffect(() => { try { const r = localStorage.getItem("ya-codegen-history"); if (r) setHistory(JSON.parse(r).slice(0, 8)); } catch {} }, []);
   useEffect(() => { if (status === "streaming" && preRef.current) preRef.current.scrollTop = preRef.current.scrollHeight; }, [code, status]);
 
@@ -116,7 +144,7 @@ export default function AiCodeGeneratorClient() {
     return res.text();
   };
   const serverOnce = async (prompt: string, signal: AbortSignal, onChunk: (f: string) => void) => {
-    const res = await fetch("/api/v1/codegen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt, stream: true }), signal });
+    const res = await fetch("/api/v1/codegen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt, stream: true, model }), signal });
     if (!res.ok || !res.body) throw new Error("Server route unavailable");
     const reader = res.body.getReader(); const decoder = new TextDecoder();
     let buf = "", full = "";
@@ -127,7 +155,7 @@ export default function AiCodeGeneratorClient() {
       for (const line of lines) {
         const t = line.trim(); if (!t.startsWith("data:")) continue;
         const data = t.slice(5).trim(); if (data === "[DONE]") continue;
-        try { const j = JSON.parse(data); if (j.error) throw new Error("busy"); if (j.content) { full += j.content; onChunk(full); } } catch (e) { if ((e as Error).message === "busy") throw e; }
+        try { const j = JSON.parse(data); if (j.error) throw new Error("busy"); if (j.done && j.fellBack) setModelNote("Selected model was unavailable — auto-switched to the cheapest free model."); else if (j.done) setModelNote("Model used: " + j.model); if (j.content) { full += j.content; onChunk(full); } } catch (e) { if ((e as Error).message === "busy") throw e; }
       }
     }
     if (!full.trim()) throw new Error("Server route empty");
@@ -145,7 +173,7 @@ export default function AiCodeGeneratorClient() {
     const timeout = setTimeout(() => ctrl.abort(), 180000);
     setStatus("streaming"); setError(null); setCopied(false);
     if (mode === "explain") setExplanation("");
-    else { setCode(""); setResultLang(lang); if (mode === "generate") setResultTask(t); }
+    else { setExplanation(""); setCode(""); setResultLang(lang); if (mode === "generate") setResultTask(t); }
     const apply = (full: string) => { if (mode === "explain") setExplanation(full); else setCode(cleanCode(full)); };
     try {
       let out = ""; let lastErr: unknown = null;
@@ -209,7 +237,7 @@ export default function AiCodeGeneratorClient() {
           <div>
             <label className="field-label" htmlFor="code-lang">Language</label>
             <select id="code-lang" className="select" style={{ fontSize: 16 }} value={language}
-              onChange={(e) => { setLanguage(e.target.value); setError(null); if (status === "error") setStatus(code ? "ready" : "idle"); }}>
+              onChange={(e) => { setLanguage(e.target.value); setExplanation(""); setError(null); if (status === "error") setStatus(code ? "ready" : "idle"); }}>
               {LANGUAGES.map((l) => <option key={l.value} value={l.value}>{l.value}</option>)}
             </select>
           </div>
@@ -225,6 +253,18 @@ export default function AiCodeGeneratorClient() {
               <option value="on">With comments</option><option value="off">Minimal</option>
             </select>
           </div>
+        </div>
+        <div className="mt-5">
+          <label className="field-label" htmlFor="code-model">AI model (free first, cheapest credits next — list updates automatically)</label>
+          <select id="code-model" className="select" style={{ fontSize: 16 }} value={model} onChange={(e) => { setModel(e.target.value); setModelNote(""); }}>
+            <option value="auto">Auto — recommended (cheapest free model)</option>
+            {models.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.label} · {m.provider} · {m.free ? "FREE" : m.pricePerRequest !== null ? m.pricePerRequest + " credits/request" : "price unknown"}
+              </option>
+            ))}
+          </select>
+          {modelNote && <p className="text-sm mt-2" style={{ color: "var(--muted)" }}>{modelNote}</p>}
         </div>
         <div className="flex flex-wrap gap-3 mt-5">
           <button className="btn btn-primary" style={{ flex: 1, minHeight: 48 }} onClick={() => run("generate")} disabled={busy}>
@@ -246,7 +286,7 @@ export default function AiCodeGeneratorClient() {
               <span className="font-mono2 text-xs ml-auto" style={{ color: "#a9a7a0" }}>{lines} lines · {code.length} chars</span>
             </div>
             <div ref={preRef} style={{ padding: 18, overflow: "auto", maxHeight: expanded ? "85vh" : 520, lineHeight: 1.65, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 14 }}>
-              {code ? <Highlighted code={code} /> : <span style={{ color: "#a9a7a0" }}>{stage || "Connecting…"}</span>}
+              {code ? <Highlighted code={code} wrap={wrap} /> : <span style={{ color: "#a9a7a0" }}>{stage || "Connecting…"}</span>}
               {busy && <span style={{ color: "#28c840" }}>▌</span>}
             </div>
           </div>
@@ -257,6 +297,7 @@ export default function AiCodeGeneratorClient() {
             <button className="btn" onClick={() => run("improve")} disabled={busy || !code}>Fix / improve</button>
             <button className="btn" onClick={() => run("explain")} disabled={busy || !code}>Explain code</button>
             <button className="btn" onClick={() => setExpanded(!expanded)}>{expanded ? "Shrink" : "Expand"}</button>
+            <button className="btn" onClick={() => setWrap(!wrap)} aria-pressed={wrap}>{wrap ? "Wrap: on" : "Wrap: off"}</button>
           </div>
           {resultLang && language !== resultLang && !busy && (
             <p className="text-sm mt-3" style={{ color: "var(--muted)" }}>Showing your {resultLang} result. Language is now set to {language} — press Generate to make {language} code, no refresh needed.</p>
@@ -268,7 +309,7 @@ export default function AiCodeGeneratorClient() {
       {explanation && (
         <div className="card p-6 mt-6">
           <h3 className="font-bold mb-2">Explanation</h3>
-          <div style={{ whiteSpace: "pre-wrap", lineHeight: 1.7 }}>{explanation}</div>
+          <Explanation text={explanation} />
         </div>
       )}
 
@@ -278,7 +319,7 @@ export default function AiCodeGeneratorClient() {
           <div className="flex flex-col gap-2">
             {history.map((h, i) => (
               <button key={h.at + "-" + i} className="btn" style={{ justifyContent: "flex-start", textAlign: "left", minHeight: 44 }}
-                onClick={() => { setCode(h.code); setResultLang(h.language); setResultTask(h.task); setTask(h.task); setLanguage(h.language); setError(null); setStatus("ready"); }}>
+                onClick={() => { setCode(h.code); setResultLang(h.language); setResultTask(h.task); setTask(h.task); setLanguage(h.language); setExplanation(""); setError(null); setStatus("ready"); }}>
                 {h.language} — {h.task.slice(0, 70)}
               </button>
             ))}

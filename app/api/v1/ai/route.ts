@@ -1,0 +1,50 @@
+/** POST /api/v1/ai — shared AI cascade for all YATools AI tools.
+ * Body { prompt, model?: "auto"|"<provider>:<id>", stream? }
+ * Free→cheapest dynamic models (lib/ai-models). SSE when stream:true:
+ * data {"content"} ... data {"done":true,"model","fellBack"} [DONE] */
+import { createHash } from "crypto";
+import { runAi } from "@/lib/ai-models";
+import { getClientIp } from "@/lib/proxy/rate-limit";
+import { okJson, errJson } from "@/lib/proxy/upstream";
+export const runtime = "nodejs";
+export const maxDuration = 120;
+const cache = new Map<string, { text: string; at: number }>();
+const hourly = new Map<string, { hour: string; count: number }>();
+function rateOk(req: Request) {
+  const hour = new Date().toISOString().slice(0, 13), key = getClientIp(req);
+  const e = hourly.get(key), count = e && e.hour === hour ? e.count : 0;
+  if (count >= 30) return false;
+  hourly.set(key, { hour, count: count + 1 }); return true;
+}
+export async function POST(req: Request): Promise<Response> {
+  if (!rateOk(req)) return errJson("RATE_LIMITED", "Too many requests this hour. Please wait a little.", 429, "yatools", true);
+  let body: { prompt?: unknown; model?: unknown; stream?: unknown };
+  try { body = await req.json(); } catch { return errJson("BAD_JSON", "Body must be valid JSON.", 400, "yatools"); }
+  const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+  if (prompt.length < 1 || prompt.length > 12000) return errJson("BAD_PROMPT", "Prompt must be 1-12000 characters.", 400, "yatools");
+  const model = typeof body.model === "string" ? body.model : "auto";
+  const hash = createHash("sha256").update(model + prompt).digest("hex");
+  const cached = cache.get(hash);
+  const fresh = cached && Date.now() - cached.at < 24 * 3600_000 ? cached.text : null;
+  const run = async (onChunk: (t: string) => void) => {
+    if (fresh) { onChunk(fresh); return { text: fresh, model: "cache", fellBack: false }; }
+    const r = await runAi(prompt, { model, onChunk });
+    cache.set(hash, { text: r.text, at: Date.now() });
+    if (cache.size > 500) cache.delete(cache.keys().next().value as string);
+    return r;
+  };
+  if (body.stream !== true) {
+    try { const r = await run(() => {}); return okJson(r, "cascade", true); }
+    catch { return errJson("AI_UNAVAILABLE", "The free AI service is busy right now. Please try again in a moment.", 502, "cascade", true); }
+  }
+  const enc = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(controller) {
+      const send = (o: unknown) => controller.enqueue(enc.encode(`data: ${JSON.stringify(o)}\n\n`));
+      try { const r = await run((t) => send({ content: t })); send({ done: true, model: r.model, fellBack: r.fellBack }); }
+      catch { send({ error: "busy" }); }
+      controller.enqueue(enc.encode("data: [DONE]\n\n")); controller.close();
+    },
+  });
+  return new Response(stream, { headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache, no-transform", connection: "keep-alive" } });
+}

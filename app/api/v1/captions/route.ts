@@ -9,6 +9,7 @@
 
 import { checkRateLimit } from "@/lib/proxy/rate-limit";
 import { okJson, errJson, rateLimited } from "@/lib/proxy/upstream";
+import { runAi } from "@/lib/ai-models";
 
 export const runtime = "nodejs";
 
@@ -30,6 +31,11 @@ export async function POST(req: Request): Promise<Response> {
     return errJson("BAD_PROMPT", "Prompt must be between 1 and 2000 characters.", 400, "yatools");
   }
 
+  // Shared dynamic cascade first (free→cheapest models), Pollinations last.
+  try {
+    const r = await runAi(prompt, { model: "auto" });
+    if (r.text.trim()) return okJson({ text: r.text.trim(), model: r.model }, "cascade", true);
+  } catch { /* fall through to Pollinations attempts */ }
   const attempts: (() => Promise<Response>)[] = [
     () =>
       fetch("https://text.pollinations.ai/", {

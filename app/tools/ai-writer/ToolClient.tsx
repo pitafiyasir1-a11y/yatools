@@ -1,5 +1,6 @@
 "use client";
 
+import { aiText } from "@/lib/ai-client";
 import { useState } from "react";
 
 const MODES = [
@@ -61,20 +62,7 @@ export default function AiWriterClient() {
     setStatus("loading");
     setError(null);
     try {
-      const res = await fetch("https://text.pollinations.ai/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: [
-            {
-              role: "user",
-              content: `${m.instruction} about the following topic, ${tn.hint}. Write clean, ready-to-use text with no preamble and no explanation of what you did.\n\nTopic: ${t}`,
-            },
-          ],
-        }),
-      });
-      if (!res.ok) throw new Error(`AI service returned ${res.status}. Please try again in a moment.`);
-      const out = (await res.text()).trim();
+      const out = await aiText(`${m.instruction} about the following topic, ${tn.hint}. Write clean, ready-to-use text with no preamble and no explanation of what you did.\n\nTopic: ${t}`);
       if (!out) throw new Error("The AI returned an empty result. Please try again.");
       setOutput(out);
       setStatus("ready");

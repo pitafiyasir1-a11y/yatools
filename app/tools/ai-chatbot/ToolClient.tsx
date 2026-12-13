@@ -1,5 +1,6 @@
 "use client";
 
+import { aiText } from "@/lib/ai-client";
 import { useRef, useState } from "react";
 
 type Role = "user" | "assistant";
@@ -33,18 +34,7 @@ export default function AiChatbotClient() {
     try {
       // Keep the last ~8 messages as context so the chat remembers the thread.
       const recent = history.slice(-8);
-      const res = await fetch("https://text.pollinations.ai/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            ...recent.map((m) => ({ role: m.role, content: m.text })),
-          ],
-        }),
-      });
-      if (!res.ok) throw new Error(`AI service returned ${res.status}. Please try again in a moment.`);
-      const reply = (await res.text()).trim();
+      const reply = await aiText(SYSTEM_PROMPT + "\n\n" + recent.map((m) => `${m.role}: ${m.text}`).join("\n"));
       if (!reply) throw new Error("The AI returned an empty reply. Please try again.");
       setMessages([...history, { role: "assistant", text: reply }]);
     } catch (e) {

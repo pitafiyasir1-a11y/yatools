@@ -1,5 +1,6 @@
 "use client";
 
+import { aiText } from "@/lib/ai-client";
 import { useState } from "react";
 
 const TYPES = [
@@ -103,20 +104,7 @@ export default function AiQuizGeneratorClient() {
     setPicked({});
     setShowScore(false);
     try {
-      const res = await fetch("https://text.pollinations.ai/", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: [
-            {
-              role: "user",
-              content: `Create a quiz with exactly ${count} ${type.hint} about the following topic, ${diff.hint}. Use ONLY this format, no preamble, no explanation, no extra text:\n\nQ1. Question text?\nA) first option\nB) second option\nC) third option\nD) fourth option\nAnswer: B\n\nFor true-or-false questions use only "A) True" and "B) False" and Answer: A or Answer: B. Make every question factually correct.\n\nTopic: ${t}`,
-            },
-          ],
-        }),
-      });
-      if (!res.ok) throw new Error(`AI service returned ${res.status}. Please try again in a moment.`);
-      const out = (await res.text()).trim();
+      const out = await aiText(`Create a quiz with exactly ${count} ${type.hint} about the following topic, ${diff.hint}. Use ONLY this format, no preamble, no explanation, no extra text:\n\nQ1. Question text?\nA) first option\nB) second option\nC) third option\nD) fourth option\nAnswer: B\n\nFor true-or-false questions use only "A) True" and "B) False" and Answer: A or Answer: B. Make every question factually correct.\n\nTopic: ${t}`);
       if (!out) throw new Error("The AI returned an empty result. Please try again.");
       // The free text model returns a plain-text "limit reached" message
       // with HTTP 200 when the daily per-IP quota is spent — never show
