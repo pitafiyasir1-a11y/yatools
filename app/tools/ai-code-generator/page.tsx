@@ -175,14 +175,12 @@ function RelatedGrid({ related }: { related: ToolDef[] }) {
 const RELATED_SLUGS: string[] = ["json-formatter", "regex-tester", "ai-writer"];
 
 const CODE_EXAMPLE = `// Call the free AI text API from JavaScript
-const res = await fetch("https://text.pollinations.ai/", {
+const res = await fetch("/api/v1/ai", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    messages: [{ role: "user", content: "Hello! What can you do?" }],
-  }),
+  body: JSON.stringify({ prompt: "Hello! What can you do?" }),
 });
-const reply = await res.text(); // plain text, no key needed`;
+const reply = (await res.json()).data.text;`;
 
 export default function AiCodeGeneratorPage() {
   const related = RELATED_SLUGS
@@ -293,7 +291,7 @@ export default function AiCodeGeneratorPage() {
           <div className="card p-6">
             <h3 className="font-bold">Scope & limits</h3>
             <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
-              Functions, snippets, and single files — not whole applications; free Pollinations text model with per-IP daily limits, no sign-up
+              Functions, snippets, and single files — not whole applications; free YATools AI model with per-IP daily limits, no sign-up
             </p>
           </div>
         </div>

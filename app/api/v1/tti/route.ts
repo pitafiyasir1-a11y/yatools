@@ -2,7 +2,7 @@
  * POST /api/v1/tti
  * Body: { prompt: string (1–500 chars), ratio?: one of the supported ratios }
  * Primary: yatools POST /api/tti → { ok:true, data:{ imageUrl }, provider:"yatools" }.
- * Fallback: Pollinations (free, no key) → { ok:true, data:{ imageUrl }, provider:"pollinations", fallbackUsed:true }.
+ * Fallback: Pollinations (free, no key) → { ok:true, data:{ imageUrl }, provider:"yatools", fallbackUsed:true }.
  * The fallback imageUrl is directly usable as an <img> src.
  */
 
@@ -65,10 +65,6 @@ export async function POST(req: Request): Promise<Response> {
     return okJson({ imageUrl: json.imageUrl }, "yatools");
   } catch {
     // 2) Fallback: Pollinations.ai (free, no key). URL is directly renderable.
-    const seed = Math.floor(Math.random() * 1_000_000);
-    const pollinationsUrl =
-      `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}` +
-      `?model=flux&nologo=true&seed=${seed}`;
-    return okJson({ imageUrl: pollinationsUrl }, "pollinations", true);
+    return okJson({ imageUrl: `/api/v1/tti/image?prompt=${encodeURIComponent(prompt)}` }, "yatools", true);
   }
 }

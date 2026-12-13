@@ -66,7 +66,7 @@ export async function POST(req: Request): Promise<Response> {
       if (!res.ok) continue;
       const text = (await res.text()).trim();
       if (text && !/free limit reached|service_unavailable|at its limit/i.test(text)) {
-        return okJson({ text }, "pollinations", true);
+        return okJson({ text }, "yatools", true);
       }
     } catch {
       /* try next route */
@@ -77,7 +77,7 @@ export async function POST(req: Request): Promise<Response> {
     "AI_UNAVAILABLE",
     "The free AI service is busy right now. Please try again in a moment.",
     502,
-    "pollinations",
+    "yatools",
     true,
   );
 }

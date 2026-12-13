@@ -203,14 +203,12 @@ const RELATED_SLUGS: string[] = [
 ];
 
 const CODE_EXAMPLE = `// Call the free AI text API from JavaScript
-const res = await fetch("https://text.pollinations.ai/", {
+const res = await fetch("/api/v1/ai", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    messages: [{ role: "user", content: "Hello! What can you do?" }],
-  }),
+  body: JSON.stringify({ prompt: "Hello! What can you do?" }),
 });
-const reply = await res.text(); // plain text, no key needed`;
+const reply = (await res.json()).data.text;`;
 
 export default function AiChatbotPage() {
   const related = RELATED_SLUGS
@@ -283,7 +281,7 @@ export default function AiChatbotPage() {
         </h2>
         <div className="card p-6 mt-6">
           <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            An AI chatbot answers questions, explains things, brainstorms ideas, and drafts messages — like texting a knowledgeable friend who never sleeps. This free online chatbot needs no account, no app, and no credits: type a question and get an answer in seconds. It runs on a free text-AI service (Pollinations) with a short memory — your last 8 messages travel with each new question, so follow-ups like “explain that more simply” work, and anything older is forgotten. Our walkthrough of what it can and can&apos;t do is on the blog: <Link href="/blog/ai-chatbot-free">AI chatbot free, no sign up</Link>.
+            An AI chatbot answers questions, explains things, brainstorms ideas, and drafts messages — like texting a knowledgeable friend who never sleeps. This free online chatbot needs no account, no app, and no credits: type a question and get an answer in seconds. It runs on a free YATools AI with a short memory — your last 8 messages travel with each new question, so follow-ups like “explain that more simply” work, and anything older is forgotten. Our walkthrough of what it can and can&apos;t do is on the blog: <Link href="/blog/ai-chatbot-free">AI chatbot free, no sign up</Link>.
           </p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
             Free here means free with a limit, not unlimited: the shared free tier has a daily allowance per IP address, so at busy times replies slow down and the chat can stop until the limit resets — if a reply fails, try again later. The model is told to say when it doesn&apos;t know something instead of inventing facts, links, or quotes, but it still gets things wrong — use it for ideas, explanations, and drafts, and double-check anything important. Nothing is stored in an account here, but messages do go to the AI service to generate replies — never share passwords or sensitive personal information.

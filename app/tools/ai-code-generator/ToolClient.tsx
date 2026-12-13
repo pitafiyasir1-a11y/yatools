@@ -121,30 +121,6 @@ export default function AiCodeGeneratorClient() {
     ].join("\n");
   };
 
-  const streamOnce = async (prompt: string, signal: AbortSignal, onChunk: (f: string) => void) => {
-    const res = await fetch("https://text.pollinations.ai/", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: [{ role: "user", content: prompt }], stream: true, max_tokens: 8000 }), signal });
-    if (!res.ok || !res.body) throw new Error(`AI service returned ${res.status}`);
-    const reader = res.body.getReader(); const decoder = new TextDecoder();
-    let buf = "", full = "";
-    for (;;) {
-      const { done, value } = await reader.read(); if (done) break;
-      buf += decoder.decode(value, { stream: true });
-      const lines = buf.split("\n"); buf = lines.pop() || "";
-      for (const line of lines) {
-        const s = line.trim(); if (!s.startsWith("data:")) continue;
-        const data = s.slice(5).trim(); if (data === "[DONE]") continue;
-        try { const d = JSON.parse(data)?.choices?.[0]?.delta?.content || ""; if (d) { full += d; onChunk(full); } } catch {}
-      }
-    }
-    return full;
-  };
-  const plainOnce = async (prompt: string, signal: AbortSignal) => {
-    const res = await fetch("https://text.pollinations.ai/", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: [{ role: "user", content: prompt }], max_tokens: 8000 }), signal });
-    if (!res.ok) throw new Error(`AI service returned ${res.status}`);
-    return res.text();
-  };
   const serverOnce = async (prompt: string, signal: AbortSignal, onChunk: (f: string) => void) => {
     const res = await fetch("/api/v1/codegen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt, stream: true, model }), signal });
     if (!res.ok || !res.body) throw new Error("Server route unavailable");
@@ -182,8 +158,8 @@ export default function AiCodeGeneratorClient() {
       let out = ""; let lastErr: unknown = null;
       const attempts: [string, () => Promise<string>][] = [
         ["Connecting to AI…", () => serverOnce(prompt, ctrl.signal, apply)],
-        ["Auto-switching model…", () => streamOnce(prompt, ctrl.signal, apply)],
-        ["Trying backup route…", () => plainOnce(prompt, ctrl.signal)],
+        ["Auto-switching model…", () => serverOnce(prompt, ctrl.signal, apply)],
+        ["Trying backup route…", () => serverOnce(prompt, ctrl.signal, apply)],
       ];
       for (const [label, attempt] of attempts) {
         if (ctrl.signal.aborted) throw new DOMException("Aborted", "AbortError");

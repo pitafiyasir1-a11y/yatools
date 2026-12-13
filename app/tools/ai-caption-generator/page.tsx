@@ -30,7 +30,7 @@ export const metadata = pageMeta({
 const FAQS = [
   {
     "q": "What happens when the free AI service hits its daily limit?",
-    "a": "This generator runs on the free Pollinations text API, which has a daily quota per IP address. When it is spent, the page shows an error saying the limit is hit and resets at midnight UTC. There is no account to create and no way to pay for more."
+    "a": "This generator runs on the free YATools AI, which has a daily quota per IP address. When it is spent, the page shows an error saying the limit is hit and resets at midnight UTC. There is no account to create and no way to pay for more."
   },
   {
     "q": "How long can my post description be?",
@@ -177,14 +177,12 @@ const RELATED_SLUGS: string[] = [
 ];
 
 const CODE_EXAMPLE = `// Call the free AI text API from JavaScript
-const res = await fetch("https://text.pollinations.ai/", {
+const res = await fetch("/api/v1/ai", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    messages: [{ role: "user", content: "Hello! What can you do?" }],
-  }),
+  body: JSON.stringify({ prompt: "Hello! What can you do?" }),
 });
-const reply = await res.text(); // plain text, no key needed`;
+const reply = (await res.json()).data.text;`;
 
 export default function AiCaptionGeneratorPage() {
   const related = RELATED_SLUGS
@@ -257,7 +255,7 @@ export default function AiCaptionGeneratorPage() {
         </h2>
         <div className="card p-6 mt-6">
           <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>You describe the post — this free AI caption generator writes the caption. Pick your platform — Instagram, Facebook, TikTok, X, LinkedIn, YouTube, Pinterest, or WhatsApp Status — a tone from funny to romantic to sales, and a language — English, Roman Urdu, Urdu, or Hindi — and get 3, 5, or 8 captions in seconds, with no sign-up. Creators skip the blank-box stare, and social media managers can draft a week of content in one sitting.</p>
-          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>Every caption is 1–2 sentences, with exactly 0, 5, 10, 15, 20, or 30 hashtags as you choose, short/medium/long length, 1 line / 2–3 lines / paragraph layout, and emojis on or off. Every caption has its own copy button, a copy-hashtags-only button, in-place editing, and a ☆ Save button that keeps favourites in this browser — or copy them all, or download them as a .txt file. The captions are written by a free text-AI service (Pollinations), which has a daily quota per IP address: when it is spent, the generator pauses until midnight UTC. It never sees your photo, so name the details that matter in your description.</p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>Every caption is 1–2 sentences, with exactly 0, 5, 10, 15, 20, or 30 hashtags as you choose, short/medium/long length, 1 line / 2–3 lines / paragraph layout, and emojis on or off. Every caption has its own copy button, a copy-hashtags-only button, in-place editing, and a ☆ Save button that keeps favourites in this browser — or copy them all, or download them as a .txt file. The captions are written by a free YATools AI, which has a daily quota per IP address: when it is spent, the generator pauses until midnight UTC. It never sees your photo, so name the details that matter in your description.</p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>When NOT to use this: if you need more than a caption — a full post, a product description, or a blog intro — use the <Link href="/tools/ai-writer">AI Writer</Link> instead. And if you want AI to look at the photo itself and tell you what is in it, that is the <Link href="/tools/ai-vision-chat">AI Vision Chat</Link>, not this tool.</p>
         </div>
       </section>

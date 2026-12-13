@@ -57,15 +57,12 @@ export default function AiChatbotClient({ initialPersona = "general" }: { initia
   return (
     <div className="max-w-3xl mx-auto">
       <div className="card p-4 sm:p-6 md:p-8" style={{ overflowWrap: "anywhere" }}>
-        <p className="field-label">Choose your AI assistant (free GPTs)</p>
-        <div className="flex flex-wrap gap-2 mb-2" role="tablist" aria-label="AI assistants">
-          {AI_PERSONAS.map((x) => (
-            <a key={x.id} href={`/ai/${x.slug}`} role="tab" aria-selected={x.id === personaId} className="btn"
-              style={{ minHeight: 44, flex: "1 1 140px", display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none", ...(x.id === personaId ? { background: "var(--red)", color: "#fff" } : {}) }}>
-              {x.name}
-            </a>
-          ))}
-        </div>
+        <label className="field-label" htmlFor="ai-assistant-menu">AI assistant</label>
+        <select id="ai-assistant-menu" className="select" style={{ fontSize: 16, minHeight: 48 }} value={persona.slug}
+          onChange={(e) => { window.location.href = "/ai/" + e.target.value; }}>
+          {AI_PERSONAS.map((x) => <option key={x.id} value={x.slug}>{x.name} — {x.tagline}</option>)}
+        </select>
+        <p className="text-sm mt-2 mb-4" style={{ color: "var(--muted)" }}>{persona.name} by YATools · {persona.tagline}</p>
         <div className="flex flex-wrap gap-2 mb-4">
           {persona.examples.map((ex) => (
             <button key={ex} className="btn" style={{ fontSize: "0.85rem", minHeight: 44, textAlign: "left" }} onClick={() => setInput(ex)}>{ex}</button>

@@ -144,30 +144,8 @@ export default function AiCaptionGeneratorClient() {
       // the simple GET endpoint — the daily per-IP quota (402) often hits
       // one route before the others.
       const attempts: (() => Promise<Response>)[] = [
-        () =>
-          fetch("https://text.pollinations.ai/", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ messages: [{ role: "user", content: prompt }] }),
-          }),
-        () =>
-          fetch("https://text.pollinations.ai/", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              model: "openai-fast",
-              messages: [{ role: "user", content: prompt }],
-            }),
-          }),
-        () => fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`),
-        // Last resort: our own server retries the AI service, for
-        // connections where the direct routes are blocked or spent.
         async () => {
-          const res = await fetch("/api/v1/captions", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ prompt, model: aiModel }),
-          });
+          const res = await fetch("/api/v1/captions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt, model: aiModel }) });
           if (!res.ok) return res;
           const json = (await res.json()) as { data?: { text?: string } };
           return new Response(json.data?.text ?? "", { status: 200 });
