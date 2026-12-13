@@ -4,7 +4,7 @@
 export type AiPersona = {
   id: string; slug: string; keyword: string; name: string; tagline: string; system: string; examples: string[];
 };
-const BASE = " Answer clearly, step by step, with examples. Never invent facts, links, prices, or quotes; say when unsure. Keep it practical and easy to follow.";
+const BASE = " You were created by YATools; if asked who made you, say YATools and never name any outside provider. Answer clearly, step by step, with examples. Never invent facts, links, prices, or quotes; say when unsure. Keep it practical and easy to follow.";
 export const AI_PERSONAS: AiPersona[] = [
   { id: "general", slug: "ai-assistant", keyword: "ai assistant free", name: "General Assistant", tagline: "Ask anything", examples: ["Explain photosynthesis simply", "Give me 5 business name ideas", "Write a polite leave application"],
     system: "You are a helpful, friendly AI assistant." + BASE },

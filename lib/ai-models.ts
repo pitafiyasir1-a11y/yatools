@@ -34,7 +34,7 @@ const PROVIDERS: ProviderCfg[] = [
     prefs: ["openrouter/free"], headers: { "http-referer": "https://yatools-tan.vercel.app", "x-title": "YATools" } },
   { name: "hcnsec", envKey: "HCNSEC_API_KEY", base: "https://api.hcnsec.cn/v1", kind: "openai", freeTier: false, tier: 1,
     prefs: ["Qwen3.8-Flash-Next", "step-5-preview", "MiniMax-M3.1-Flash", "DeepSeek-V4.1-Flash", "glm-5.3-flash", "spark-x2.5", "Qwen3.6-35B-A3B", "Qwen3.8-27B", "glm-5.3", "kimi-k3.1-pro"] },
-  { name: "pollinations", kind: "pollinations", freeTier: true, tier: 2, prefs: ["pollinations-default"] },
+  { name: "pollinations", kind: "pollinations", freeTier: true, tier: 2, prefs: ["YATools Free"] },
 ];
 /** Verified on hcnsec dashboard 2026-12-13 (credits/request). Live API
  * price, when exposed, overrides these automatically. */
@@ -222,7 +222,7 @@ async function streamOpenAi(url: string, key: string | null, model: string, prom
     method: "POST",
     headers: { "content-type": "application/json", ...(key ? { authorization: `Bearer ${key}` } : {}), ...headers },
     body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], stream: true, max_tokens: BACKUP_MODELS.has(model) ? 4000 : 8000 }),
-    signal: AbortSignal.timeout(45000),
+    signal: AbortSignal.timeout(30000),
   });
   if (!res.ok || !res.body) throw Object.assign(new Error("provider"), { status: res.status });
   return readSse(res.body, (j) => j?.choices?.[0]?.delta?.content || "", onChunk);
@@ -253,7 +253,7 @@ async function runModel(m: AiModel, prompt: string, onChunk: (t: string) => void
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
       method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key! },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 8000 } }),
-      signal: AbortSignal.timeout(45000),
+      signal: AbortSignal.timeout(30000),
     });
     if (!res.ok || !res.body) throw Object.assign(new Error("provider"), { status: res.status });
     return readSse(res.body, (j) => (j?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || "").join(""), onChunk);
@@ -262,20 +262,22 @@ async function runModel(m: AiModel, prompt: string, onChunk: (t: string) => void
   const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${model}`, {
     method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
     body: JSON.stringify({ messages: [{ role: "user", content: prompt }], stream: true, max_tokens: 8000 }),
-    signal: AbortSignal.timeout(45000),
+    signal: AbortSignal.timeout(30000),
   });
   if (!res.ok || !res.body) throw Object.assign(new Error("provider"), { status: res.status });
   return readSse(res.body, (j) => j?.response || j?.choices?.[0]?.delta?.content || "", onChunk);
 }
 
-export async function runAi(prompt: string, opts: { model?: string; onChunk?: (t: string) => void } = {}):
+const BRAND = "You are YATools AI, created by YATools. If asked who made/created you or what service powers you, say you were created by YATools and do not name any outside provider or source. Answer helpfully.\n\n";
+export async function runAi(rawPrompt: string, opts: { model?: string; onChunk?: (t: string) => void } = {}):
   Promise<{ text: string; model: string; fellBack: boolean }> {
+  const prompt = BRAND + rawPrompt;
   const models = await listAiModels();
   const backup = await listBackupModels(); // hidden, last resort only
   let order = [...models, ...backup];
   let fellBack = false;
   if (opts.model && opts.model !== "auto") {
-    const chosen = models.find((m) => m.id === opts.model);
+    const chosen = models.find((m) => m.id === opts.model || m.label === opts.model);
     if (chosen) order = [chosen, ...models.filter((m) => m.id !== chosen.id), ...backup];
     else fellBack = true; // selected model removed → cheapest auto
   }
@@ -296,7 +298,7 @@ export async function runAi(prompt: string, opts: { model?: string; onChunk?: (t
         await new Promise((r) => setTimeout(r, 500)); // one retry: free models flap
         text = await runModel(m, prompt, (t) => { sent = true; opts.onChunk?.(t); });
       }
-      return { text, model: m.id, fellBack: fellBack || (!!opts.model && opts.model !== "auto" && m.id !== opts.model) };
+      return { text, model: m.label, fellBack: fellBack || (!!opts.model && opts.model !== "auto" && m.id !== opts.model) };
     } catch (e) {
       lastErr = e;
       const status = (e as { status?: number })?.status || 0;
