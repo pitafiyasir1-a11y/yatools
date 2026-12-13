@@ -1,4 +1,4 @@
-import { TOOLS, type ToolDef } from "./site";
+import { TOOLS, topToolRank, type ToolDef } from "./site";
 
 /* Extra search terms per tool, so visitors find tools even when they use
    different words than the tool's name — e.g. "insta downloader" finds the
@@ -165,6 +165,6 @@ export function searchTools(query: string): ToolDef[] {
     }
     if (allMatch) scored.push({ tool: t.tool, score });
   }
-  scored.sort((a, b) => b.score - a.score || a.tool.name.localeCompare(b.tool.name));
+  scored.sort((a, b) => b.score - a.score || topToolRank(a.tool.slug) - topToolRank(b.tool.slug) || a.tool.name.localeCompare(b.tool.name));
   return scored.map((s) => s.tool);
 }

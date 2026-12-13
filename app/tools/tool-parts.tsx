@@ -1,7 +1,7 @@
 /* Shared presentational pieces for the client-side tool pages.
  * Self-contained: only depends on lib/site.ts (no @/components imports). */
 import Link from "next/link";
-import { TOOLS, toolBySlug, type ToolDef } from "@/lib/site";
+import { TOOLS, toolBySlug, topToolRank, type ToolDef } from "@/lib/site";
 import { ToolIcon } from "@/components/tool-icons";
 
 /** Resolve a tool slug to its registry entry + public route. */
@@ -167,7 +167,8 @@ export function FaqList({ faqs }: { faqs: { q: string; a: string }[] }) {
 export function RelatedTools({ slugs }: { slugs: string[] }) {
   const items = slugs
     .map(resolveTool)
-    .filter((x): x is { tool: ToolDef; href: string } => x !== null);
+    .filter((x): x is { tool: ToolDef; href: string } => x !== null)
+    .sort((a, b) => topToolRank(a.tool.slug) - topToolRank(b.tool.slug));
   return (
     <div className="tool-grid">
       {items.map(({ tool, href }) => (

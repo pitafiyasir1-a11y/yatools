@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { TOOLS } from "@/lib/site";
+import { TOOLS, TOP_TOOL_SLUGS, sortByTopTools } from "@/lib/site";
 import FooterLogo from "./FooterLogo";
 
 const RESOURCES = [
@@ -49,20 +49,7 @@ const CATEGORIES = [
   { label: "Developer Tools", href: "/developer-tools" },
 ];
 
-const FOOTER_TIER1 = new Set([
-  "merge-pdf",
-  "compress-pdf",
-  "qr-code-generator",
-  "image-compressor",
-  "text-to-speech",
-  "pdf-to-word-converter",
-  "image-to-text",
-  "background-remover",
-  "word-counter",
-  "video-trimmer",
-  "excel-to-pdf-converter",
-  "webp-to-jpg-converter",
-]);
+const FOOTER_TIER1 = new Set(TOP_TOOL_SLUGS.slice(0, 14));
 
 function FooterHeading({ children }: { children: React.ReactNode }) {
   return (
@@ -115,7 +102,7 @@ export default function Footer() {
             {CATEGORIES.map((c) => (
               <FooterLink key={c.href} href={c.href} label={c.label} />
             ))}
-            {TOOLS.filter((t) => FOOTER_TIER1.has(t.slug)).map((t) => (
+            {sortByTopTools(TOOLS.filter((t) => FOOTER_TIER1.has(t.slug))).map((t) => (
               <FooterLink key={t.slug} href={`/tools/${t.slug}`} label={t.name} />
             ))}
           </ul>
