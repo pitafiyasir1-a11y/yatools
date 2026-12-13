@@ -32,9 +32,9 @@ export default async function AiPersonaPage({ params }: { params: Promise<{ slug
         <p className="eyebrow mb-3"><span className="dot" aria-hidden="true" /> Free AI GPT · No sign-up</p>
         <h1 className="text-3xl md:text-5xl font-bold mb-3" style={{ color: "var(--text)", lineHeight: 1.1 }}>{p.name}</h1>
         <p className="text-lg md:text-xl font-semibold mb-2" style={{ color: "var(--text2)" }}>{cap(p.keyword)}</p>
-        <p className="m-0 text-base leading-relaxed" style={{ color: "var(--muted)" }}>{p.tagline}. Free, no sign-up, streaming answers. Pick another assistant from the menu below. <a href="/tools/ai-code-generator"><strong>Run Code →</strong></a></p>
+        <p className="m-0 text-base leading-relaxed" style={{ color: "var(--muted)" }}>{p.tagline}. Free, no sign-up, streaming answers. Pick another assistant from the menu below. </p><p className="mt-4 flex flex-wrap gap-2"><a className="btn btn-primary" style={{minHeight:44}} href="/tools/run-code-online">▶ Run Code Online — Compile &amp; Run</a><a className="btn" style={{minHeight:44}} href="/tools/ai-code-generator">AI Code Generator</a></p>
       </header>
-      <p className="mb-6 text-base leading-relaxed">Looking for a <strong>{p.keyword}</strong> with no sign-up? {p.name} is a free online AI assistant for {p.tagline.toLowerCase()} — ask in plain words, get streaming step-by-step answers, and copy or download any code. Also try our <a href="/tools/text-to-speech"><strong>Text to Speech</strong></a>, <a href="/tools/ai-code-generator"><strong>AI Code Generator</strong></a> and <a href="/#tools">all 99 free tools &amp; GPTs</a>.</p>
+      <p className="mb-6 text-base leading-relaxed">Looking for a <strong>{p.keyword}</strong> with no sign-up? {p.name} is a free online AI assistant for {p.tagline.toLowerCase()} — ask in plain words, get streaming step-by-step answers, and copy or download any code. Also try our <a href="/tools/text-to-speech"><strong>Text to Speech</strong></a>, <a href="/tools/ai-code-generator"><strong>AI Code Generator</strong></a> and <a href="/#tools">all 100 free tools &amp; GPTs</a>.</p>
       <ToolClient initialPersona={p.id} />
       <section className="mt-10">
         <h2 className="text-2xl font-bold mb-3">{p.name} free online — {p.keyword}</h2>

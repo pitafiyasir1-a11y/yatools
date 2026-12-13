@@ -1,4 +1,5 @@
 "use client";
+import { CodeBlock } from "@/lib/ai-markdown";
 
 import { useEffect, useRef, useState } from "react";
 
@@ -12,7 +13,7 @@ const LANGUAGES = [
   { value: "Ruby", ext: "rb" }, { value: "Kotlin", ext: "kt" },
   { value: "Swift", ext: "swift" }, { value: "Bash", ext: "sh" },
 ];
-const MAX_LEN = 8000;
+const MAX_LEN = 20000;
 const EXAMPLES = [
   "A function that checks if a string is a palindrome, ignoring spaces and capitals",
   "A login form with email, password, show/hide password and validation",
@@ -96,7 +97,7 @@ export default function AiCodeGeneratorClient() {
   const [models, setModels] = useState<{ id: string; label: string; provider: string; pricePerRequest: number | null; free: boolean; priceLabel?: string; tokenPrice?: { input: number; output: number } }[]>([]);
   const [modelNote, setModelNote] = useState("");
   const [turns, setTurns] = useState<{ role: string; text: string }[]>([]);
-  const [followUp, setFollowUp] = useState("");
+  const [followUp, setFollowUp] = useState(""); const [editing,setEditing]=useState(false); const [showRun,setShowRun]=useState(false); const [errText,setErrText]=useState("");
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const abortRef = useRef<AbortController | null>(null);
   const preRef = useRef<HTMLDivElement>(null);
@@ -106,8 +107,8 @@ export default function AiCodeGeneratorClient() {
   useEffect(() => { if (status === "streaming" && preRef.current) preRef.current.scrollTop = preRef.current.scrollHeight; }, [code, status]);
 
   const buildPrompt = (t: string, lang: string, mode: string) => {
-    if (mode === "explain") return `Explain this ${lang} code in simple easy English: what it does, how it works step by step, how to run it, and any bug or improvement. Short headings, no code rewrite.\n\n${code.slice(0, 6000)}`;
-    if (mode === "improve") return `Improve and fix this ${lang} code. Return ONLY the complete improved working code, no markdown fences, no explanation. Fix bugs, add error handling, keep same purpose.\n\n${code.slice(0, 6000)}`;
+    if (mode === "explain") return `Explain this ${lang} code in simple easy English: what it does, how it works step by step, how to run it, and any bug or improvement. Short headings, no code rewrite.\n\n${code.slice(0, 24000)}`;
+    if (mode === "improve") return `Improve and fix this ${lang} code. Return ONLY the complete improved working code, no markdown fences, no explanation. Fix bugs, add error handling, keep same purpose.\n\n${code.slice(0, 24000)}`;
     return [
       `You are an expert ${lang} developer. Write complete, real, working ${lang} code for this task:`, t, ``, `Rules:`,
       `- Return ONLY the code. No markdown fences, no explanation before or after.`,
@@ -149,7 +150,7 @@ export default function AiCodeGeneratorClient() {
     const prompt = buildPrompt(t, lang, mode);
     const prevCode = code;
     const ctrl = new AbortController(); abortRef.current = ctrl;
-    const timeout = setTimeout(() => ctrl.abort(), 100000);
+    const timeout = setTimeout(() => ctrl.abort(), 290000);
     setStatus("streaming"); setError(null); setCopied(false);
     if (mode === "explain") setExplanation("");
     else { setExplanation(""); setCode(""); setResultLang(lang); if (mode === "generate") setResultTask(shown); }
@@ -265,20 +266,29 @@ export default function AiCodeGeneratorClient() {
               <span className="font-mono2 text-xs ml-2" style={{ color: "#a9a7a0" }}>{resultLang || language} · yatools-code.{ext}{busy ? " · streaming…" : ""}</span>
               <span className="font-mono2 text-xs ml-auto" style={{ color: "#a9a7a0" }}>{lines} lines · {code.length} chars</span>
             </div>
+            <div style={{display:"grid",gridTemplateColumns:showRun?"repeat(auto-fit,minmax(280px,1fr))":"1fr",gap:0}}>
             <div ref={preRef} style={{ padding: 18, overflow: "auto", maxHeight: expanded ? "85vh" : 520, lineHeight: 1.65, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 14 }}>
-              {code ? <Highlighted code={code} wrap={wrap} /> : <span style={{ color: "#a9a7a0" }}>{stage || "Connecting…"}</span>}
+              {editing && !busy ? <textarea aria-label="Edit code in IDE" value={code} onChange={e=>setCode(e.target.value)} spellCheck={false} style={{width:"100%",minHeight:420,fontFamily:"monospace",fontSize:14,background:"transparent",color:"inherit",border:0,outline:"none"}} />
+              : code ? <Highlighted code={code} wrap={wrap} /> : <span style={{ color: "#a9a7a0" }}>{stage || "Connecting…"}</span>}
               {busy && <span style={{ color: "#28c840" }}>▌</span>}
+            </div>
+            {showRun && code && <div style={{padding:12}}><CodeBlock autoRun code={code} lang={(resultLang||language).toLowerCase()} ext={ext} /></div>}
             </div>
           </div>
           <div className="flex flex-wrap gap-3 mt-4">
             <button className="btn btn-primary" onClick={copy} disabled={!code}>{copied ? "Copied!" : "Copy code"}</button>
             <button className="btn" onClick={download} disabled={!code}>Download .{ext}</button>
             <button className="btn" onClick={() => { setTask(resultTask); run("generate", resultTask); }} disabled={busy || !resultTask}>Regenerate</button>
-            <button className="btn" onClick={() => run("improve")} disabled={busy || !code}>Fix / improve</button>
+            <button className="btn btn-primary" onClick={() => setShowRun(!showRun)} disabled={!code}>{showRun ? "Hide preview" : "▶ Run / Preview"}</button>
+            <button className="btn" onClick={() => setEditing(!editing)} disabled={busy || !code}>{editing ? "Done editing" : "✎ Edit in IDE"}</button>
+            <button className="btn" onClick={() => run("improve")} disabled={busy || !code}>Upgrade / improve</button>
+            <button className="btn" onClick={() => run("generate", `Extend this ${resultLang||language} code with more advanced features, keeping everything existing. Return ONLY complete updated code:\n${code.slice(0,24000)}`, "Extend code")} disabled={busy || !code}>Extend with AI</button>
             <button className="btn" onClick={() => run("explain")} disabled={busy || !code}>Explain code</button>
             <button className="btn" onClick={() => setExpanded(!expanded)}>{expanded ? "Shrink" : "Expand"}</button>
             <button className="btn" onClick={() => setWrap(!wrap)} aria-pressed={wrap}>{wrap ? "Wrap: on" : "Wrap: off"}</button>
           </div>
+          <div className="flex gap-2 mt-4"><input className="input" style={{flex:1,fontSize:16,minHeight:48}} value={errText} onChange={e=>setErrText(e.target.value)} placeholder="Paste an error here — AI fixes this exact code" />
+            <button className="btn" style={{minHeight:48}} disabled={busy||!code||!errText.trim()} onClick={()=>{const e=errText.trim();setErrText("");run("generate",`Fix this error in the ${resultLang||language} code below. Keep all features, change only what is needed, return ONLY complete fixed code:\nERROR: ${e}\n\nCODE:\n${code.slice(0,24000)}`,"Fix error: "+e.slice(0,60));}}>Fix error</button></div>
           {resultLang && language !== resultLang && !busy && (
             <p className="text-sm mt-3" style={{ color: "var(--muted)" }}>Showing your {resultLang} result. Language is now set to {language} — press Generate to make {language} code, no refresh needed.</p>
           )}
@@ -306,10 +316,10 @@ export default function AiCodeGeneratorClient() {
           <div className="flex gap-2">
             <input className="input" style={{ flex: 1, fontSize: 16, minHeight: 48 }} value={followUp}
               onChange={(e) => setFollowUp(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter" && followUp.trim() && !busy) { const f = followUp.trim(); setFollowUp(""); run("generate", `Previous task: ${resultTask}\nPrevious ${resultLang} code:\n${code.slice(0, 4000)}\n\nNow change/extend it: ${f}\nReturn the complete updated code only.`, f); } }}
+              onKeyDown={(e) => { if (e.key === "Enter" && followUp.trim() && !busy) { const f = followUp.trim(); setFollowUp(""); run("generate", `Previous task: ${resultTask}\nPrevious ${resultLang} code:\n${code.slice(0, 24000)}\n\nNow change/extend it: ${f}\nReturn the complete updated code only.`, f); } }}
               placeholder="Ask a follow-up… e.g. add dark mode, fix the error, explain simply" />
             <button className="btn btn-primary" style={{ minHeight: 48 }} disabled={busy || !followUp.trim()}
-              onClick={() => { const f = followUp.trim(); setFollowUp(""); run("generate", `Previous task: ${resultTask}\nPrevious ${resultLang} code:\n${code.slice(0, 4000)}\n\nNow change/extend it: ${f}\nReturn the complete updated code only.`, f); }}>Send</button>
+              onClick={() => { const f = followUp.trim(); setFollowUp(""); run("generate", `Previous task: ${resultTask}\nPrevious ${resultLang} code:\n${code.slice(0, 24000)}\n\nNow change/extend it: ${f}\nReturn the complete updated code only.`, f); }}>Send</button>
           </div>
         </div>
       )}

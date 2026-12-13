@@ -11,7 +11,7 @@ type Msg = { role: Role; text: string };
 
 
 
-const MAX_LEN = 2000;
+const MAX_LEN = 20000;
 
 export default function AiChatbotClient({ initialPersona = "general" }: { initialPersona?: string }) {
   const [messages, setMessages] = useState<Msg[]>([

@@ -379,6 +379,6 @@ export default function AiChatbotPage() {
       <div className="notice mt-12 max-w-3xl mx-auto">
         <strong>Private by design.</strong> Your messages are sent to the free AI service only to generate replies. Nothing is stored in an account — avoid sharing passwords or sensitive personal information.
       </div>
-    </main>
+    <p className="card p-4 my-6"><a className="btn btn-primary" style={{minHeight:44}} href="/tools/run-code-online">▶ Run Code Online — Compile &amp; Run HTML, Python, JavaScript</a></p></main>
   );
 }

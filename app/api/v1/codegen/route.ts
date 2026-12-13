@@ -7,7 +7,7 @@ import { runAi } from "@/lib/ai-models";
 import { getClientIp } from "@/lib/proxy/rate-limit";
 import { okJson, errJson } from "@/lib/proxy/upstream";
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 300;
 const cache = new Map<string, { text: string; at: number }>();
 const hourly = new Map<string, { hour: string; count: number }>();
 function rateOk(req: Request) {
@@ -21,7 +21,7 @@ export async function POST(req: Request): Promise<Response> {
   let body: { prompt?: unknown; model?: unknown; stream?: unknown };
   try { body = await req.json(); } catch { return errJson("BAD_JSON", "Body must be valid JSON.", 400, "yatools"); }
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
-  if (prompt.length < 1 || prompt.length > 12000) return errJson("BAD_PROMPT", "Prompt must be 1-12000 characters.", 400, "yatools");
+  if (prompt.length < 1 || prompt.length > 40000) return errJson("BAD_PROMPT", "Prompt must be 1-40000 characters.", 400, "yatools");
   const model = typeof body.model === "string" ? body.model : "auto";
   const hash = createHash("sha256").update(model + prompt).digest("hex");
   const cached = cache.get(hash);

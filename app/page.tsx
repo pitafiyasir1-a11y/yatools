@@ -19,7 +19,7 @@ import Faq from "@/components/Faq";
 import { ToolIcon } from "@/components/tool-icons";
 
 const meta = pageMeta({
-  title: "YATools — 99 Free Online Tools & AI GPTs: PDF, Image, Audio & More",
+  title: "YATools — 100 Free Online Tools & AI GPTs: PDF, Image, Audio & More",
   description: SITE.description,
   path: "/",
   keywords: [
@@ -71,7 +71,7 @@ const websiteJsonLd = {
 const FAQS = [
   {
     q: "Are the tools really free?",
-    a: "Yes — all 99 tools and AI GPT assistants are free to use, with no trials, paywalls, or accounts. API-powered tools run on a fair daily allowance so the service stays free for everyone; the 77 in-browser tools have no limits at all.",
+    a: "Yes — all 100 tools and AI GPT assistants are free to use, with no trials, paywalls, or accounts. API-powered tools run on a fair daily allowance so the service stays free for everyone; the 77 in-browser tools have no limits at all.",
   },
   {
     q: "Do I need an account or signup?",
@@ -105,7 +105,7 @@ const TRUST = [
 const STEPS = [
   {
     title: "Pick a tool",
-    text: "Open any of the 99 tools and GPT assistants below — nothing to install, nothing to sign up for.",
+    text: "Open any of the 100 tools and GPT assistants below — nothing to install, nothing to sign up for.",
   },
   {
     title: "Paste your input",
@@ -238,7 +238,7 @@ export default function HomePage() {
             Free <em>PDF, image, audio &amp; AI</em> tools — no sign-up.
           </h1>
           <p className="mb-8 max-w-xl text-lg leading-relaxed" style={{ color: "var(--text2)" }}>
-            99 free tools & AI GPT assistants — merge and compress PDFs, remove image
+            100 free tools & AI GPT assistants — merge and compress PDFs, remove image
             backgrounds, make QR codes, turn text into speech, and more. No signup,
             no card, and twelve of them come with a free API for your own apps.
           </p>
@@ -251,7 +251,7 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-4">
-            <Stat value="99" label="Tools + GPTs" />
+            <Stat value="100" label="Tools + GPTs" />
             <Stat value="12" label="API-powered" />
             <Stat value="77" label="In-browser" />
             <Stat value="0" label="Signups" />
@@ -309,7 +309,7 @@ export default function HomePage() {
           eyebrow="The toolbox"
           title={
             <>
-              All <em>99 tools & GPTs</em>, one tab.
+              All <em>100 tools & GPTs</em>, one tab.
             </>
           }
           sub="Search by name or keyword — “insta downloader”, “pdf to word” — or filter by category. API tools run on a free daily allowance; in-browser tools have no limits at all."
