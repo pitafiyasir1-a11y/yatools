@@ -72,6 +72,7 @@ export const TOOL_EDIT_DATES: Record<string, string> = {
   "ai-caption-generator": "2026-12-10",
   "ai-chatbot": "2026-12-13",
   "ai-code-generator": "2026-12-13",
+  "run-code-online": "2026-12-13",
   "ai-image-generator": "2026-12-03",
   "ai-logo-generator": "2026-12-03",
   "ai-quiz-generator": "2026-12-03",

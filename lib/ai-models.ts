@@ -322,7 +322,7 @@ async function attempt(m: AiModel, prompt: string, o: AttemptOpts): Promise<stri
   const tt = setTimeout(() => ctrl.abort(), o.totalMs);
   try {
     return await runModel(m, prompt, (t) => { if (!first) { first = true; clearTimeout(ft); } o.onChunk(t); },
-      ctrl.signal, Math.min(o.maxTokens, m.backup ? 4000 : 8000));
+      ctrl.signal, Math.min(o.maxTokens, m.backup ? 4000 : 16000));
   } finally {
     clearTimeout(ft); clearTimeout(tt);
     o.signal?.removeEventListener("abort", onExt);
@@ -365,25 +365,54 @@ async function raceFree(candidates: AiModel[], prompt: string,
 
 const BRAND = "You are YATools AI, created by YATools. If asked who made you, say YATools. Never name any outside provider or source. Answer helpfully.\n\n";
 
-/** Auto-continue if output was cut (unclosed code fence / abrupt end). */
+/** Truncation detection: unclosed fence/html, unbalanced braces in code,
+ * mid-line/mid-rule ending, placeholder. Code must never stop half. */
+export function looksCut(text: string): boolean {
+  const t = text.trimEnd(); if (!t) return false;
+  const fences = (t.match(/```/g) || []).length;
+  if (fences % 2 === 1) return true;
+  if ((/<!doctype html|<html/i.test(t)) && !/<\/html>/i.test(t)) return true;
+  if (/\b(TODO|\.\.\.\s*rest|rest of (the )?code|continue(d)? (below|here))\b/i.test(t.slice(-400))) return true;
+  const code = t.includes("```") ? t.split("```").filter((_,i)=>i%2===1).join("\n") : t;
+  const codey = /[{}();=<>]|function|class |def |<div|<script|\.control/.test(code);
+  if (codey && code.length > 200) {
+    const bal = (a:string,b:string)=> (code.split(a).length-1) - (code.split(b).length-1);
+    if (bal("{","}") > 0 || bal("(",")") > 1) return true;
+    const last = t.split("\n").pop() || "";
+    if (/^\s*[.#]?[\w-]+\s*\{[^}]*$/.test(last)) return true; // CSS rule cut
+    if (/[,+\-*/=<>({\[]\s*$/.test(t)) return true; // ends mid-expression
+    if (/\b(function|class|def|if|for|while|const|let|var|return)\b[^\n;{}]*$/.test(t) && !/[.!?]$/.test(t)) return true;
+  }
+  return false;
+}
+function mergeContinue(text: string, more: string): string {
+  let m = more.replace(/^\s*```[a-zA-Z]*\n/, "");
+  // strip repeated overlap tail/head (up to 800 chars)
+  for (let n = Math.min(800, text.length, m.length); n > 40; n--) {
+    if (text.endsWith(m.slice(0, n))) { m = m.slice(n); break; }
+  }
+  return text + m;
+}
+/** Auto-continue loop until complete (max 6 rounds). */
 async function continueIfCut(text: string, rawPrompt: string, onChunk: (t:string)=>void, depth=0): Promise<string> {
-  const fences = (text.match(/```/g) || []).length;
-  const cut = fences % 2 === 1 || (/<html/i.test(text) && !/<\/html>/i.test(text)) || /(?:^|\n)\s*(?:function|class|def|if|for|while)\b[^\n]*$/.test(text.trimEnd());
-  if (!cut || depth >= 3) return text;
+  if (!looksCut(text) || depth >= 6) return text;
   try {
-    const more = await runAiOnce("Continue EXACTLY where this stopped. Do not repeat anything, do not restart, finish the code completely and close any code fence:\n\n" + text.slice(-6000) + "\n\nOriginal request: " + rawPrompt.slice(0,1000), { kind: "code", onChunk });
-    return continueIfCut(text + more.text, rawPrompt, onChunk, depth+1);
+    let streamed = "";
+    const more = await runAiOnce("The code below was CUT OFF in the middle. Continue EXACTLY from the last character. Do NOT repeat, do NOT restart, do NOT add a new code fence, do NOT explain. Write only the missing remainder and finish COMPLETELY: close every brace, tag and code fence, end HTML with </html>.\n\n--- CUT CODE (continue from its end) ---\n" + text.slice(-14000) + "\n--- END ---\nOriginal request: " + rawPrompt.slice(0,2000), { kind: "code", onChunk: (c)=>{ streamed += c; } });
+    const merged = mergeContinue(text, more.text);
+    onChunk(merged.slice(text.length));
+    return continueIfCut(merged, rawPrompt, onChunk, depth+1);
   } catch { return text; }
 }
 async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat" | "code"; onChunk?: (t: string) => void } = {}):
   Promise<{ text: string; model: string; fellBack: boolean }> {
-  const prompt = BRAND + rawPrompt;
+  const prompt = BRAND + (opts.kind === "code" ? "Write COMPLETE working code in ONE answer. Never stop in the middle, never use placeholders or TODO. Keep it as compact as possible while complete and advanced, and close every brace, tag and code fence (HTML ends with </html>).\n\n" : "") + rawPrompt;
   const onChunk = opts.onChunk || (() => {});
   // Simple chat: small output cap = faster. Code/long asks: full size.
   const isCode = opts.kind === "code";
   const simple = !isCode && rawPrompt.length <= 1500
     && !/essay|article|blog|story|\b\d{3,}\s*words|detailed|complete code/i.test(rawPrompt);
-  const base = { maxTokens: isCode ? 8000 : simple ? 1000 : 6000, totalMs: isCode ? 150_000 : simple ? 60_000 : 120_000 };
+  const base = { maxTokens: isCode ? 16000 : simple ? 1000 : 12000, totalMs: isCode ? 270_000 : simple ? 60_000 : 240_000 };
   const { models, backup } = modelsFast(); // instant, no list-fetch wait
   for (const m of backup) BACKUP_MODELS.add(m.label);
   const usable = (m: AiModel) => (breaker.get(m.id) || 0) <= Date.now();
