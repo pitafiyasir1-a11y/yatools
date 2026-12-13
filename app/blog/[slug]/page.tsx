@@ -39,12 +39,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const post = getAdminPost(slug);
   if (!post) return {};
-  return pageMeta({
+  const meta = pageMeta({
     title: post.metaTitle || post.title,
     description: post.metaDescription,
     path: `/blog/${post.slug}`,
     keywords: post.keywords,
   });
+  if (post.canonicalUrl) {
+    meta.alternates = { ...meta.alternates, canonical: post.canonicalUrl };
+  }
+  return meta;
 }
 
 /** Render markdown to HTML. Content comes from the site owner / automation (trusted),

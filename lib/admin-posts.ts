@@ -25,6 +25,7 @@ export interface AdminPost {
   relatedTools: string[]; // tool slugs
   status: "published" | "draft";
   updatedAt?: string;
+  canonicalUrl?: string; // republication: canonical points to first publisher
 }
 
 const DIR = path.join(process.cwd(), "data", "admin-posts");
