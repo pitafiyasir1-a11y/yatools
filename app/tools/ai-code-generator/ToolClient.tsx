@@ -164,18 +164,19 @@ export default function AiCodeGeneratorClient() {
     return full;
   };
 
-  const run = async (mode: "generate" | "explain" | "improve" = "generate", taskOverride?: string) => {
+  const run = async (mode: "generate" | "explain" | "improve" = "generate", taskOverride?: string, displayTask?: string) => {
     const t = (taskOverride ?? task).trim();
+    const shown = (displayTask ?? t).trim();
     if (mode === "generate" && !t) { setError("Describe the code you need first — plain words are fine."); return; }
     if (mode !== "generate" && !code) return;
     const lang = mode === "generate" ? language : resultLang || language;
     const prompt = buildPrompt(t, lang, mode);
     const prevCode = code;
     const ctrl = new AbortController(); abortRef.current = ctrl;
-    const timeout = setTimeout(() => ctrl.abort(), 180000);
+    const timeout = setTimeout(() => ctrl.abort(), 100000);
     setStatus("streaming"); setError(null); setCopied(false);
     if (mode === "explain") setExplanation("");
-    else { setExplanation(""); setCode(""); setResultLang(lang); if (mode === "generate") setResultTask(t); }
+    else { setExplanation(""); setCode(""); setResultLang(lang); if (mode === "generate") setResultTask(shown); }
     const apply = (full: string) => { if (mode === "explain") setExplanation(full); else setCode(cleanCode(full)); };
     try {
       let out = ""; let lastErr: unknown = null;
@@ -193,15 +194,15 @@ export default function AiCodeGeneratorClient() {
           lastErr = new Error("Empty result"); out = "";
         } catch (e) {
           if ((e as Error)?.name === "AbortError") throw e;
-          lastErr = e; await new Promise((r) => setTimeout(r, 1200));
+          lastErr = e; await new Promise((r) => setTimeout(r, 400));
         }
       }
       if (!out.trim()) throw lastErr || new Error("Empty result");
       const final = mode === "explain" ? out.trim() : cleanCode(out);
       apply(final); setStatus("ready"); setStage("");
-      if (mode === "generate") setTurns((prev) => [...prev, { role: "You", text: t }, { role: "AI", text: lang + " code generated (" + final.split("\n").length + " lines)" }]);
+      if (mode === "generate") setTurns((prev) => [...prev, { role: "You", text: shown }, { role: "AI", text: lang + " code generated (" + final.split("\n").length + " lines)" }]);
       if (mode !== "explain") {
-        const item: HistoryItem = { task: mode === "generate" ? t : resultTask || "Improved code", language: lang, code: final, at: Date.now() };
+        const item: HistoryItem = { task: mode === "generate" ? shown : resultTask || "Improved code", language: lang, code: final, at: Date.now() };
         setHistory((h) => { const next = [item, ...h].slice(0, 8); try { localStorage.setItem("ya-codegen-history", JSON.stringify(next)); } catch {} return next; });
       }
     } catch (e) {
@@ -232,7 +233,7 @@ export default function AiCodeGeneratorClient() {
           placeholder="e.g. a complete expense tracker with add, delete, total and save to file… long descriptions are fine" rows={5} />
         <div className="flex flex-wrap gap-2 mt-3">
           {EXAMPLES.map((ex) => (
-            <button key={ex} className="btn" style={{ fontSize: 13, padding: "6px 12px", minHeight: 36 }}
+            <button key={ex} className="btn" style={{ fontSize: 13, padding: "6px 12px", minHeight: 44 }}
               onClick={() => { setTask(ex); setError(null); }}>{ex.slice(0, 42)}…</button>
           ))}
         </div>
@@ -329,10 +330,10 @@ export default function AiCodeGeneratorClient() {
           <div className="flex gap-2">
             <input className="input" style={{ flex: 1, fontSize: 16, minHeight: 48 }} value={followUp}
               onChange={(e) => setFollowUp(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter" && followUp.trim() && !busy) { const f = followUp.trim(); setFollowUp(""); run("generate", `Previous task: ${resultTask}\nPrevious ${resultLang} code:\n${code.slice(0, 4000)}\n\nNow change/extend it: ${f}\nReturn the complete updated code only.`); } }}
+              onKeyDown={(e) => { if (e.key === "Enter" && followUp.trim() && !busy) { const f = followUp.trim(); setFollowUp(""); run("generate", `Previous task: ${resultTask}\nPrevious ${resultLang} code:\n${code.slice(0, 4000)}\n\nNow change/extend it: ${f}\nReturn the complete updated code only.`, f); } }}
               placeholder="Ask a follow-up… e.g. add dark mode, fix the error, explain simply" />
             <button className="btn btn-primary" style={{ minHeight: 48 }} disabled={busy || !followUp.trim()}
-              onClick={() => { const f = followUp.trim(); setFollowUp(""); run("generate", `Previous task: ${resultTask}\nPrevious ${resultLang} code:\n${code.slice(0, 4000)}\n\nNow change/extend it: ${f}\nReturn the complete updated code only.`); }}>Send</button>
+              onClick={() => { const f = followUp.trim(); setFollowUp(""); run("generate", `Previous task: ${resultTask}\nPrevious ${resultLang} code:\n${code.slice(0, 4000)}\n\nNow change/extend it: ${f}\nReturn the complete updated code only.`, f); }}>Send</button>
           </div>
         </div>
       )}

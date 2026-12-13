@@ -36,7 +36,7 @@ const PROVIDERS: ProviderCfg[] = [
 /** Verified on hcnsec dashboard 2026-12-13 (credits/request). Live API
  * price, when exposed, overrides these automatically. */
 const KNOWN_PRICES: Record<string, number> = {
-  "hcnsec:Qwen3.8-Flash-Next": 0, "hcnsec:DeepSeek-V4.1-Flash": 0.9,
+  "hcnsec:Qwen3.8-Flash-Next": 0, "hcnsec:MiniMax-M3.1-Flash": 0.6, "hcnsec:DeepSeek-V4.1-Flash": 0.9,
   "hcnsec:glm-5.3-flash": 1.6, "hcnsec:spark-x2.5": 2.19,
   "hcnsec:Qwen3.8-27B": 3.431, "hcnsec:kimi-k3.1-pro": 5, "hcnsec:glm-5.3": 5.3,
 };
@@ -50,7 +50,18 @@ const RELIABILITY: Record<string, { success: number; latencySec: number }> = {
   "hcnsec:DeepSeek-V4.1-Flash": { success: 94.3, latencySec: 58 },
   "hcnsec:kimi-k3.1-pro": { success: 72.9, latencySec: 999 },
 };
-const CODING_RE = /code|coder|qwen|deepseek|glm|gpt|llama|kimi|spark|gemini|gemma/i;
+/** Token-priced hcnsec models (credits per 1M tokens, dashboard
+ * 2026-12-13). Per-request estimate is CONSERVATIVE: 2k input +
+ * 8k output tokens. Only included if that estimate is <=0.6. */
+const KNOWN_TOKEN_PRICES: Record<string, { input: number; output: number }> = {
+  "hcnsec:sensenova-6.8-flash": { input: 5.84, output: 14.6 },
+  "hcnsec:sensenova-6.8-flash-lite": { input: 21.9, output: 21.9 },
+  "hcnsec:sensenova-u1.5-lite": { input: 3.8252, output: 3.8252 },
+  "hcnsec:Qwen3.6-35B-A3B": { input: 10.95, output: 109.5 },
+  "hcnsec:qwen4-35b-a3b": { input: 36.5, output: 182.5 },
+  "hcnsec:auto": { input: 36.5, output: 182.5 },
+};
+const CODING_RE = /code|coder|qwen|deepseek|glm|gpt|llama|kimi|spark|gemini|gemma|minimax|sensenova/i;
 const cache = new Map<string, { at: number; models: AiModel[] }>();
 const breaker = new Map<string, number>();
 const CACHE_MS = 3600_000; // 1h: hcnsec went 14→20 models in one day
@@ -73,11 +84,14 @@ function extractPrice(m: Record<string, unknown>): number | null {
 }
 function normalize(cfg: ProviderCfg, id: string, apiPrice: number | null): AiModel {
   const known = KNOWN_PRICES[`${cfg.name}:${id}`];
-  const price = apiPrice ?? (known !== undefined ? known : cfg.freeTier ? 0 : null);
+  const tok = KNOWN_TOKEN_PRICES[`${cfg.name}:${id}`];
+  const tokEst = tok ? Math.round(((tok.input * 2000 + tok.output * 8000) / 1e6) * 1000) / 1000 : undefined;
+  const price = apiPrice ?? (known !== undefined ? known : tokEst !== undefined ? tokEst : cfg.freeTier ? 0 : null);
   return {
     id: `${cfg.name}:${id}`, provider: cfg.name, label: id,
     pricePerRequest: price,
     priceNote: apiPrice !== null ? "live price" : known !== undefined ? "credits/request (checked 2026-12-13)"
+      : tokEst !== undefined ? "est. credits/request, token-priced (checked 2026-12-13)"
       : cfg.freeTier ? "free tier" : "price unknown",
     free: price === 0, coding: CODING_RE.test(id), selectable: true,
   };
@@ -91,12 +105,26 @@ async function fetchProviderModels(cfg: ProviderCfg): Promise<AiModel[]> {
   let models: AiModel[] | null = null;
   try {
     if (cfg.kind === "openai" && cfg.base && key) {
+      const livePrices = new Map<string, number>();
+      if (cfg.name === "hcnsec") {
+        try {
+          const pr = await fetch("https://api.hcnsec.cn/api/pricing", { headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(8000) });
+          if (pr.ok) {
+            const pj = (await pr.json()) as { data?: Record<string, unknown>[] };
+            for (const m of pj.data || []) {
+              const name = String(m.model_name || m.id || "");
+              const mp = typeof m.model_price === "number" ? m.model_price : null;
+              if (name && mp !== null) livePrices.set(name, mp);
+            }
+          }
+        } catch { /* pricing endpoint may need session auth; known table used */ }
+      }
       const res = await fetch(`${cfg.base}/models`, { headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(8000) });
       if (res.ok) {
         const j = (await res.json()) as { data?: Record<string, unknown>[] };
         const live = (j.data || []).filter((m) => m.id && !/embed/i.test(String(m.id)));
         if (live.length) {
-          const byId = new Map(live.map((m) => [String(m.id), extractPrice(m)]));
+          const byId = new Map(live.map((m) => [String(m.id), livePrices.get(String(m.id)) ?? extractPrice(m)]));
           // prefs that still exist first (quality order), then other live
           // models sorted free→cheapest (unknown price last, expensive
           // token-priced non-pref models excluded from auto-pick by price)
@@ -141,7 +169,7 @@ async function streamOpenAi(url: string, key: string | null, model: string, prom
     method: "POST",
     headers: { "content-type": "application/json", ...(key ? { authorization: `Bearer ${key}` } : {}), ...headers },
     body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], stream: true, max_tokens: 8000 }),
-    signal: AbortSignal.timeout(90000),
+    signal: AbortSignal.timeout(45000),
   });
   if (!res.ok || !res.body) throw Object.assign(new Error("provider"), { status: res.status });
   return readSse(res.body, (j) => j?.choices?.[0]?.delta?.content || "", onChunk);
@@ -172,7 +200,7 @@ async function runModel(m: AiModel, prompt: string, onChunk: (t: string) => void
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
       method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key! },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 8000 } }),
-      signal: AbortSignal.timeout(90000),
+      signal: AbortSignal.timeout(45000),
     });
     if (!res.ok || !res.body) throw Object.assign(new Error("provider"), { status: res.status });
     return readSse(res.body, (j) => (j?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || "").join(""), onChunk);
@@ -181,7 +209,7 @@ async function runModel(m: AiModel, prompt: string, onChunk: (t: string) => void
   const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${model}`, {
     method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
     body: JSON.stringify({ messages: [{ role: "user", content: prompt }], stream: true, max_tokens: 8000 }),
-    signal: AbortSignal.timeout(90000),
+    signal: AbortSignal.timeout(45000),
   });
   if (!res.ok || !res.body) throw Object.assign(new Error("provider"), { status: res.status });
   return readSse(res.body, (j) => j?.response || j?.choices?.[0]?.delta?.content || "", onChunk);
@@ -207,7 +235,7 @@ export async function runAi(prompt: string, opts: { model?: string; onChunk?: (t
         text = await runModel(m, prompt, (t) => { sent = true; opts.onChunk?.(t); });
       } catch (e1) {
         if (sent) throw e1;
-        await new Promise((r) => setTimeout(r, 2000)); // one retry: free models flap
+        await new Promise((r) => setTimeout(r, 500)); // one retry: free models flap
         text = await runModel(m, prompt, (t) => { sent = true; opts.onChunk?.(t); });
       }
       return { text, model: m.id, fellBack: fellBack || (!!opts.model && opts.model !== "auto" && m.id !== opts.model) };

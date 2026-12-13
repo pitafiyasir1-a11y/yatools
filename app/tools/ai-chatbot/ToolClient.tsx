@@ -1,15 +1,15 @@
 "use client";
 
 import { aiText } from "@/lib/ai-client";
+import { AI_PERSONAS } from "@/lib/ai-personas";
 import { useRef, useState } from "react";
 
 type Role = "user" | "assistant";
 type Msg = { role: Role; text: string };
 
-const SYSTEM_PROMPT =
-  "You are a helpful, friendly AI assistant. Answer clearly and briefly. If you do not know something, say so — never invent facts, links, or quotes.";
 
-const MAX_LEN = 1000;
+
+const MAX_LEN = 2000;
 
 export default function AiChatbotClient() {
   const [messages, setMessages] = useState<Msg[]>([
@@ -21,6 +21,8 @@ export default function AiChatbotClient() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [personaId, setPersonaId] = useState("general");
+  const persona = AI_PERSONAS.find((x) => x.id === personaId) || AI_PERSONAS[0];
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   const send = async () => {
@@ -34,7 +36,7 @@ export default function AiChatbotClient() {
     try {
       // Keep the last ~8 messages as context so the chat remembers the thread.
       const recent = history.slice(-8);
-      const reply = await aiText(SYSTEM_PROMPT + "\n\n" + recent.map((m) => `${m.role}: ${m.text}`).join("\n"));
+      const reply = await aiText(persona.system + "\n\n" + recent.map((m) => `${m.role}: ${m.text}`).join("\n"));
       if (!reply) throw new Error("The AI returned an empty reply. Please try again.");
       setMessages([...history, { role: "assistant", text: reply }]);
     } catch (e) {
@@ -49,7 +51,22 @@ export default function AiChatbotClient() {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <div className="card p-6 md:p-8">
+      <div className="card p-4 sm:p-6 md:p-8" style={{ overflowWrap: "anywhere" }}>
+        <p className="field-label">Choose your AI assistant (free GPTs)</p>
+        <div className="flex flex-wrap gap-2 mb-2" role="tablist" aria-label="AI assistants">
+          {AI_PERSONAS.map((x) => (
+            <button key={x.id} role="tab" aria-selected={x.id === personaId} className="btn"
+              style={{ minHeight: 44, flex: "1 1 140px", ...(x.id === personaId ? { background: "var(--red)", color: "#fff" } : {}) }}
+              onClick={() => { setPersonaId(x.id); setMessages([{ role: "assistant", text: `Hi! I'm ${x.name} — ${x.tagline.toLowerCase()}. Ask me anything, no sign-up needed.` }]); setError(null); }}>
+              {x.name}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2 mb-4">
+          {persona.examples.map((ex) => (
+            <button key={ex} className="btn" style={{ fontSize: "0.85rem", minHeight: 44, textAlign: "left" }} onClick={() => setInput(ex)}>{ex}</button>
+          ))}
+        </div>
         <div
           className="overflow-y-auto pr-1"
           style={{ maxHeight: "420px" }}

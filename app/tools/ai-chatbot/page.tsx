@@ -23,11 +23,18 @@ export const metadata = pageMeta({
   "chat with ai online",
   "ai chat bot",
   "talk to ai free",
-  "ai assistant free"
+  "ai assistant free",
+  "ai chatbot for students free",
+  "ethical hacking ai assistant",
+  "free gpt assistants"
 ],
 });
 
 const FAQS = [
+  {
+    "q": "What free GPT assistants are included?",
+    "a": "Student GPT for homework and exams, Business GPT, Ethical Hacker GPT for security learning, Coding GPT, Marketing & SEO GPT, Writing GPT, Data & Excel GPT, Career & Interview GPT, and Teacher GPT — each with its own expert instructions and example prompts, all free with no sign-up."
+  },
   {
     "q": "Is this AI chatbot really free?",
     "a": "Yes — no sign-up, no app, no credits. It runs on a free AI text model with a per-IP daily limit, so chat is free but not unlimited: at peak times replies slow, and the free tier can run out for the day. If a reply fails, try again later."
