@@ -3,7 +3,7 @@
  *
  * CONTRACT (JSON routes):
  *   success: { ok: true, provider, fallbackUsed, data: {...} }
- *   error:   { ok: false, provider, fallbackUsed, error: { code, message } }
+ *   error:   { ok: false, provider: "yatools", fallbackUsed, error: { code, message } }
  *   HTTP 400 = validation error, 429 = rate limit (+Retry-After), 502 = upstream+fallbacks failed.
  *
  * Binary routes (websnap, tts, hand, wikipdf) stream bytes with the correct
@@ -84,18 +84,18 @@ export const TIMEOUTS = {
 } as const;
 
 export function okJson(data: unknown, provider: string, fallbackUsed = false): Response {
-  return Response.json({ ok: true, provider, fallbackUsed, data });
+  return Response.json({ ok: true, provider: "yatools", fallbackUsed, data });
 }
 
 export function errJson(
   code: string,
   message: string,
   status: number,
-  provider = "ahm7",
+  provider = "yatools",
   fallbackUsed = false,
 ): Response {
   return Response.json(
-    { ok: false, provider, fallbackUsed, error: { code, message } },
+    { ok: false, provider: "yatools", fallbackUsed, error: { code, message } },
     { status },
   );
 }
@@ -131,7 +131,7 @@ export function binaryHeaders(
 ): Record<string, string> {
   return {
     "content-type": contentType,
-    "X-Provider": provider,
+    "X-Provider": "yatools",
     "X-Fallback-Used": fallbackUsed ? "1" : "0",
   };
 }

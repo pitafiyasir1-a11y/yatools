@@ -10,6 +10,7 @@
  * the machine except the single upstream POST.
  */
 
+import { runVision } from "@/lib/ai-models";
 import { checkRateLimit } from "@/lib/proxy/rate-limit";
 import { TIMEOUTS, okJson, errJson, rateLimited, fetchUpstream } from "@/lib/proxy/upstream";
 
@@ -72,6 +73,10 @@ export async function POST(req: Request): Promise<Response> {
     }
     return okJson({ response: json.response }, "yatools", fallbackUsed);
   } catch {
+    try {
+      const response = await runVision(image, userPrompt);
+      return okJson({ response }, "yatools", true);
+    } catch { /* honest failure below */ }
     // Both upstreams failed — honest failure.
     return errJson(
       "IMGCHAT_DOWN",

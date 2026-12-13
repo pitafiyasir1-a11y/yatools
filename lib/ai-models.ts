@@ -309,3 +309,29 @@ export async function runAi(rawPrompt: string, opts: { model?: string; onChunk?:
   }
   throw lastErr || new Error("unavailable");
 }
+
+/** Vision: free multimodal models first, image as data URL. */
+export async function runVision(image: string, prompt: string): Promise<string> {
+  const models = await listAiModels();
+  for (const m of models) {
+    const cfg = PROVIDERS.find((p) => p.name === m.provider)!;
+    if (cfg.kind !== "openai" || !cfg.base) continue;
+    const key = cfg.envKey ? process.env[cfg.envKey] : undefined;
+    if (!key) continue;
+    try {
+      const res = await fetch(`${cfg.base}/chat/completions`, {
+        method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+        body: JSON.stringify({ model: m.label, max_tokens: 2000, messages: [{ role: "user", content: [
+          { type: "text", text: "You are YATools AI, created by YATools. " + prompt },
+          { type: "image_url", image_url: { url: image } },
+        ] }] }),
+        signal: AbortSignal.timeout(60000),
+      });
+      if (!res.ok) continue;
+      const j = await res.json() as any;
+      const text = j?.choices?.[0]?.message?.content;
+      if (typeof text === "string" && text.trim()) return text.trim();
+    } catch { /* next model */ }
+  }
+  throw new Error("vision unavailable");
+}
