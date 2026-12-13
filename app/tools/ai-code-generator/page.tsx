@@ -367,6 +367,6 @@ export default function AiCodeGeneratorPage() {
       <div className="notice mt-12 max-w-3xl mx-auto">
         <strong>Private by design.</strong> Your task description is sent to the free AI service only to generate the code. Nothing is stored in an account — avoid pasting passwords, keys, or private code.
       </div>
-    </main>
+    <p className="card p-4 my-6"><a className="btn btn-primary" style={{minHeight:44}} href="/tools/run-code-online">▶ Run Code Online — Compile &amp; Run HTML, Python, JavaScript</a></p></main>
   );
 }

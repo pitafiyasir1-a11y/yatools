@@ -476,6 +476,6 @@ export default function AiImageGeneratorPage() {
         API only to generate your image. Prompts aren&apos;t tied to your
         identity and nothing is stored in an account.
       </div>
-    </main>
+    <p className="card p-4 my-6"><a className="btn btn-primary" style={{minHeight:44}} href="/tools/run-code-online">▶ Run Code Online — Compile &amp; Run HTML, Python, JavaScript</a></p></main>
   );
 }

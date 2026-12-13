@@ -254,6 +254,7 @@ do I care for it?"
         <SectionHead label="Keep exploring" title={<>Related <em>tools</em></>} />
         <RelatedTools slugs={["image-to-text", "ai-chatbot", "ai-image-generator"]} />
 
+        <p className="card p-4 my-6"><a className="btn btn-primary" style={{minHeight:44}} href="/tools/run-code-online">▶ Run Code Online — Compile &amp; Run HTML, Python, JavaScript</a></p>
         <div style={{ marginTop: 48 }}>
           <ApiCta />
         </div>

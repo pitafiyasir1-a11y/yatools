@@ -362,6 +362,6 @@ export default function AiLogoGeneratorPage() {
       <div className="notice mt-12 max-w-3xl mx-auto">
         <strong>Private by design.</strong> Your prompt is sent to the image API only to generate your logo. Prompts aren't tied to your identity and nothing is stored in an account.
       </div>
-    </main>
+    <p className="card p-4 my-6"><a className="btn btn-primary" style={{minHeight:44}} href="/tools/run-code-online">▶ Run Code Online — Compile &amp; Run HTML, Python, JavaScript</a></p></main>
   );
 }
