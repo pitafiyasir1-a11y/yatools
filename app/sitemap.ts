@@ -2,7 +2,6 @@ import type { MetadataRoute } from "next";
 import { SITE, TOOLS, USE_CASES } from "@/lib/site";
 import { POSTS } from "@/app/blog/posts";
 import { getAdminPosts } from "@/lib/admin-posts";
-import { AI_PERSONAS } from "@/lib/ai-personas";
 import {
   TIER1_TOOL_SLUGS,
   TIER1_POST_SLUGS,
@@ -66,29 +65,26 @@ export default function sitemap({ id }: { id: string }): MetadataRoute.Sitemap {
   let routes: Route[];
   if (id === "priority") {
     routes = [
-      { path: "/", priority: 1.0 },
+      { path: "/", priority: 1.0, lastModified: new Date("2026-12-13") },
       ...["/pdf-tools", "/image-tools", "/video-tools", "/audio-tools", "/developer-tools"].map(
-        (path) => ({ path, priority: 0.8 })
+        (path) => ({ path, priority: 0.8, lastModified: new Date("2026-12-13") })
       ),
       ...[...TIER1_TOOL_SLUGS].map(toolRoute),
-      ...AI_PERSONAS.map((p) => ({ path: `/ai/${p.slug}`, priority: 0.9, lastModified: new Date("2026-12-13") })),
       ...allPosts
         .filter((p) => TIER1_POST_SLUGS.has(p.slug))
         .map((p) => postRoute(p.slug, p.date)),
     ];
   } else if (id === "tools") {
-    routes = [
-      ...TOOLS.filter(
-        (t) => !TIER1_TOOL_SLUGS.has(t.slug) && !TIER3_TOOL_SLUGS.has(t.slug)
-      ).map((t) => toolRoute(t.slug)),
-    ];
+    routes = TOOLS.filter(
+      (t) => !TIER1_TOOL_SLUGS.has(t.slug) && !TIER3_TOOL_SLUGS.has(t.slug)
+    ).map((t) => toolRoute(t.slug));
   } else {
     // guides: Tier-2 posts + static pages
     routes = [
       ...allPosts
         .filter((p) => !TIER1_POST_SLUGS.has(p.slug) && !TIER3_POST_SLUGS.has(p.slug))
         .map((p) => postRoute(p.slug, p.date)),
-      { path: "/blog", priority: 0.8 },
+      { path: "/blog", priority: 0.8, lastModified: new Date("2026-12-13") },
       ...USE_CASES.map((u) => ({ path: `/use-cases/${u.slug}`, priority: 0.7 })),
       { path: "/use-cases", priority: 0.7 },
       { path: "/developers", priority: 0.7 },
