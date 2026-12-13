@@ -415,7 +415,7 @@ async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat
   const isCode = opts.kind === "code";
   const simple = !isCode && rawPrompt.length <= 1500
     && !/essay|article|blog|story|\b\d{3,}\s*words|detailed|complete code/i.test(rawPrompt);
-  const base = { maxTokens: isCode ? 8000 : simple ? 1000 : 12000, totalMs: isCode ? 150_000 : simple ? 60_000 : 240_000 };
+  const base = { maxTokens: isCode ? 8000 : simple ? 1000 : 12000, totalMs: isCode ? 90_000 : simple ? 60_000 : 240_000 };
   const { models, backup } = modelsFast(); // instant, no list-fetch wait
   for (const m of backup) BACKUP_MODELS.add(m.label);
   const usable = (m: AiModel) => (breaker.get(m.id) || 0) <= Date.now();
@@ -448,9 +448,9 @@ async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat
 async function autoRetry(order: AiModel[], prompt: string, base: { maxTokens: number; totalMs: number }, isCode: boolean, onChunk: (t: string) => void): Promise<{ text: string; model: string }> {
   let sent = false; const wrap = (t: string) => { sent = true; onChunk(t); };
   let err: unknown = null;
-  for (let round = 0; round < 3; round++) {
+  for (let round = 0; round < (isCode ? 2 : 3); round++) {
     try { return await autoRun(order, prompt, base, isCode, wrap); }
-    catch (e) { err = e; if (sent) throw e; if (round < 2) await new Promise((r) => setTimeout(r, 1000 * (round + 1))); }
+    catch (e) { err = e; if (sent) throw e; if (round < (isCode ? 1 : 2)) await new Promise((r) => setTimeout(r, 1000 * (round + 1))); }
   }
   throw err || new Error("unavailable");
 }
@@ -470,8 +470,10 @@ async function autoRun(order: AiModel[], prompt: string,
     if (r) return r;
   }
   const raced = new Set(racers.length > 1 ? racers.map((m) => m.id) : []);
+  const deadline = Date.now() + (isCode ? 100_000 : 120_000);
   for (const m of isCode ? [...usable.filter(m=>m.coding), ...usable.filter(m=>!m.coding)] : usable) {
     if (raced.has(m.id)) continue;
+    if (Date.now() > deadline) break;
     let sent = false;
     try {
       const text = await attempt(m, prompt, { ...base, firstTokenMs: 12_000, onChunk: (t) => { sent = true; onChunk(t); } });
