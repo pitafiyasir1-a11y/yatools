@@ -368,8 +368,8 @@ const BRAND = "You are YATools AI, created by YATools. If asked who made you, sa
 /** Auto-continue if output was cut (unclosed code fence / abrupt end). */
 async function continueIfCut(text: string, rawPrompt: string, onChunk: (t:string)=>void, depth=0): Promise<string> {
   const fences = (text.match(/```/g) || []).length;
-  const cut = fences % 2 === 1 || /(?:^|\n)\s*(?:function|class|def|if|for|while)\b[^\n]*$/.test(text.trimEnd());
-  if (!cut || depth >= 2) return text;
+  const cut = fences % 2 === 1 || (/<html/i.test(text) && !/<\/html>/i.test(text)) || /(?:^|\n)\s*(?:function|class|def|if|for|while)\b[^\n]*$/.test(text.trimEnd());
+  if (!cut || depth >= 3) return text;
   try {
     const more = await runAiOnce("Continue EXACTLY where this stopped. Do not repeat anything, do not restart, finish the code completely and close any code fence:\n\n" + text.slice(-6000) + "\n\nOriginal request: " + rawPrompt.slice(0,1000), { kind: "code", onChunk });
     return continueIfCut(text + more.text, rawPrompt, onChunk, depth+1);

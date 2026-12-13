@@ -28,7 +28,7 @@ export async function POST(req: Request): Promise<Response> {
   const fresh = cached && Date.now() - cached.at < 24 * 3600_000 ? cached.text : null;
   const run = async (onChunk: (t: string) => void) => {
     if (fresh) { onChunk(fresh); return { text: fresh, model: "cache", fellBack: false }; }
-    const r = await runAi(prompt, { model, onChunk });
+    const r = await runAi(prompt, { model, kind: /\b(code|game|html|python|javascript|function|script)\b/i.test(prompt) ? "code" : "chat", onChunk });
     cache.set(hash, { text: r.text, at: Date.now() });
     if (cache.size > 500) cache.delete(cache.keys().next().value as string);
     return r;
