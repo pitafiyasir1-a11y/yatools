@@ -1,6 +1,7 @@
 "use client";
 
 import { aiText } from "@/lib/ai-client";
+import { AiMarkdown } from "@/lib/ai-markdown";
 import { AI_PERSONAS } from "@/lib/ai-personas";
 import { useRef, useState } from "react";
 
@@ -41,7 +42,7 @@ export default function AiChatbotClient() {
       setMessages([...history, { role: "assistant", text: reply }]);
     } catch (e) {
       setError(
-        e instanceof Error ? e.message : "Something went wrong. Please try again."
+        e instanceof Error && !/\b\d{3}\b/.test(e.message) ? e.message : "The free AI is busy right now. Please wait a moment and try again."
       );
     } finally {
       setBusy(false);
@@ -91,7 +92,7 @@ export default function AiChatbotClient() {
                   fontSize: "0.95rem",
                 }}
               >
-                {m.text}
+                {m.role === "assistant" ? <AiMarkdown text={m.text} /> : m.text}
               </div>
             </div>
           ))}

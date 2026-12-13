@@ -16,6 +16,8 @@ export type AiModel = {
   id: string; provider: string; label: string;
   pricePerRequest: number | null; // credits, when known
   priceNote: string; free: boolean; coding: boolean; selectable: boolean;
+  backup?: boolean; // hidden token-priced backup: cascade-only, never in selector
+  tokenPrice?: { input: number; output: number }; // credits per 1M tokens
 };
 type ProviderCfg = {
   name: string; envKey?: string; base?: string; kind: "openai" | "gemini" | "cloudflare" | "pollinations";
@@ -36,7 +38,7 @@ const PROVIDERS: ProviderCfg[] = [
 /** Verified on hcnsec dashboard 2026-12-13 (credits/request). Live API
  * price, when exposed, overrides these automatically. */
 const KNOWN_PRICES: Record<string, number> = {
-  "hcnsec:Qwen3.8-Flash-Next": 0, "hcnsec:MiniMax-M3.1-Flash": 0.6, "hcnsec:DeepSeek-V4.1-Flash": 0.9,
+  "hcnsec:Qwen3.8-Flash-Next": 0, "hcnsec:MiniMax-M3.1-Flash": 0, "hcnsec:DeepSeek-V4.1-Flash": 0.9,
   "hcnsec:glm-5.3-flash": 1.6, "hcnsec:spark-x2.5": 2.19,
   "hcnsec:Qwen3.8-27B": 3.431, "hcnsec:kimi-k3.1-pro": 5, "hcnsec:glm-5.3": 5.3,
 };
@@ -70,6 +72,21 @@ const CACHE_MS = 3600_000; // 1h: hcnsec went 14→20 models in one day
  * credit models are excluded until a live/known price proves cheap.
  * If only high models remain, friendly error — do not spend. */
 export const MAX_CREDITS_PER_REQUEST = 0.6; // FINAL cap: price must be <= 0.6
+/** TOKEN BACKUP (Yasir 2026-12-13): token-priced models are BACKUP ONLY,
+ * hidden from selector, used last when free/<=0.6 models timeout/error.
+ * Cap: input <25 credits/1M, output <=125/1M, conservative est.
+ * (2k in + 8k out) <=1 credit/request. e.g. Qwen3.6-35B-A3B
+ * 10.95/109.5 (~0.90 est) qualifies; qwen4/auto 36.5/182.5 do not.
+ * Priority: free 0 -> per-request <=0.6 -> token backup. */
+export const TOKEN_BACKUP_MAX_INPUT_PER_1M = 25;
+export const TOKEN_BACKUP_MAX_OUTPUT_PER_1M = 125;
+export const TOKEN_BACKUP_MAX_EST_PER_REQUEST = 1;
+function isTokenBackup(tok?: {input:number;output:number}, est?: number) {
+  return !!tok && est !== undefined && est > MAX_CREDITS_PER_REQUEST
+    && tok.input < TOKEN_BACKUP_MAX_INPUT_PER_1M
+    && tok.output <= TOKEN_BACKUP_MAX_OUTPUT_PER_1M
+    && est <= TOKEN_BACKUP_MAX_EST_PER_REQUEST;
+}
 
 function extractPrice(m: Record<string, unknown>): number | null {
   for (const k of ["credits_per_request", "credit_per_request", "credits", "cost_per_request", "price_per_request"]) {
@@ -93,7 +110,10 @@ function normalize(cfg: ProviderCfg, id: string, apiPrice: number | null): AiMod
     priceNote: apiPrice !== null ? "live price" : known !== undefined ? "credits/request (checked 2026-12-13)"
       : tokEst !== undefined ? "est. credits/request, token-priced (checked 2026-12-13)"
       : cfg.freeTier ? "free tier" : "price unknown",
-    free: price === 0, coding: CODING_RE.test(id), selectable: true,
+    free: price === 0, coding: CODING_RE.test(id),
+    backup: isTokenBackup(tok, tokEst) && id.toLowerCase() !== "auto",
+    selectable: !isTokenBackup(tok, tokEst),
+    ...(tok ? { tokenPrice: tok } : {}),
   };
 }
 async function fetchProviderModels(cfg: ProviderCfg): Promise<AiModel[]> {
@@ -107,17 +127,29 @@ async function fetchProviderModels(cfg: ProviderCfg): Promise<AiModel[]> {
     if (cfg.kind === "openai" && cfg.base && key) {
       const livePrices = new Map<string, number>();
       if (cfg.name === "hcnsec") {
-        try {
-          const pr = await fetch("https://api.hcnsec.cn/api/pricing", { headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(8000) });
-          if (pr.ok) {
+        // Auto pricing source: GET /api/pricing (Model Square data).
+        // hcnsec sets pricing requireAuth=true and /api/ratio_config is
+        // disabled, so try the API key in both auth forms server-side.
+        // Only a live ZERO price is trusted as-is (free is free in any
+        // unit; e.g. MiniMax-M3.1-Flash dashboard 0 on 2026-12-13);
+        // nonzero live values use gateway ratio/USD units whose credit
+        // conversion is unpublished, so dated dashboard table governs
+        // those. Free-model changes therefore reflect automatically.
+        for (const auth of [`Bearer ${key}`, key]) {
+          try {
+            const pr = await fetch("https://api.hcnsec.cn/api/pricing", { headers: { authorization: auth }, signal: AbortSignal.timeout(8000) });
+            if (!pr.ok) continue;
             const pj = (await pr.json()) as { data?: Record<string, unknown>[] };
             for (const m of pj.data || []) {
               const name = String(m.model_name || m.id || "");
+              if (!name) continue;
               const mp = typeof m.model_price === "number" ? m.model_price : null;
-              if (name && mp !== null) livePrices.set(name, mp);
+              const mr = typeof m.model_ratio === "number" ? m.model_ratio : null;
+              if (mp === 0 || mr === 0) livePrices.set(name, 0);
             }
-          }
-        } catch { /* pricing endpoint may need session auth; known table used */ }
+            if (livePrices.size) break;
+          } catch { /* try next auth form */ }
+        }
       }
       const res = await fetch(`${cfg.base}/models`, { headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(8000) });
       if (res.ok) {
@@ -131,7 +163,7 @@ async function fetchProviderModels(cfg: ProviderCfg): Promise<AiModel[]> {
           const prefLive = cfg.prefs.filter((p) => byId.has(p)).map((p) => normalize(cfg, p, byId.get(p) ?? null));
           const rest = live.map((m) => String(m.id)).filter((id) => !cfg.prefs.includes(id))
             .map((id) => normalize(cfg, id, byId.get(id) ?? null))
-            .filter((m) => m.coding && (m.pricePerRequest === null ? cfg.freeTier : m.pricePerRequest <= 0.6))
+            .filter((m) => m.coding && (m.backup || (m.pricePerRequest === null ? cfg.freeTier : m.pricePerRequest <= 0.6)))
             .sort((a, b) => (a.pricePerRequest ?? 999) - (b.pricePerRequest ?? 999));
           models = [...prefLive, ...rest];
         }
@@ -151,11 +183,22 @@ async function fetchProviderModels(cfg: ProviderCfg): Promise<AiModel[]> {
   cache.set(cfg.name, { at: Date.now(), models });
   return models;
 }
-export async function listAiModels(): Promise<AiModel[]> {
+async function allModels(): Promise<AiModel[]> {
   const per = await Promise.all(PROVIDERS.map(fetchProviderModels));
+  return per.flat().filter((m) => !(m.provider === "hcnsec" && m.label.toLowerCase() === "auto"));
+}
+/** Hidden token-priced backup models (cascade only, never shown). */
+export async function listBackupModels(): Promise<AiModel[]> {
+  const list = (await allModels()).filter((m) => m.backup);
+  for (const m of list) BACKUP_MODELS.add(m.label);
+  return list
+    .sort((a, b) => ((a.pricePerRequest ?? 999) - (b.pricePerRequest ?? 999))
+      || ((RELIABILITY[b.id]?.success ?? 90) - (RELIABILITY[a.id]?.success ?? 90)));
+}
+export async function listAiModels(): Promise<AiModel[]> {
   const tierOf = new Map(PROVIDERS.map((p) => [p.name, p.tier]));
-  return per.flat()
-    .filter((m) => !(m.provider === "hcnsec" && m.label.toLowerCase() === "auto") && m.pricePerRequest !== null && m.pricePerRequest <= MAX_CREDITS_PER_REQUEST)
+  return (await allModels())
+    .filter((m) => m.selectable && !m.backup && m.pricePerRequest !== null && m.pricePerRequest <= MAX_CREDITS_PER_REQUEST)
     .sort((a, b) =>
       ((a.pricePerRequest ?? 999) - (b.pricePerRequest ?? 999)) || // 0-cost first, then cheaper, then higher
       ((RELIABILITY[b.id]?.success ?? 90) - (RELIABILITY[a.id]?.success ?? 90)) ||
@@ -163,12 +206,13 @@ export async function listAiModels(): Promise<AiModel[]> {
       (tierOf.get(a.provider)! - tierOf.get(b.provider)!));
 }
 
+const BACKUP_MODELS = new Set<string>(); // filled by listBackupModels, caps output cost
 async function streamOpenAi(url: string, key: string | null, model: string, prompt: string,
   onChunk: (t: string) => void, headers: Record<string, string> = {}): Promise<string> {
   const res = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json", ...(key ? { authorization: `Bearer ${key}` } : {}), ...headers },
-    body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], stream: true, max_tokens: 8000 }),
+    body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], stream: true, max_tokens: BACKUP_MODELS.has(model) ? 4000 : 8000 }),
     signal: AbortSignal.timeout(45000),
   });
   if (!res.ok || !res.body) throw Object.assign(new Error("provider"), { status: res.status });
@@ -218,11 +262,12 @@ async function runModel(m: AiModel, prompt: string, onChunk: (t: string) => void
 export async function runAi(prompt: string, opts: { model?: string; onChunk?: (t: string) => void } = {}):
   Promise<{ text: string; model: string; fellBack: boolean }> {
   const models = await listAiModels();
-  let order = models;
+  const backup = await listBackupModels(); // hidden, last resort only
+  let order = [...models, ...backup];
   let fellBack = false;
   if (opts.model && opts.model !== "auto") {
     const chosen = models.find((m) => m.id === opts.model);
-    if (chosen) order = [chosen, ...models.filter((m) => m.id !== chosen.id)];
+    if (chosen) order = [chosen, ...models.filter((m) => m.id !== chosen.id), ...backup];
     else fellBack = true; // selected model removed → cheapest auto
   }
   let lastErr: unknown = null;
@@ -234,7 +279,11 @@ export async function runAi(prompt: string, opts: { model?: string; onChunk?: (t
       try {
         text = await runModel(m, prompt, (t) => { sent = true; opts.onChunk?.(t); });
       } catch (e1) {
+        // Partial already streamed: cannot restart clean without duplicating
+        // text for the user, so surface it. No tokens yet (incl. timeout):
+        // auto-switch to next model and answer the same query seamlessly.
         if (sent) throw e1;
+        if ((e1 as Error)?.name === "TimeoutError" || (e1 as Error)?.name === "AbortError") throw e1;
         await new Promise((r) => setTimeout(r, 500)); // one retry: free models flap
         text = await runModel(m, prompt, (t) => { sent = true; opts.onChunk?.(t); });
       }
