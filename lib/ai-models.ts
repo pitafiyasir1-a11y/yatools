@@ -18,6 +18,7 @@ export type AiModel = {
   priceNote: string; free: boolean; coding: boolean; selectable: boolean;
   backup?: boolean; // hidden token-priced backup: cascade-only, never in selector
   tokenPrice?: { input: number; output: number }; // credits per 1M tokens
+  priceLabel: string; // FREE | "in X / out Y credits per 1M tokens" | "X credits/request"
 };
 type ProviderCfg = {
   name: string; envKey?: string; base?: string; kind: "openai" | "gemini" | "cloudflare" | "pollinations";
@@ -32,13 +33,13 @@ const PROVIDERS: ProviderCfg[] = [
   { name: "openrouter", envKey: "OPENROUTER_API_KEY", base: "https://openrouter.ai/api/v1", kind: "openai", freeTier: true, tier: 0,
     prefs: ["openrouter/free"], headers: { "http-referer": "https://yatools-tan.vercel.app", "x-title": "YATools" } },
   { name: "hcnsec", envKey: "HCNSEC_API_KEY", base: "https://api.hcnsec.cn/v1", kind: "openai", freeTier: false, tier: 1,
-    prefs: ["Qwen3.8-Flash-Next", "MiniMax-M3.1-Flash", "DeepSeek-V4.1-Flash", "glm-5.3-flash", "spark-x2.5", "Qwen3.6-35B-A3B", "Qwen3.8-27B", "glm-5.3", "kimi-k3.1-pro"] },
+    prefs: ["Qwen3.8-Flash-Next", "step-5-preview", "MiniMax-M3.1-Flash", "DeepSeek-V4.1-Flash", "glm-5.3-flash", "spark-x2.5", "Qwen3.6-35B-A3B", "Qwen3.8-27B", "glm-5.3", "kimi-k3.1-pro"] },
   { name: "pollinations", kind: "pollinations", freeTier: true, tier: 2, prefs: ["pollinations-default"] },
 ];
 /** Verified on hcnsec dashboard 2026-12-13 (credits/request). Live API
  * price, when exposed, overrides these automatically. */
 const KNOWN_PRICES: Record<string, number> = {
-  "hcnsec:Qwen3.8-Flash-Next": 0, "hcnsec:MiniMax-M3.1-Flash": 0, "hcnsec:DeepSeek-V4.1-Flash": 0.9,
+  "hcnsec:Qwen3.8-Flash-Next": 0, "hcnsec:step-5-preview": 0, "hcnsec:MiniMax-M3.1-Flash": 0, "hcnsec:DeepSeek-V4.1-Flash": 0.9,
   "hcnsec:glm-5.3-flash": 1.6, "hcnsec:spark-x2.5": 2.19,
   "hcnsec:Qwen3.8-27B": 3.431, "hcnsec:kimi-k3.1-pro": 5, "hcnsec:glm-5.3": 5.3,
 };
@@ -63,10 +64,10 @@ const KNOWN_TOKEN_PRICES: Record<string, { input: number; output: number }> = {
   "hcnsec:qwen4-35b-a3b": { input: 36.5, output: 182.5 },
   "hcnsec:auto": { input: 36.5, output: 182.5 },
 };
-const CODING_RE = /code|coder|qwen|deepseek|glm|gpt|llama|kimi|spark|gemini|gemma|minimax|sensenova/i;
+const CODING_RE = /code|coder|qwen|deepseek|glm|gpt|llama|kimi|spark|gemini|gemma|minimax|sensenova|step/i;
 const cache = new Map<string, { at: number; models: AiModel[] }>();
 const breaker = new Map<string, number>();
-const CACHE_MS = 3600_000; // 1h: hcnsec went 14→20 models in one day
+const CACHE_MS = 900_000; // 15min: hcnsec went 14→20 models in one day; new free models appear fast
 /** HARD CAP (Yasir 2026-12-13): only 0-cost free + models at or under 0.6 credits/request (Yasir FINAL cap).
  * No higher-price model in auto-pick or selector, ever. Unknown-price
  * credit models are excluded until a live/known price proves cheap.
@@ -107,9 +108,14 @@ function normalize(cfg: ProviderCfg, id: string, apiPrice: number | null): AiMod
   return {
     id: `${cfg.name}:${id}`, provider: cfg.name, label: id,
     pricePerRequest: price,
-    priceNote: apiPrice !== null ? "live price" : known !== undefined ? "credits/request (checked 2026-12-13)"
-      : tokEst !== undefined ? "est. credits/request, token-priced (checked 2026-12-13)"
+    priceNote: price === 0 ? "free (0 credits)"
+      : tok ? `token-priced: input ${tok.input} / output ${tok.output} credits per 1M tokens (checked 2026-12-13)`
+      : apiPrice !== null ? "live price, credits/request"
+      : known !== undefined ? "credits/request (checked 2026-12-13)"
       : cfg.freeTier ? "free tier" : "price unknown",
+    priceLabel: price === 0 ? "FREE"
+      : tok ? `in ${tok.input} / out ${tok.output} credits per 1M tokens`
+      : price !== null ? `${price} credits/request` : "price unknown",
     free: price === 0, coding: CODING_RE.test(id),
     backup: isTokenBackup(tok, tokEst) && id.toLowerCase() !== "auto",
     selectable: !isTokenBackup(tok, tokEst),
@@ -135,9 +141,10 @@ async function fetchProviderModels(cfg: ProviderCfg): Promise<AiModel[]> {
         // nonzero live values use gateway ratio/USD units whose credit
         // conversion is unpublished, so dated dashboard table governs
         // those. Free-model changes therefore reflect automatically.
-        for (const auth of [`Bearer ${key}`, key]) {
+        for (const ep of ["/api/pricing", "/api/ratio_config", "/api/models", "/api/available_models"]) {
+         for (const auth of [`Bearer ${key}`, key]) {
           try {
-            const pr = await fetch("https://api.hcnsec.cn/api/pricing", { headers: { authorization: auth }, signal: AbortSignal.timeout(8000) });
+            const pr = await fetch("https://api.hcnsec.cn" + ep, { headers: { authorization: auth }, signal: AbortSignal.timeout(6000) });
             if (!pr.ok) continue;
             const pj = (await pr.json()) as { data?: Record<string, unknown>[] };
             for (const m of pj.data || []) {
@@ -149,6 +156,8 @@ async function fetchProviderModels(cfg: ProviderCfg): Promise<AiModel[]> {
             }
             if (livePrices.size) break;
           } catch { /* try next auth form */ }
+         }
+         if (livePrices.size) break;
         }
       }
       const res = await fetch(`${cfg.base}/models`, { headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(8000) });

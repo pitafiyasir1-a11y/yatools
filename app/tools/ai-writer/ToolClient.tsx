@@ -1,4 +1,5 @@
 "use client";
+import AiModelSelect from "@/lib/AiModelSelect";
 
 import { aiText } from "@/lib/ai-client";
 import { useState } from "react";
@@ -43,6 +44,7 @@ type Status = "idle" | "loading" | "ready" | "error";
 
 export default function AiWriterClient() {
   const [topic, setTopic] = useState("");
+  const [aiModel, setAiModel] = useState("auto");
   const [mode, setMode] = useState("essay");
   const [tone, setTone] = useState("friendly");
   const [status, setStatus] = useState<Status>("idle");
@@ -62,7 +64,7 @@ export default function AiWriterClient() {
     setStatus("loading");
     setError(null);
     try {
-      const out = await aiText(`${m.instruction} about the following topic, ${tn.hint}. Write clean, ready-to-use text with no preamble and no explanation of what you did.\n\nTopic: ${t}`);
+      const out = await aiText(`${m.instruction} about the following topic, ${tn.hint}. Write clean, ready-to-use text with no preamble and no explanation of what you did.\n\nTopic: ${t}`, aiModel);
       if (!out) throw new Error("The AI returned an empty result. Please try again.");
       setOutput(out);
       setStatus("ready");
@@ -153,6 +155,7 @@ export default function AiWriterClient() {
           </div>
         </div>
 
+        <AiModelSelect id="writer-model" value={aiModel} onChange={setAiModel} />
         <button className="btn btn-primary w-full mt-5" onClick={write} disabled={busy}>
           {busy ? "Writing…" : "Write it"}
         </button>

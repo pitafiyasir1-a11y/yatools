@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE, TOOLS, USE_CASES } from "@/lib/site";
 import { POSTS } from "@/app/blog/posts";
 import { getAdminPosts } from "@/lib/admin-posts";
+import { AI_PERSONAS } from "@/lib/ai-personas";
 import {
   TIER1_TOOL_SLUGS,
   TIER1_POST_SLUGS,
@@ -75,9 +76,12 @@ export default function sitemap({ id }: { id: string }): MetadataRoute.Sitemap {
         .map((p) => postRoute(p.slug, p.date)),
     ];
   } else if (id === "tools") {
-    routes = TOOLS.filter(
-      (t) => !TIER1_TOOL_SLUGS.has(t.slug) && !TIER3_TOOL_SLUGS.has(t.slug)
-    ).map((t) => toolRoute(t.slug));
+    routes = [
+      ...TOOLS.filter(
+        (t) => !TIER1_TOOL_SLUGS.has(t.slug) && !TIER3_TOOL_SLUGS.has(t.slug)
+      ).map((t) => toolRoute(t.slug)),
+      ...AI_PERSONAS.map((p) => ({ path: `/ai/${p.slug}`, priority: 0.8, lastModified: new Date("2026-12-13") })),
+    ];
   } else {
     // guides: Tier-2 posts + static pages
     routes = [

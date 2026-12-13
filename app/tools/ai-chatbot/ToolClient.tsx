@@ -1,6 +1,7 @@
 "use client";
+import AiModelSelect from "@/lib/AiModelSelect";
 
-import { aiText } from "@/lib/ai-client";
+import { aiTextStream } from "@/lib/ai-client";
 import { AiMarkdown } from "@/lib/ai-markdown";
 import { AI_PERSONAS } from "@/lib/ai-personas";
 import { useRef, useState } from "react";
@@ -12,7 +13,7 @@ type Msg = { role: Role; text: string };
 
 const MAX_LEN = 2000;
 
-export default function AiChatbotClient() {
+export default function AiChatbotClient({ initialPersona = "general" }: { initialPersona?: string }) {
   const [messages, setMessages] = useState<Msg[]>([
     {
       role: "assistant",
@@ -22,7 +23,8 @@ export default function AiChatbotClient() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [personaId, setPersonaId] = useState("general");
+  const [personaId, setPersonaId] = useState(initialPersona);
+  const [aiModel, setAiModel] = useState("auto");
   const persona = AI_PERSONAS.find((x) => x.id === personaId) || AI_PERSONAS[0];
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
@@ -37,7 +39,9 @@ export default function AiChatbotClient() {
     try {
       // Keep the last ~8 messages as context so the chat remembers the thread.
       const recent = history.slice(-8);
-      const reply = await aiText(persona.system + "\n\n" + recent.map((m) => `${m.role}: ${m.text}`).join("\n"));
+      setMessages([...history, { role: "assistant", text: "" }]);
+      const reply = await aiTextStream(persona.system + "\n\n" + recent.map((m) => `${m.role}: ${m.text}`).join("\n"), aiModel,
+        (partial) => setMessages([...history, { role: "assistant", text: partial }]));
       if (!reply) throw new Error("The AI returned an empty reply. Please try again.");
       setMessages([...history, { role: "assistant", text: reply }]);
     } catch (e) {
@@ -56,11 +60,10 @@ export default function AiChatbotClient() {
         <p className="field-label">Choose your AI assistant (free GPTs)</p>
         <div className="flex flex-wrap gap-2 mb-2" role="tablist" aria-label="AI assistants">
           {AI_PERSONAS.map((x) => (
-            <button key={x.id} role="tab" aria-selected={x.id === personaId} className="btn"
-              style={{ minHeight: 44, flex: "1 1 140px", ...(x.id === personaId ? { background: "var(--red)", color: "#fff" } : {}) }}
-              onClick={() => { setPersonaId(x.id); setMessages([{ role: "assistant", text: `Hi! I'm ${x.name} — ${x.tagline.toLowerCase()}. Ask me anything, no sign-up needed.` }]); setError(null); }}>
+            <a key={x.id} href={`/ai/${x.slug}`} role="tab" aria-selected={x.id === personaId} className="btn"
+              style={{ minHeight: 44, flex: "1 1 140px", display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none", ...(x.id === personaId ? { background: "var(--red)", color: "#fff" } : {}) }}>
               {x.name}
-            </button>
+            </a>
           ))}
         </div>
         <div className="flex flex-wrap gap-2 mb-4">
@@ -135,6 +138,7 @@ export default function AiChatbotClient() {
           placeholder="Ask anything… (Enter to send, Shift+Enter for a new line)"
           rows={3}
         />
+        <AiModelSelect id="chat-model" value={aiModel} onChange={setAiModel} />
         <div className="flex flex-col sm:flex-row gap-3 mt-4">
           <button className="btn btn-primary flex-1" onClick={send} disabled={busy}>
             {busy ? "Thinking…" : "Send"}

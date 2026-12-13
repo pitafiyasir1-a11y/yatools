@@ -19,9 +19,9 @@ export async function POST(req: Request): Promise<Response> {
   const { allowed, retryAfterSec } = checkRateLimit("captions", RATE_LIMIT, req);
   if (!allowed) return rateLimited("captions", retryAfterSec ?? 86_400);
 
-  let body: { prompt?: unknown };
+  let body: { prompt?: unknown; model?: unknown };
   try {
-    body = (await req.json()) as { prompt?: unknown };
+    body = (await req.json()) as { prompt?: unknown; model?: unknown };
   } catch {
     return errJson("BAD_JSON", "The request body must be valid JSON.", 400, "yatools");
   }
@@ -33,7 +33,7 @@ export async function POST(req: Request): Promise<Response> {
 
   // Shared dynamic cascade first (free→cheapest models), Pollinations last.
   try {
-    const r = await runAi(prompt, { model: "auto" });
+    const r = await runAi(prompt, { model: typeof body.model === "string" ? body.model : "auto" });
     if (r.text.trim()) return okJson({ text: r.text.trim(), model: r.model }, "cascade", true);
   } catch { /* fall through to Pollinations attempts */ }
   const attempts: (() => Promise<Response>)[] = [

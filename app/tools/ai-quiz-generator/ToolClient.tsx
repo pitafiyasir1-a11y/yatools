@@ -1,4 +1,5 @@
 "use client";
+import AiModelSelect from "@/lib/AiModelSelect";
 
 import { aiText } from "@/lib/ai-client";
 import { useState } from "react";
@@ -79,6 +80,7 @@ function isCorrect(q: Question, choice: string): boolean {
 
 export default function AiQuizGeneratorClient() {
   const [topic, setTopic] = useState("");
+  const [aiModel, setAiModel] = useState("auto");
   const [qtype, setQtype] = useState("multiple choice");
   const [difficulty, setDifficulty] = useState("medium");
   const [count, setCount] = useState("5");
@@ -104,7 +106,7 @@ export default function AiQuizGeneratorClient() {
     setPicked({});
     setShowScore(false);
     try {
-      const out = await aiText(`Create a quiz with exactly ${count} ${type.hint} about the following topic, ${diff.hint}. Use ONLY this format, no preamble, no explanation, no extra text:\n\nQ1. Question text?\nA) first option\nB) second option\nC) third option\nD) fourth option\nAnswer: B\n\nFor true-or-false questions use only "A) True" and "B) False" and Answer: A or Answer: B. Make every question factually correct.\n\nTopic: ${t}`);
+      const out = await aiText(`Create a quiz with exactly ${count} ${type.hint} about the following topic, ${diff.hint}. Use ONLY this format, no preamble, no explanation, no extra text:\n\nQ1. Question text?\nA) first option\nB) second option\nC) third option\nD) fourth option\nAnswer: B\n\nFor true-or-false questions use only "A) True" and "B) False" and Answer: A or Answer: B. Make every question factually correct.\n\nTopic: ${t}`, aiModel);
       if (!out) throw new Error("The AI returned an empty result. Please try again.");
       // The free text model returns a plain-text "limit reached" message
       // with HTTP 200 when the daily per-IP quota is spent — never show
@@ -224,6 +226,7 @@ export default function AiQuizGeneratorClient() {
           </div>
         </div>
 
+        <AiModelSelect id="quiz-model" value={aiModel} onChange={setAiModel} />
         <button className="btn btn-primary w-full mt-5" onClick={generate} disabled={busy}>
           {busy ? "Making your quiz…" : "Generate quiz"}
         </button>
