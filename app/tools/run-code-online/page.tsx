@@ -15,7 +15,7 @@ const faqs = [
 ];
 export default function Page() {
   return (
-    <main className="wrap max-w-4xl mx-auto px-4 pt-24 md:pt-28 pb-12">
+    <main className="wrap mx-auto px-3 md:px-5 pt-24 md:pt-28 pb-12" style={{maxWidth:1440,width:"100%"}}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faqs)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd([{name:"Home",path:"/"},{name:tool.name,path:"/tools/run-code-online"}])) }} />
       <header className="card mb-6 p-6 md:p-8">

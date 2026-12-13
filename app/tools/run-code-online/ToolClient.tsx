@@ -21,20 +21,32 @@ const EXAMPLES: Record<string,string> = {
   css: "body{font-family:sans-serif} p{color:#0a7;font-size:28px;font-weight:bold}",
 };
 export default function ToolClient(){
-  const [lang,setLang]=useState("html"); const [code,setCode]=useState(SNAKE); const [show,setShow]=useState(0);
-  return (<section className="card p-5 md:p-7">
-    <div className="flex flex-wrap gap-2 mb-4" role="group" aria-label="Language">
+  const [lang,setLang]=useState("html"); const [code,setCode]=useState(SNAKE); const [show,setShow]=useState(0); const [copied,setCopied]=useState(false);
+  const ext=lang==="python"?"py":lang==="javascript"?"js":lang==="typescript"?"ts":lang;
+  return (<section className="card p-4 md:p-5" style={{width:"100%"}}>
+    <div className="flex flex-wrap gap-2 mb-4 items-center" role="group" aria-label="Language">
       {Object.keys(EXAMPLES).map(l=><button key={l} className={l===lang?"btn btn-primary":"btn"} style={{minHeight:44}} onClick={()=>{setLang(l);setCode(EXAMPLES[l]);setShow(0);}}>{l==="html"?"HTML":l==="javascript"?"JavaScript":l==="typescript"?"TypeScript":l==="python"?"Python":l==="sql"?"SQL":l==="lua"?"Lua":"CSS"}</button>)}
+      <span style={{flex:1}}/>
+      <button className="btn btn-primary" style={{minHeight:48,fontSize:16,padding:"0 22px"}} onClick={()=>setShow(s=>s+1)}>▶ Compile &amp; Run</button>
+      <button className="btn" style={{minHeight:48}} onClick={()=>{navigator.clipboard?.writeText(code);setCopied(true);setTimeout(()=>setCopied(false),1500);}}>{copied?"Copied ✓":"Copy"}</button>
+      <button className="btn" style={{minHeight:48}} onClick={()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([code],{type:"text/plain"}));a.download=`yatools-code.${ext}`;a.click();}}>Download</button>
+      <a className="btn" style={{minHeight:48}} href="/tools/ai-code-generator">AI Code Generator</a>
     </div>
-    <label className="font-bold block mb-2" htmlFor="code-input">Your code — paste any code, no length limit in the box</label>
-    <textarea id="code-input" value={code} onChange={e=>setCode(e.target.value)} rows={16} spellCheck={false}
-      style={{width:"100%",fontFamily:"monospace",fontSize:14,padding:12,borderRadius:10,border:"2px solid var(--line)",background:"var(--surface)",color:"var(--text)"}} />
-    <div className="flex flex-wrap gap-2 mt-4">
-      <button className="btn btn-primary" style={{minHeight:48,fontSize:16}} onClick={()=>setShow(s=>s+1)}>▶ Compile &amp; Run</button>
-      <button className="btn" style={{minHeight:48}} onClick={()=>navigator.clipboard?.writeText(code)}>Copy code</button>
-      <a className="btn" style={{minHeight:48}} href="/tools/ai-code-generator">Generate code with AI</a>
+    <div className="grid gap-4 lg:grid-cols-2" style={{alignItems:"stretch"}}>
+      <div style={{minWidth:0}}>
+        <label className="font-bold block mb-2" htmlFor="code-input">Code</label>
+        <textarea id="code-input" value={code} onChange={e=>setCode(e.target.value)} spellCheck={false} aria-label="Your code"
+          style={{width:"100%",height:"min(68vh,640px)",minHeight:380,fontFamily:"ui-monospace,monospace",fontSize:14,lineHeight:1.55,padding:14,borderRadius:12,border:"2px solid var(--line)",background:"var(--surface)",color:"var(--text)",resize:"vertical",boxSizing:"border-box"}} />
+      </div>
+      <div style={{minWidth:0,display:"flex",flexDirection:"column"}}>
+        <span className="font-bold block mb-2">Output</span>
+        <div style={{flex:1,minHeight:380,border:"2px solid var(--line)",borderRadius:12,overflow:"hidden",background:"var(--surface)"}}>
+          {show>0
+            ? <div key={show} style={{height:"100%"}}><CodeBlock autoRun hideCode code={code} lang={lang} ext={ext} /></div>
+            : <div style={{height:"100%",minHeight:380,display:"flex",alignItems:"center",justifyContent:"center",textAlign:"center",padding:24}}><p>Press <strong>▶ Compile &amp; Run</strong><br/>Output shows here. Code stays on the left — shown one time only.</p></div>}
+        </div>
+      </div>
     </div>
-    {show>0 && <div key={show}><CodeBlock autoRun code={code} lang={lang} ext={lang==="python"?"py":lang==="javascript"?"js":lang==="typescript"?"ts":lang} /></div>}
-    <p className="mt-4 text-sm">Press <strong>▶ Run</strong> inside the code box too. HTML games (like Snake above) play live. Python, TypeScript, SQL and Lua run in your browser — nothing is uploaded. Java, C++, PHP, Ruby, Go and Rust cannot compile in a browser honestly, so copy/download those.</p>
+    <p className="mt-4 text-sm">HTML games (Snake above) play live. Python, TypeScript, SQL and Lua run in your browser — nothing uploaded. Java, C++, PHP, Ruby, Go and Rust: copy/download, no fake compile.</p>
   </section>);
 }

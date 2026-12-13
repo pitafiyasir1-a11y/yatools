@@ -330,7 +330,7 @@ async function attempt(m: AiModel, prompt: string, o: AttemptOpts): Promise<stri
 }
 function noteFailure(m: AiModel, e: unknown) {
   const status = (e as { status?: number })?.status || 0;
-  if (status === 402 || status === 429 || status >= 500) breaker.set(m.id, Date.now() + 10 * 60_000);
+  if (status === 402 || status === 429 || status >= 500) breaker.set(m.id, Date.now() + 60_000);
 }
 /** Race free models in parallel (Yasir speed fix): first token wins,
  * losers aborted instantly. Only 0-cost models race, so no credits burn.
@@ -403,7 +403,7 @@ async function continueIfCut(text: string, rawPrompt: string, onChunk: (t:string
     onChunk(merged.slice(text.length));
     return continueIfCut(merged, rawPrompt, onChunk, depth+1);
   } catch {
-    if (depth < 2) { await new Promise(r=>setTimeout(r,1500)); return continueIfCut(text, rawPrompt, onChunk, depth+1); }
+    if (depth < 4) { await new Promise(r=>setTimeout(r,1500)); return continueIfCut(text, rawPrompt, onChunk, depth+1); }
     return text;
   }
 }
@@ -438,24 +438,35 @@ async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat
       }
     }
     const rest = [...models.filter((m) => m.id !== selected.id), ...backup];
-    const r = await autoRun(rest, prompt, base, isCode, onChunk);
+    const r = await autoRetry(rest, prompt, base, isCode, onChunk);
     return { ...r, fellBack: true };
   }
-  const r = await autoRun([...models, ...backup], prompt, base, isCode, onChunk);
+  const r = await autoRetry([...models, ...backup], prompt, base, isCode, onChunk);
   return { ...r, fellBack: !!opts.model && opts.model !== "auto" };
+}
+/** Retry rounds with backoff: user never stuck on one busy round. */
+async function autoRetry(order: AiModel[], prompt: string, base: { maxTokens: number; totalMs: number }, isCode: boolean, onChunk: (t: string) => void): Promise<{ text: string; model: string }> {
+  let sent = false; const wrap = (t: string) => { sent = true; onChunk(t); };
+  let err: unknown = null;
+  for (let round = 0; round < 3; round++) {
+    try { return await autoRun(order, prompt, base, isCode, wrap); }
+    catch (e) { err = e; if (sent) throw e; if (round < 2) await new Promise((r) => setTimeout(r, 1000 * (round + 1))); }
+  }
+  throw err || new Error("unavailable");
 }
 /** Auto: race up to 3 free models (10s first-token cap), then the rest
  * one by one, 10s first-token cap, no same-model retry. */
 async function autoRun(order: AiModel[], prompt: string,
   base: { maxTokens: number; totalMs: number }, isCode: boolean, onChunk: (t: string) => void):
   Promise<{ text: string; model: string }> {
-  const usable = order.filter((m) => (breaker.get(m.id) || 0) <= Date.now());
+  let usable = order.filter((m) => (breaker.get(m.id) || 0) <= Date.now());
+  if (!usable.length) usable = order; // never exclude all: last-resort pass
   const free = usable.filter((m) => m.free);
   const codingFree = free.filter((m) => m.coding);
   const racers = (isCode && codingFree.length ? codingFree : free).slice(0, 3);
   let lastErr: unknown = null;
   if (racers.length > 1) {
-    const r = await raceFree(racers, prompt, { ...base, firstTokenMs: 10_000 }, onChunk);
+    const r = await raceFree(racers, prompt, { ...base, firstTokenMs: isCode ? 25_000 : 10_000 }, onChunk);
     if (r) return r;
   }
   const raced = new Set(racers.length > 1 ? racers.map((m) => m.id) : []);
@@ -463,7 +474,7 @@ async function autoRun(order: AiModel[], prompt: string,
     if (raced.has(m.id)) continue;
     let sent = false;
     try {
-      const text = await attempt(m, prompt, { ...base, firstTokenMs: 10_000, onChunk: (t) => { sent = true; onChunk(t); } });
+      const text = await attempt(m, prompt, { ...base, firstTokenMs: isCode ? 25_000 : 10_000, onChunk: (t) => { sent = true; onChunk(t); } });
       return { text, model: m.label };
     } catch (e) {
       lastErr = e; noteFailure(m, e);

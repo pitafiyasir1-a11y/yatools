@@ -10,11 +10,11 @@ function renderInline(text: string) {
   });
 }
 
-export function CodeBlock({ code, lang, ext, autoRun }: { code: string; lang: string; ext: string; autoRun?: boolean }) {
+export function CodeBlock({ code, lang, ext, autoRun, hideCode }: { code: string; lang: string; ext: string; autoRun?: boolean; hideCode?: boolean }) {
   const [run, setRun] = useState(false); const [out, setOut] = useState("");
   lang = lang.toLowerCase().replace("html/css","html").replace("c++","cpp");
   const runnable = ["html","javascript","js","typescript","ts","css","python","py","sql","lua"].includes(lang.toLowerCase());
-  const srcDoc = lang.toLowerCase()==="html" ? code : lang.toLowerCase()==="css" ? `<style>${code}</style><p>CSS preview</p>` : `<script>${code.replace(/<\/script>/g,"<\\/script>")}<\/script>`;
+  const srcDoc = lang.toLowerCase()==="html" ? code : lang.toLowerCase()==="css" ? `<style>${code}</style><p>CSS preview</p>` : `<body style="font-family:monospace;white-space:pre-wrap;padding:12px"><script>const _log=console.log;console.log=(...a)=>{document.body.textContent+=a.join(" ")+"\\n";_log(...a)};try{${code.replace(/<\/script>/g,"<\\/script>")}}catch(e){document.body.textContent+="Error: "+e.message}<\/script></body>`;
   async function runPython() {
     setRun(true); setOut("Loading Python…");
     try {
@@ -63,8 +63,8 @@ export function CodeBlock({ code, lang, ext, autoRun }: { code: string; lang: st
       <button className="btn" style={{minHeight:36,fontSize:13}} onClick={()=>navigator.clipboard?.writeText(code)}>Copy code</button>
       <button className="btn" style={{minHeight:36,fontSize:13}} onClick={()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([code],{type:"text/plain"}));a.download=`yatools-code.${ext}`;a.click();}}>Download</button>
     </div>
-    <pre style={{margin:0,padding:12,overflowX:"auto",fontSize:13,lineHeight:1.55}}><code>{code}</code></pre>
-    {run && ["html","css","javascript","js"].includes(lang.toLowerCase()) && <iframe title="Code preview" sandbox="allow-scripts" srcDoc={srcDoc} style={{width:"100%",height:420,border:0,background:"#fff"}} />}
+    {!hideCode && <pre style={{margin:0,padding:12,overflowX:"auto",fontSize:13,lineHeight:1.55}}><code>{code}</code></pre>}
+    {run && ["html","css","javascript","js"].includes(lang.toLowerCase()) && <iframe title="Code preview" sandbox="allow-scripts" srcDoc={srcDoc} style={{width:"100%",height:"100%",minHeight:420,border:0,background:"#fff"}} />}
     {run && !["html","css","javascript","js"].includes(lang.toLowerCase()) && <pre style={{margin:0,padding:12,background:"#111",color:"#0f0",overflowX:"auto",fontSize:13}}>{out}</pre>}
     {!runnable && <p style={{margin:0,padding:"6px 10px",fontSize:12}}>Run in browser: HTML/CSS/JS/TypeScript/Python/SQL/Lua. This language (e.g. Java/C++/PHP/Ruby/Go/Rust): copy or download to run — no fake compile.</p>}
   </div>);
