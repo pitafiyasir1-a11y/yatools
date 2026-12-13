@@ -18,6 +18,9 @@ export const metadata = pageMeta({
     "AI code generator free, no sign-up — describe what you need in plain words and get working Python, JavaScript, HTML, SQL, Java and 11 more languages, streamed live. No account, no login. Try it now!",
   path: "/tools/ai-code-generator",
   keywords: [
+    "claude ai alternative for coding free",
+    "ai code generator online free",
+    "ai code generator python",
   "ai code generator free no sign up",
   "ai code generator free no login",
   "ai code generator free",

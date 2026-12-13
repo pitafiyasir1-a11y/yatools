@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `${p.name} Free — ${cap(p.keyword)}`,
     description: `${p.name}: ${p.tagline}. Free ${p.keyword} with streaming answers, example prompts and code copy/download. No sign-up, works on mobile.`,
     path: `/ai/${p.slug}`,
-    keywords: [p.keyword, `${p.keyword} no sign up`, `${p.name.toLowerCase()} free`, `${p.name.toLowerCase()} free online`, "free gpt assistants", "ai chatbot free no sign up", "ai assistant free online"],
+    keywords: [p.keyword, `${p.keyword} no sign up`, `${p.name.toLowerCase()} free`, `${p.name.toLowerCase()} free online`, "free gpt assistants", "ai chatbot free no sign up", "ai assistant free online", "claude ai alternative free", "gemini ai alternative free", "meta ai alternative free", "free ai chatbot no sign up unlimited"],
   });
 }
 
@@ -22,6 +22,7 @@ export default async function AiPersonaPage({ params }: { params: Promise<{ slug
   const faqs = [
     { q: `What is ${p.name}?`, a: `${p.name} is a free AI assistant for ${p.tagline.toLowerCase()}. It uses expert instructions for this topic, streams answers token by token, and needs no sign-up.` },
     { q: `Is this ${p.keyword} really free?`, a: "Yes. It runs on free and cheapest-credit AI models chosen automatically, so there is no sign-up and no payment. At peak times replies can slow; if one model is busy it switches automatically." },
+    { q: "Is this Claude AI, Gemini AI or Meta AI?", a: "No. This is a YATools assistant and is not affiliated with Claude, Gemini, Meta, Perplexity or Muse. If you are looking for a claude ai alternative free, a gemini ai alternative free or a meta ai alternative free with no sign-up, you can chat here free." },
     { q: "Can I copy or download code from answers?", a: "Yes. Code blocks have Copy code and Download buttons with the right file extension." },
     { q: "Does it work on mobile?", a: "Yes, the chat is mobile-friendly with large tap targets and a model selector showing free models first." },
   ];

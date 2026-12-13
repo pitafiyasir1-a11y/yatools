@@ -52,6 +52,9 @@ export const metadata = pageMeta({
     "Merge PDF on iPhone free — combine multiple PDFs into one document in your chosen order, right in Safari. In-browser, private, no app or sign-up needed. Try it free right now!",
   path: "/tools/merge-pdf",
   keywords: [
+    "merge pdf online free no sign up",
+    "merge pdfs into one file",
+    "merge pdf files free",
     "merge pdf on iphone",
     "merge pdf online free",
     "merge PDF",

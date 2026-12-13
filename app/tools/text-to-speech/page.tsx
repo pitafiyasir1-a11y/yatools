@@ -37,6 +37,9 @@ export const metadata = pageMeta({
     "AI text to speech free — paste up to 12,000 characters, pick a natural AI voice, and download the MP3. No sign-up, no login. Try now!",
   path: "/tools/text-to-speech",
   keywords: [
+    "text to speech ai voice generator",
+    "text to speech generator free",
+    "text to speech online free unlimited",
     "ai text to speech free",
     "ai text to speech",
     "text to speech free online",

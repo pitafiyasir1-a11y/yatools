@@ -40,6 +40,9 @@ export const metadata = pageMeta({
     "Remove background from image free: upload a photo, erase the background with on-device AI in seconds, download a transparent PNG. Private — nothing uploaded.",
   path: "/tools/background-remover",
   keywords: [
+    "remove background transparent png",
+    "background remover ai free",
+    "background remover online free",
     "remove background from image free",
     "remove background online free",
     "background remover",

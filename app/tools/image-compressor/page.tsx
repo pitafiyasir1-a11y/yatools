@@ -40,6 +40,9 @@ export const metadata = pageMeta({
     "Image compressor to 20KB: shrink JPG, PNG, and WebP photos down to 20KB for passport photos and job-portal uploads — free, in your browser, no sign-up.",
   path: "/tools/image-compressor",
   keywords: [
+    "compress image online free",
+    "image compressor to 1mb",
+    "image compressor without losing quality",
     "image compressor to 20kb",
     "image compressor to 200kb",
     "compress image to 100kb",
