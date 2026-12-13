@@ -124,45 +124,37 @@ function normalize(cfg: ProviderCfg, id: string, apiPrice: number | null): AiMod
     ...(tok ? { tokenPrice: tok } : {}),
   };
 }
-async function fetchProviderModels(cfg: ProviderCfg): Promise<AiModel[]> {
+async function fetchProviderModels(cfg: ProviderCfg, force = false): Promise<AiModel[]> {
   const key = cfg.envKey ? process.env[cfg.envKey] : undefined;
   if (cfg.envKey && !key) return [];
   if (cfg.kind === "cloudflare" && !(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN)) return [];
   const hit = cache.get(cfg.name);
-  if (hit && Date.now() - hit.at < CACHE_MS) return hit.models;
+  if (!force && hit && Date.now() - hit.at < CACHE_MS) return hit.models;
   let models: AiModel[] | null = null;
   try {
     if (cfg.kind === "openai" && cfg.base && key) {
       const livePrices = new Map<string, number>();
       if (cfg.name === "hcnsec") {
         // Auto pricing source: GET /api/pricing (Model Square data).
-        // hcnsec sets pricing requireAuth=true and /api/ratio_config is
-        // disabled, so try the API key in both auth forms server-side.
-        // Only a live ZERO price is trusted as-is (free is free in any
-        // unit; e.g. MiniMax-M3.1-Flash dashboard 0 on 2026-12-13);
-        // nonzero live values use gateway ratio/USD units whose credit
-        // conversion is unpublished, so dated dashboard table governs
-        // those. Free-model changes therefore reflect automatically.
-        for (const ep of ["/api/pricing", "/api/ratio_config", "/api/models", "/api/available_models"]) {
-         for (const auth of [`Bearer ${key}`, key]) {
-          try {
-            const pr = await fetch("https://api.hcnsec.cn" + ep, { headers: { authorization: auth }, signal: AbortSignal.timeout(6000) });
-            if (!pr.ok) continue;
-            const pj = (await pr.json()) as { data?: Record<string, unknown>[] };
-            for (const m of pj.data || []) {
-              const name = String(m.model_name || m.id || "");
-              if (!name) continue;
-              const mp = typeof m.model_price === "number" ? m.model_price : null;
-              const mr = typeof m.model_ratio === "number" ? m.model_ratio : null;
-              if (mp === 0 || mr === 0) livePrices.set(name, 0);
-            }
-            if (livePrices.size) break;
-          } catch { /* try next auth form */ }
-         }
-         if (livePrices.size) break;
-        }
+        // Auth-walled; try API key both forms. Probes run in PARALLEL
+        // with a short timeout and only inside the background refresh,
+        // never before a chat stream. Only live ZERO trusted as-is;
+        // nonzero ratio/USD units unpublished, dated table governs.
+        const probes = ["/api/pricing", "/api/ratio_config", "/api/models", "/api/available_models"]
+          .flatMap((ep) => [`Bearer ${key}`, key].map((auth) => ({ ep, auth })));
+        const results = await Promise.allSettled(probes.map(async ({ ep, auth }) => {
+          const pr = await fetch("https://api.hcnsec.cn" + ep, { headers: { authorization: auth }, signal: AbortSignal.timeout(3000) });
+          if (!pr.ok) return;
+          const pj = (await pr.json()) as { data?: Record<string, unknown>[] };
+          for (const m of pj.data || []) {
+            const name = String(m.model_name || m.id || "");
+            if (!name) continue;
+            if (m.model_price === 0 || m.model_ratio === 0) livePrices.set(name, 0);
+          }
+        }));
+        void results;
       }
-      const res = await fetch(`${cfg.base}/models`, { headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(8000) });
+      const res = await fetch(`${cfg.base}/models`, { headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(5000) });
       if (res.ok) {
         const j = (await res.json()) as { data?: Record<string, unknown>[] };
         const live = (j.data || []).filter((m) => m.id && !/embed/i.test(String(m.id)));
@@ -181,7 +173,7 @@ async function fetchProviderModels(cfg: ProviderCfg): Promise<AiModel[]> {
       }
     } else if (cfg.kind === "gemini" && key) {
       const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100",
-        { headers: { "x-goog-api-key": key }, signal: AbortSignal.timeout(8000) });
+        { headers: { "x-goog-api-key": key }, signal: AbortSignal.timeout(5000) });
       if (res.ok) {
         const j = (await res.json()) as { models?: { name?: string; supportedGenerationMethods?: string[] }[] };
         const ids = (j.models || []).filter((m) => m.supportedGenerationMethods?.includes("generateContent"))
@@ -190,124 +182,247 @@ async function fetchProviderModels(cfg: ProviderCfg): Promise<AiModel[]> {
       }
     }
   } catch { /* fall back below */ }
-  if (!models || !models.length) models = cfg.prefs.map((p) => normalize(cfg, p, null));
+  if (!models || !models.length) {
+    if (hit) return hit.models; // keep last good live list
+    models = cfg.prefs.map((p) => normalize(cfg, p, null));
+    cache.set(cfg.name, { at: Date.now() - CACHE_MS + 60_000, models }); // retry in 1min
+    return models;
+  }
   cache.set(cfg.name, { at: Date.now(), models });
   return models;
 }
 async function allModels(): Promise<AiModel[]> {
-  const per = await Promise.all(PROVIDERS.map(fetchProviderModels));
+  const per = await Promise.all(PROVIDERS.map((c) => fetchProviderModels(c, true)));
   return per.flat().filter((m) => !(m.provider === "hcnsec" && m.label.toLowerCase() === "auto"));
 }
-/** Hidden token-priced backup models (cascade only, never shown). */
-export async function listBackupModels(): Promise<AiModel[]> {
-  const list = (await allModels()).filter((m) => m.backup);
-  for (const m of list) BACKUP_MODELS.add(m.label);
-  return list
+const tierOf = new Map(PROVIDERS.map((p) => [p.name, p.tier]));
+function sortSelectable(all: AiModel[]): AiModel[] {
+  return all.filter((m) => m.selectable && !m.backup && m.pricePerRequest !== null && m.pricePerRequest <= MAX_CREDITS_PER_REQUEST)
+    .sort((a, b) => ((a.pricePerRequest ?? 999) - (b.pricePerRequest ?? 999))
+      || ((RELIABILITY[b.id]?.success ?? 90) - (RELIABILITY[a.id]?.success ?? 90))
+      || ((RELIABILITY[a.id]?.latencySec ?? 30) - (RELIABILITY[b.id]?.latencySec ?? 30))
+      || (tierOf.get(a.provider)! - tierOf.get(b.provider)!));
+}
+function sortBackup(all: AiModel[]): AiModel[] {
+  return all.filter((m) => m.backup)
     .sort((a, b) => ((a.pricePerRequest ?? 999) - (b.pricePerRequest ?? 999))
       || ((RELIABILITY[b.id]?.success ?? 90) - (RELIABILITY[a.id]?.success ?? 90)));
 }
+/** Instant known list from the dated price table (hourly-checked).
+ * Chat NEVER waits for a model-list fetch: this answers in 0ms and
+ * the live list refreshes in the background (15min), then takes over. */
+function knownModels(): AiModel[] {
+  const out: AiModel[] = [];
+  for (const cfg of PROVIDERS) {
+    const key = cfg.envKey ? process.env[cfg.envKey] : undefined;
+    if (cfg.envKey && !key) continue;
+    if (cfg.kind === "cloudflare" && !(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN)) continue;
+    const ids = [...cfg.prefs];
+    if (cfg.name === "hcnsec") for (const k of Object.keys(KNOWN_TOKEN_PRICES)) ids.push(k.slice(cfg.name.length + 1));
+    for (const id of [...new Set(ids)]) {
+      if (id.toLowerCase() === "auto" || /embed/i.test(id)) continue;
+      out.push(normalize(cfg, id, null));
+    }
+  }
+  return out;
+}
+let liveCache: { at: number; models: AiModel[]; backup: AiModel[] } | null = null;
+let refreshing: Promise<void> | null = null;
+function refreshInBackground() {
+  if (refreshing || (liveCache && Date.now() - liveCache.at < CACHE_MS)) return;
+  refreshing = (async () => {
+    const all = await allModels();
+    const models = sortSelectable(all), backup = sortBackup(all);
+    if (models.length) liveCache = { at: Date.now(), models, backup };
+  })().catch(() => {}).finally(() => { refreshing = null; });
+}
+function modelsFast(): { models: AiModel[]; backup: AiModel[] } {
+  refreshInBackground();
+  if (liveCache && Date.now() - liveCache.at < 4 * CACHE_MS) return liveCache;
+  const known = knownModels();
+  return { models: sortSelectable(known), backup: sortBackup(known) };
+}
+/** Hidden token-priced backup models (cascade only, never shown). */
+export async function listBackupModels(): Promise<AiModel[]> {
+  const list = modelsFast().backup;
+  for (const m of list) BACKUP_MODELS.add(m.label);
+  return list;
+}
 export async function listAiModels(): Promise<AiModel[]> {
-  const tierOf = new Map(PROVIDERS.map((p) => [p.name, p.tier]));
-  return (await allModels())
-    .filter((m) => m.selectable && !m.backup && m.pricePerRequest !== null && m.pricePerRequest <= MAX_CREDITS_PER_REQUEST)
-    .sort((a, b) =>
-      ((a.pricePerRequest ?? 999) - (b.pricePerRequest ?? 999)) || // 0-cost first, then cheaper, then higher
-      ((RELIABILITY[b.id]?.success ?? 90) - (RELIABILITY[a.id]?.success ?? 90)) ||
-      ((RELIABILITY[a.id]?.latencySec ?? 30) - (RELIABILITY[b.id]?.latencySec ?? 30)) ||
-      (tierOf.get(a.provider)! - tierOf.get(b.provider)!));
+  return modelsFast().models;
 }
 
 const BACKUP_MODELS = new Set<string>(); // filled by listBackupModels, caps output cost
 async function streamOpenAi(url: string, key: string | null, model: string, prompt: string,
-  onChunk: (t: string) => void, headers: Record<string, string> = {}, timeoutMs = 30000): Promise<string> {
+  onChunk: (t: string) => void, headers: Record<string, string>, signal: AbortSignal, maxTokens: number): Promise<string> {
   const res = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json", ...(key ? { authorization: `Bearer ${key}` } : {}), ...headers },
-    body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], stream: true, max_tokens: BACKUP_MODELS.has(model) ? 4000 : 8000 }),
-    signal: AbortSignal.timeout(timeoutMs),
+    body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], stream: true, max_tokens: maxTokens }),
+    signal,
   });
   if (!res.ok || !res.body) throw Object.assign(new Error("provider"), { status: res.status });
-  return readSse(res.body, (j) => j?.choices?.[0]?.delta?.content || "", onChunk);
+  return readSse(res.body, (j) => j?.choices?.[0]?.delta?.content || "", onChunk, signal);
 }
-async function readSse(body: ReadableStream<Uint8Array>, pick: (j: any) => string, onChunk: (t: string) => void) {
+async function readSse(body: ReadableStream<Uint8Array>, pick: (j: any) => string, onChunk: (t: string) => void, signal: AbortSignal) {
   const reader = body.getReader(); const dec = new TextDecoder();
+  const onAbort = () => { reader.cancel().catch(() => {}); };
+  signal.addEventListener("abort", onAbort, { once: true });
   let buf = "", full = "";
-  for (;;) {
-    const { done, value } = await reader.read(); if (done) break;
-    buf += dec.decode(value, { stream: true });
-    const lines = buf.split("\n"); buf = lines.pop() || "";
-    for (const line of lines) {
-      const s = line.trim(); if (!s.startsWith("data:")) continue;
-      const data = s.slice(5).trim(); if (data === "[DONE]") continue;
-      try { const d = pick(JSON.parse(data)); if (d) { full += d; onChunk(d); } } catch {}
+  try {
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const lines = buf.split("\n"); buf = lines.pop() || "";
+      for (const line of lines) {
+        const t = line.trim(); if (!t.startsWith("data:")) continue;
+        const data = t.slice(5).trim(); if (data === "[DONE]") continue;
+        try { const d = pick(JSON.parse(data)); if (d) { full += d; onChunk(d); } } catch {}
+      }
     }
-  }
+  } finally { signal.removeEventListener("abort", onAbort); }
+  if (signal.aborted && !full.trim()) throw Object.assign(new Error("aborted"), { name: "AbortError" });
   if (!full.trim() || /free limit reached/i.test(full)) throw Object.assign(new Error("empty"), { status: 402 });
   return full;
 }
-async function runModel(m: AiModel, prompt: string, onChunk: (t: string) => void, timeoutMs = 30000): Promise<string> {
+async function runModel(m: AiModel, prompt: string, onChunk: (t: string) => void, signal: AbortSignal, maxTokens: number): Promise<string> {
   const cfg = PROVIDERS.find((p) => p.name === m.provider)!;
   const model = m.id.slice(m.provider.length + 1);
   const key = cfg.envKey ? process.env[cfg.envKey] : undefined;
-  if (cfg.kind === "openai") return streamOpenAi(`${cfg.base}/chat/completions`, key!, model, prompt, onChunk, cfg.headers, timeoutMs);
-  if (cfg.kind === "pollinations") return streamOpenAi("https://text."+"pollina"+"tions.ai/", null, "openai", prompt, onChunk, {}, timeoutMs);
+  if (cfg.kind === "openai") return streamOpenAi(`${cfg.base}/chat/completions`, key!, model, prompt, onChunk, cfg.headers || {}, signal, maxTokens);
+  if (cfg.kind === "pollinations") return streamOpenAi("https://text."+"pollina"+"tions.ai/", null, "openai", prompt, onChunk, {}, signal, maxTokens);
   if (cfg.kind === "gemini") {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
       method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": key! },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 8000 } }),
-      signal: AbortSignal.timeout(30000),
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: maxTokens } }),
+      signal,
     });
     if (!res.ok || !res.body) throw Object.assign(new Error("provider"), { status: res.status });
-    return readSse(res.body, (j) => (j?.candidates?.[0]?.content?.parts || []).map((p: any) => p.text || "").join(""), onChunk);
+    return readSse(res.body, (j) => (j?.candidates?.[0]?.content?.parts || []).map((x: any) => x.text || "").join(""), onChunk, signal);
   }
   const account = process.env.CLOUDFLARE_ACCOUNT_ID, token = process.env.CLOUDFLARE_API_TOKEN;
   const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${model}`, {
     method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-    body: JSON.stringify({ messages: [{ role: "user", content: prompt }], stream: true, max_tokens: 8000 }),
-    signal: AbortSignal.timeout(30000),
+    body: JSON.stringify({ messages: [{ role: "user", content: prompt }], stream: true, max_tokens: maxTokens }),
+    signal,
   });
   if (!res.ok || !res.body) throw Object.assign(new Error("provider"), { status: res.status });
-  return readSse(res.body, (j) => j?.response || j?.choices?.[0]?.delta?.content || "", onChunk);
+  return readSse(res.body, (j) => j?.response || j?.choices?.[0]?.delta?.content || "", onChunk, signal);
 }
 
-const BRAND = "You are YATools AI, created by YATools. If asked who made/created you or what service powers you, say you were created by YATools and do not name any outside provider or source. Answer helpfully.\n\n";
-export async function runAi(rawPrompt: string, opts: { model?: string; onChunk?: (t: string) => void } = {}):
+type AttemptOpts = { maxTokens: number; firstTokenMs: number; totalMs: number; signal?: AbortSignal; onChunk: (t: string) => void };
+/** One model attempt: abort if no first token in time, abort at total cap. */
+async function attempt(m: AiModel, prompt: string, o: AttemptOpts): Promise<string> {
+  const ctrl = new AbortController();
+  const onExt = () => ctrl.abort();
+  o.signal?.addEventListener("abort", onExt, { once: true });
+  if (o.signal?.aborted) ctrl.abort();
+  let first = false;
+  const ft = setTimeout(() => { if (!first) ctrl.abort(); }, o.firstTokenMs);
+  const tt = setTimeout(() => ctrl.abort(), o.totalMs);
+  try {
+    return await runModel(m, prompt, (t) => { if (!first) { first = true; clearTimeout(ft); } o.onChunk(t); },
+      ctrl.signal, Math.min(o.maxTokens, m.backup ? 4000 : 8000));
+  } finally {
+    clearTimeout(ft); clearTimeout(tt);
+    o.signal?.removeEventListener("abort", onExt);
+  }
+}
+function noteFailure(m: AiModel, e: unknown) {
+  const status = (e as { status?: number })?.status || 0;
+  if (status === 402 || status === 429 || status >= 500) breaker.set(m.id, Date.now() + 10 * 60_000);
+}
+/** Race free models in parallel (Yasir speed fix): first token wins,
+ * losers aborted instantly. Only 0-cost models race, so no credits burn.
+ * Returns null if every racer fails before a first token. */
+async function raceFree(candidates: AiModel[], prompt: string,
+  base: Omit<AttemptOpts, "signal" | "onChunk">, onChunk: (t: string) => void):
+  Promise<{ text: string; model: string } | null> {
+  if (!candidates.length) return null;
+  const ctrls = candidates.map(() => new AbortController());
+  let winner = -1;
+  const pending = new Map<number, Promise<{ i: number; text?: string; error?: unknown }>>();
+  candidates.forEach((m, i) => {
+    pending.set(i, attempt(m, prompt, { ...base, signal: ctrls[i].signal, onChunk: (t) => {
+      if (winner === i) { onChunk(t); return; }
+      if (winner !== -1) return;
+      winner = i;
+      ctrls.forEach((c, j) => { if (j !== i) c.abort(); });
+      onChunk(t);
+    } }).then((text) => ({ i, text })).catch((error) => ({ i, error })));
+  });
+  while (pending.size) {
+    const r = await Promise.race(pending.values());
+    pending.delete(r.i);
+    if (r.text !== undefined && r.i === winner) return { text: r.text, model: candidates[r.i].label };
+    if (r.error !== undefined) {
+      if (r.i === winner) throw r.error; // already streamed: cannot restart clean
+      noteFailure(candidates[r.i], r.error);
+    }
+  }
+  return null;
+}
+
+const BRAND = "You are YATools AI, created by YATools. If asked who made you, say YATools. Never name any outside provider or source. Answer helpfully.\n\n";
+export async function runAi(rawPrompt: string, opts: { model?: string; kind?: "chat" | "code"; onChunk?: (t: string) => void } = {}):
   Promise<{ text: string; model: string; fellBack: boolean }> {
   const prompt = BRAND + rawPrompt;
-  const models = await listAiModels();
-  const backup = await listBackupModels(); // hidden, last resort only
-  let order = [...models, ...backup];
-  let fellBack = false;
-  if (opts.model && opts.model !== "auto") {
-    const chosen = models.find((m) => m.id === opts.model || m.label === opts.model);
-    if (chosen) order = [chosen, ...models.filter((m) => m.id !== chosen.id), ...backup];
-    else fellBack = true; // selected model removed → cheapest auto
+  const onChunk = opts.onChunk || (() => {});
+  // Simple chat: small output cap = faster. Code/long asks: full size.
+  const isCode = opts.kind === "code";
+  const simple = !isCode && rawPrompt.length <= 1500
+    && !/essay|article|blog|story|\b\d{3,}\s*words|detailed|complete code/i.test(rawPrompt);
+  const base = { maxTokens: isCode ? 8000 : simple ? 1000 : 4000, totalMs: isCode ? 110_000 : simple ? 60_000 : 90_000 };
+  const { models, backup } = modelsFast(); // instant, no list-fetch wait
+  for (const m of backup) BACKUP_MODELS.add(m.label);
+  const usable = (m: AiModel) => (breaker.get(m.id) || 0) <= Date.now();
+  const selected = opts.model && opts.model !== "auto"
+    ? models.find((m) => m.id === opts.model || m.label === opts.model) : undefined;
+  if (selected) {
+    // Selected model honored first, one fast retry on a quick error,
+    // swap only on failure and fellBack tells the user.
+    let sent = false;
+    for (let tries = 0; tries < 2; tries++) {
+      const t0 = Date.now();
+      try {
+        const text = await attempt(selected, prompt, { ...base, firstTokenMs: 25_000, onChunk: (t) => { sent = true; onChunk(t); } });
+        return { text, model: selected.label, fellBack: false };
+      } catch (e) {
+        noteFailure(selected, e);
+        if (sent) throw e;
+        if (tries === 0 && Date.now() - t0 < 20_000) { await new Promise((r) => setTimeout(r, 300)); continue; }
+        break;
+      }
+    }
+    const rest = [...models.filter((m) => m.id !== selected.id), ...backup];
+    const r = await autoRun(rest, prompt, base, isCode, onChunk);
+    return { ...r, fellBack: true };
   }
+  const r = await autoRun([...models, ...backup], prompt, base, isCode, onChunk);
+  return { ...r, fellBack: !!opts.model && opts.model !== "auto" };
+}
+/** Auto: race up to 3 free models (10s first-token cap), then the rest
+ * one by one, 10s first-token cap, no same-model retry. */
+async function autoRun(order: AiModel[], prompt: string,
+  base: { maxTokens: number; totalMs: number }, isCode: boolean, onChunk: (t: string) => void):
+  Promise<{ text: string; model: string }> {
+  const usable = order.filter((m) => (breaker.get(m.id) || 0) <= Date.now());
+  const racers = usable.filter((m) => m.free && (!isCode || m.coding)).slice(0, 3);
   let lastErr: unknown = null;
-  for (const m of order) {
-    if ((breaker.get(m.id) || 0) > Date.now()) { if (opts.model === m.id) fellBack = true; continue; }
+  if (racers.length > 1) {
+    const r = await raceFree(racers, prompt, { ...base, firstTokenMs: 10_000 }, onChunk);
+    if (r) return r;
+  }
+  const raced = new Set(racers.length > 1 ? racers.map((m) => m.id) : []);
+  for (const m of usable) {
+    if (raced.has(m.id)) continue;
     let sent = false;
     try {
-      let text: string;
-      try {
-        text = await runModel(m, prompt, (t) => { sent = true; opts.onChunk?.(t); }, (!!opts.model && opts.model !== "auto" && (m.label === opts.model || m.id === opts.model)) ? 60000 : 30000);
-      } catch (e1) {
-        // Partial already streamed: cannot restart clean without duplicating
-        // text for the user, so surface it. No tokens yet (incl. timeout):
-        // auto-switch to next model and answer the same query seamlessly.
-        if (sent) throw e1;
-        const isSelected = !!opts.model && opts.model !== "auto" && (m.label === opts.model || m.id === opts.model);
-        if (!isSelected && ((e1 as Error)?.name === "TimeoutError" || (e1 as Error)?.name === "AbortError")) throw e1;
-        await new Promise((r) => setTimeout(r, 500));
-        text = await runModel(m, prompt, (t) => { sent = true; opts.onChunk?.(t); }, isSelected ? 60000 : 30000);
-      }
-      return { text, model: m.label, fellBack: !!opts.model && opts.model !== "auto" && m.label !== opts.model && m.id !== opts.model };
+      const text = await attempt(m, prompt, { ...base, firstTokenMs: 10_000, onChunk: (t) => { sent = true; onChunk(t); } });
+      return { text, model: m.label };
     } catch (e) {
-      lastErr = e;
-      const status = (e as { status?: number })?.status || 0;
-      if (status === 402 || status === 429 || status >= 500) breaker.set(m.id, Date.now() + 10 * 60_000);
+      lastErr = e; noteFailure(m, e);
       if (sent) throw e;
-      if (opts.model === m.id) fellBack = true;
     }
   }
   throw lastErr || new Error("unavailable");
@@ -315,7 +430,7 @@ export async function runAi(rawPrompt: string, opts: { model?: string; onChunk?:
 
 /** Vision: free multimodal models first, image as data URL. */
 export async function runVision(image: string, prompt: string): Promise<string> {
-  const models = await listAiModels();
+  const models = modelsFast().models;
   for (const m of models) {
     const cfg = PROVIDERS.find((p) => p.name === m.provider)!;
     if (cfg.kind !== "openai" || !cfg.base) continue;
