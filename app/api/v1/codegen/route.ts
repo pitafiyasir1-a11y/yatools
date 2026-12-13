@@ -13,7 +13,7 @@ const hourly = new Map<string, { hour: string; count: number }>();
 function rateOk(req: Request) {
   const hour = new Date().toISOString().slice(0, 13), key = getClientIp(req);
   const e = hourly.get(key), count = e && e.hour === hour ? e.count : 0;
-  if (count >= 30) return false;
+  if (count >= 200) return false;
   hourly.set(key, { hour, count: count + 1 }); return true;
 }
 export async function POST(req: Request): Promise<Response> {
