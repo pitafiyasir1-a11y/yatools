@@ -176,7 +176,7 @@ export default function AiImageClient() {
             </div>
             {viaFallback && (
               <span className="badge badge-green self-start sm:self-auto">
-                Pollinations fallback
+                Backup engine
               </span>
             )}
           </div>

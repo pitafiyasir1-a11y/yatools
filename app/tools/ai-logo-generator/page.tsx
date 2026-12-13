@@ -174,7 +174,7 @@ const RELATED_SLUGS: string[] = ["ai-image-generator", "background-remover", "im
 
 const CODE_EXAMPLE = `// Generate a logo with the free AI image API
 const prompt = encodeURIComponent("minimal modern logo for a coffee shop, flat vector style");
-const url = "https://image.pollinations.ai/prompt/" + prompt + "?width=512&height=512&nologo=true";
+const url = "/api/v1/tti?prompt=" + encodeURIComponent(prompt);
 document.getElementById("logo").src = url; // direct image URL, no key`;
 
 export default function AiLogoGeneratorPage() {

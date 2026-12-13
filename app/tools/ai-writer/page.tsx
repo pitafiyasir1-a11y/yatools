@@ -173,14 +173,12 @@ function RelatedGrid({ related }: { related: ToolDef[] }) {
 const RELATED_SLUGS: string[] = ["ai-chatbot", "grammar-checker", "word-counter"];
 
 const CODE_EXAMPLE = `// Call the free AI text API from JavaScript
-const res = await fetch("https://text.pollinations.ai/", {
+const res = await fetch("/api/v1/ai", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    messages: [{ role: "user", content: "Hello! What can you do?" }],
-  }),
+  body: JSON.stringify({ prompt: "Hello! What can you do?" }),
 });
-const reply = await res.text(); // plain text, no key needed`;
+const reply = (await res.json()).data.text;`;
 
 export default function AiWriterPage() {
   const related = RELATED_SLUGS
@@ -291,7 +289,7 @@ export default function AiWriterPage() {
           <div className="card p-6">
             <h3 className="font-bold">Engine & limits</h3>
             <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
-              Free Pollinations text model, no sign-up — a free shared model with per-IP daily limits; it can be slow or refuse at busy times, and no output length is guaranteed
+              Free YATools AI model, no sign-up — a free shared model with per-IP daily limits; it can be slow or refuse at busy times, and no output length is guaranteed
             </p>
           </div>
         </div>

@@ -36,8 +36,8 @@ const FAQS = [
     a: "Typically 30–60 seconds. Keep the tab open while it works — the tool waits up to about 90 seconds for the image before timing out. If it times out, try again with a shorter prompt.",
   },
   {
-    q: "What does the “Pollinations fallback” badge mean?",
-    a: "The primary generator was busy or down, so your image was rendered by the free Pollinations fallback instead. The image is the same kind of AI art — the badge just tells you which engine produced it, and fallback images can occasionally carry a small provider mark.",
+    q: "What does the “Backup engine” badge mean?",
+    a: "The primary generator was busy or down, so your image was rendered by the free Backup engine instead. The image is the same kind of AI art — the badge just tells you which engine produced it, and fallback images can occasionally carry a small provider mark.",
   },
   {
     q: "The image doesn't match my prompt. Is that normal?",
@@ -98,7 +98,7 @@ const PARAMS = [
     name: "provider",
     type: "string",
     required: "\u2014",
-    desc: "\u201cyatools\u201d (primary) or \u201cpollinations\u201d (Pollinations.ai fallback). fallbackUsed flags the fallback.",
+    desc: "\u201cyatools\u201d (primary) or \u201cyatools\u201d. fallbackUsed flags the fallback.",
   },
   {
     name: "generation",
@@ -125,7 +125,7 @@ const res = await fetch("/api/v1/tti", {
 });
 const { data, provider, fallbackUsed } = await res.json();
 // data.imageUrl → direct image URL
-// provider: "yatools" (primary) or "pollinations" (fallback)
+// provider: "yatools"
 document.getElementById("art").src = data.imageUrl;`;
 
 const CURL_EXAMPLE = `curl -X POST https://yatools-tan.vercel.app/api/v1/tti \\
@@ -306,7 +306,7 @@ export default function AiImageGeneratorPage() {
             An AI image generator turns a plain-English description into original artwork in seconds. Type a prompt like “a misty mountain lake at sunrise”, and this free online tool renders a high-quality image you can download immediately — no account, no credits. Bloggers illustrate posts without stock-photo subscriptions, indie makers prototype product ideas before spending money, and social creators produce scroll-stopping visuals for every post. Our guide, <a href="/blog/ai-image-generator-free-no-sign-up">AI image generator free, no sign-up</a>, walks through prompt writing with examples.
           </p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
-            The generator runs on free AI image models with an automatic Pollinations fallback, so if the primary engine is busy your prompt still gets rendered — the result carries a badge saying which engine made it. Generation usually takes 30–60 seconds, and prompts can be 1–500 characters across 11 aspect ratios. For best results, be specific: name the subject, the setting, the lighting, and the style rather than a single vague word. Avoid prompting for real people's likenesses or brand logos — those requests come out inaccurate.
+            The generator runs on free AI image models with an automatic Backup engine, so if the primary engine is busy your prompt still gets rendered — the result carries a badge saying which engine made it. Generation usually takes 30–60 seconds, and prompts can be 1–500 characters across 11 aspect ratios. For best results, be specific: name the subject, the setting, the lighting, and the style rather than a single vague word. Avoid prompting for real people's likenesses or brand logos — those requests come out inaccurate.
           </p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>
             When not to use this: if you need exact words in the image — a logo with a correctly spelled brand name, a poster with a date on it — text-to-image models garble lettering too often to trust. Use the <a href="/tools/ai-logo-generator">AI Logo Generator</a> for brand marks instead, and keep this tool for illustration, where a wrong letter never appears because there are no letters at all.
@@ -341,7 +341,7 @@ export default function AiImageGeneratorPage() {
           <div className="card p-6">
             <h3 className="font-bold">Engine</h3>
             <p className="text-sm mt-1" style={{ color: "var(--text2)" }}>
-              Primary free image model with a Pollinations fallback — a “Pollinations fallback” badge on the result tells you which engine produced your image
+              Primary free image model with a Backup engine — a “Backup engine” badge on the result tells you which engine produced your image
             </p>
           </div>
         </div>

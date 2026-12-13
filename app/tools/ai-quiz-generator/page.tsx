@@ -30,7 +30,7 @@ export const metadata = pageMeta({
 const FAQS = [
   {
     "q": "What happens when the free AI service hits its daily limit?",
-    "a": "This generator runs on the free Pollinations text API, which has a daily quota per IP address. When it is spent, the page shows an error saying the limit is hit and resets at midnight UTC — so come back after midnight UTC. There is no account to create and no way to pay for more."
+    "a": "This generator runs on the free YATools AI, which has a daily quota per IP address. When it is spent, the page shows an error saying the limit is hit and resets at midnight UTC — so come back after midnight UTC. There is no account to create and no way to pay for more."
   },
   {
     "q": "How long can my topic be?",
@@ -177,14 +177,12 @@ const RELATED_SLUGS: string[] = [
 ];
 
 const CODE_EXAMPLE = `// Call the free AI text API from JavaScript
-const res = await fetch("https://text.pollinations.ai/", {
+const res = await fetch("/api/v1/ai", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    messages: [{ role: "user", content: "Hello! What can you do?" }],
-  }),
+  body: JSON.stringify({ prompt: "Hello! What can you do?" }),
 });
-const reply = await res.text(); // plain text, no key needed`;
+const reply = (await res.json()).data.text;`;
 
 export default function AiQuizGeneratorPage() {
   const related = RELATED_SLUGS
@@ -257,7 +255,7 @@ export default function AiQuizGeneratorPage() {
         </h2>
         <div className="card p-6 mt-6">
           <p className="text-sm" style={{ color: "var(--text2)", lineHeight: 1.8 }}>You name the topic — this free AI quiz generator writes the quiz. Pick multiple choice with four options, true/false, or a mix, set the difficulty to easy, medium, or hard, and get 5 or 10 questions with a full answer key in seconds, with no sign-up. The quiz plays right on the page: tap an answer, see instantly whether it is right, and get your score at the end. Teachers get a practice quiz for today’s lesson, students get a way to test themselves instead of re-reading, and trivia hosts get fresh questions on any theme.</p>
-          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>The questions are written by a free text-AI service (Pollinations), which keeps the tool free but comes with one real limit: the service has a daily quota per IP address, and when it is spent the generator stops until midnight UTC. Generate important quizzes earlier in the day rather than at the last minute. And one honest warning: AI can write a confident-sounding wrong answer, so verify the key before the quiz counts for anything.</p>
+          <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>The questions are written by a free YATools AI, which keeps the tool free but comes with one real limit: the service has a daily quota per IP address, and when it is spent the generator stops until midnight UTC. Generate important quizzes earlier in the day rather than at the last minute. And one honest warning: AI can write a confident-sounding wrong answer, so verify the key before the quiz counts for anything.</p>
           <p className="text-sm mt-4" style={{ color: "var(--text2)", lineHeight: 1.8 }}>When NOT to use this: if you need study notes, a summary, or an explanation of a topic rather than questions about it, a quiz is the wrong shape — use the <Link href="/tools/ai-writer">AI Writer</Link> to draft the notes first, then turn them into a quiz here. And if you want an open-ended chat about a subject, the <Link href="/tools/ai-chatbot">AI Chatbot</Link> is the better fit.</p>
         </div>
       </section>

@@ -36,7 +36,7 @@ export default function AiLogoGeneratorClient() {
     setStatus("loading");
     setError(null);
     try {
-      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=512&height=512&nologo=true`;
+      const url = `/api/v1/tti/image?prompt=${encodeURIComponent(prompt)}`;
       // The free image API allows 1 image every 45 seconds per IP (HTTP 402, FREE_LIMIT).
       // A 10s retry always lands inside the window and fails again — wait it out (46s),
       // then try once more before giving up.
