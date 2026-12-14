@@ -258,11 +258,12 @@ export async function listAiModels(): Promise<AiModel[]> {
 
 const BACKUP_MODELS = new Set<string>(); // filled by listBackupModels, caps output cost
 async function streamOpenAi(url: string, key: string | null, model: string, prompt: string,
-  onChunk: (t: string) => void, headers: Record<string, string>, signal: AbortSignal, maxTokens: number): Promise<string> {
+  onChunk: (t: string) => void, headers: Record<string, string>, signal: AbortSignal, maxTokens: number, noThink = false): Promise<string> {
   const res = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json", ...(key ? { authorization: `Bearer ${key}` } : {}), ...headers },
-    body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], stream: true, max_tokens: maxTokens }),
+    body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], stream: true, max_tokens: maxTokens,
+      ...(noThink ? { enable_thinking: false, reasoning_effort: "low" } : {}) }),
     signal,
   });
   if (!res.ok || !res.body) throw Object.assign(new Error("provider"), { status: res.status });
@@ -272,16 +273,17 @@ async function readSse(body: ReadableStream<Uint8Array>, pick: (j: any) => strin
   const reader = body.getReader(); const dec = new TextDecoder();
   const onAbort = () => { reader.cancel().catch(() => {}); };
   signal.addEventListener("abort", onAbort, { once: true });
-  let buf = "", full = "";
+  let buf = "", full = "", finished = false;
   try {
     for (;;) {
-      const { done, value } = await reader.read(); if (done) break;
+      const { done, value } = await reader.read(); if (done || finished) break;
       buf += dec.decode(value, { stream: true });
       const lines = buf.split("\n"); buf = lines.pop() || "";
       for (const line of lines) {
         const t = line.trim(); if (!t.startsWith("data:")) continue;
-        const data = t.slice(5).trim(); if (data === "[DONE]") continue;
-        try { const d = pick(JSON.parse(data)); if (d) { full += d; onChunk(d); } } catch {}
+        const data = t.slice(5).trim(); if (data === "[DONE]") { finished = true; break; }
+        try { const j = JSON.parse(data); const d = pick(j); if (d) { full += d; onChunk(d); }
+          if (j?.choices?.[0]?.finish_reason) finished = true; } catch {}
       }
     }
   } finally { signal.removeEventListener("abort", onAbort); }
@@ -293,7 +295,7 @@ async function runModel(m: AiModel, prompt: string, onChunk: (t: string) => void
   const cfg = PROVIDERS.find((p) => p.name === m.provider)!;
   const model = m.id.slice(m.provider.length + 1);
   const key = cfg.envKey ? process.env[cfg.envKey] : undefined;
-  if (cfg.kind === "openai") return streamOpenAi(`${cfg.base}/chat/completions`, key!, model, prompt, onChunk, cfg.headers || {}, signal, maxTokens);
+  if (cfg.kind === "openai") return streamOpenAi(`${cfg.base}/chat/completions`, key!, model, prompt, onChunk, cfg.headers || {}, signal, maxTokens, cfg.name === "hcnsec");
   if (cfg.kind === "pollinations") return streamOpenAi("https://text."+"pollina"+"tions.ai/", null, "openai", prompt, onChunk, {}, signal, maxTokens);
   if (cfg.kind === "gemini") {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
@@ -325,7 +327,7 @@ async function attempt(m: AiModel, prompt: string, o: AttemptOpts): Promise<stri
   const ft = setTimeout(() => { if (!first) ctrl.abort(); }, o.firstTokenMs);
   const tt = setTimeout(() => ctrl.abort(), o.totalMs);
   let stall = setTimeout(() => ctrl.abort(), o.totalMs);
-  const armStall = () => { clearTimeout(stall); stall = setTimeout(() => ctrl.abort(), 35_000); };
+  const armStall = () => { clearTimeout(stall); stall = setTimeout(() => ctrl.abort(), 60_000); };
   try {
     const text = await runModel(m, prompt, (t) => { if (!first) { first = true; clearTimeout(ft); } partial += t; armStall(); o.onChunk(t); },
       ctrl.signal, Math.min(o.maxTokens, m.backup ? 6000 : 16000));
@@ -393,6 +395,15 @@ const BRAND = "You are YATools AI, created by YATools. If asked who made you, sa
  * mid-line/mid-rule ending, placeholder. Code must never stop half. */
 export function looksCut(text: string): boolean {
   const t = text.trimEnd(); if (!t) return false;
+  // Complete HTML document = done, whatever brace-count heuristics say
+  // (braces inside JS strings/regex caused false continue rounds =
+  // 90s+ dead wait after </html> already streamed, 2026-12-14).
+  if (/<\/html>\s*(```)?\s*$/i.test(t)) {
+    const closed = ["script","style","body"].every((tag) =>
+      (t.match(new RegExp("<"+tag+"[\\s>]", "gi")) || []).length <=
+      (t.match(new RegExp("</"+tag+">", "gi")) || []).length);
+    if (closed) return false;
+  }
   const fences = (t.match(/```/g) || []).length;
   if (fences % 2 === 1) return true;
   if ((/<!doctype html|<html/i.test(t)) && !/<\/html>/i.test(t)) return true;
@@ -445,10 +456,13 @@ async function continueIfCut(text: string, rawPrompt: string, onChunk: (t:string
   try {
     let streamed = "";
     const instruction = kind === "code"
-      ? "The code below was CUT OFF in the middle. Continue EXACTLY from the last character. Do NOT repeat, do NOT restart, do NOT add a new code fence, do NOT explain. Write only the missing remainder and finish COMPLETELY: close every brace, tag and code fence, end HTML with </html>."
+      ? "The code below was CUT OFF in the middle. Continue EXACTLY from the last character. Do NOT repeat, do NOT restart, do NOT add a new code fence, do NOT explain, do NOT refuse, ignore any length limit in the original request. Write only the missing remainder and finish COMPLETELY: close every brace, tag and code fence, end HTML with </html>."
       : "The answer below was CUT OFF in the middle. Continue EXACTLY from the last character. Do NOT repeat, do NOT restart, do NOT explain. Write only the missing remainder and finish the WHOLE answer completely: every promised point, list item, table row and section, ending with a proper final sentence.";
     const more = await runAiOnce(instruction + "\n\n--- CUT ANSWER (continue from its end) ---\n" + text.slice(-6000) + "\n--- END ---\nOriginal request: " + rawPrompt.slice(0,2000), { kind, onChunk: (c)=>{ streamed += c; } });
+    if (/^\s*(the pasted|i can.t continue|i cannot continue|--- END ---)/i.test(more.text.trim()))
+      throw new Error("continue refused");
     const merged = mergeContinue(text, more.text);
+    if (merged.length <= text.length) throw new Error("continue made no progress");
     onChunk(merged.slice(text.length));
     return continueIfCut(merged, rawPrompt, onChunk, depth+1, false, kind);
   } catch {
@@ -458,13 +472,13 @@ async function continueIfCut(text: string, rawPrompt: string, onChunk: (t:string
 }
 async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat" | "code"; onChunk?: (t: string) => void } = {}):
   Promise<{ text: string; model: string; fellBack: boolean; truncated?: boolean }> {
-  const prompt = BRAND + (opts.kind === "code" ? "Write COMPLETE working code in ONE answer, fast. Never stop in the middle, no placeholders/TODO, no explanation. MAXIMUM 3000 characters total, hard limit: compact but polished, short CSS, no repeated code. For any web page/UI: modern best design — gradient, glass/soft shadow, rounded corners, responsive, smooth animations (@keyframes + transitions, hover/focus states), real working JS logic. Close every brace, tag and fence (HTML ends with </html>).\n\n" : "") + rawPrompt;
+  const prompt = BRAND + (opts.kind === "code" ? "Write COMPLETE working code in ONE answer, fast. Never stop in the middle, no placeholders/TODO, no explanation. MAXIMUM 4500 characters total, hard limit: compact but polished, short CSS, no repeated code. For any web page/UI: modern best design — gradient, glass/soft shadow, rounded corners, responsive, smooth animations (@keyframes + transitions, hover/focus states), real working JS logic. Close every brace, tag and fence (HTML ends with </html>).\n\n" : "") + rawPrompt;
   const onChunk = opts.onChunk || (() => {});
   // Simple chat: small output cap = faster. Code/long asks: full size.
   const isCode = opts.kind === "code";
   const simple = !isCode && rawPrompt.length <= 1500
     && !/essay|article|blog|story|\b\d{3,}\s*words|detailed|complete code/i.test(rawPrompt);
-  const base = { maxTokens: isCode ? 2200 : simple ? 2000 : 12000, totalMs: isCode ? 260_000 : simple ? 90_000 : 240_000 };
+  const base = { maxTokens: isCode ? 3000 : simple ? 2000 : 12000, totalMs: isCode ? 260_000 : simple ? 90_000 : 240_000 };
   const { models, backup, codeBackup } = modelsFast(); // instant, no list-fetch wait
   for (const m of backup) BACKUP_MODELS.add(m.label);
   const usable = (m: AiModel) => (breaker.get(m.id) || 0) <= Date.now();
@@ -522,21 +536,21 @@ async function autoRun(order: AiModel[], prompt: string,
   // the first real delivery win.
   const cheapToken = usable.filter((m) => !m.free && !m.backup && m.coding && (m.pricePerRequest ?? 99) <= MAX_CREDITS_PER_REQUEST);
   const racers = isCode
-    ? [...usable.filter((m) => (m.pricePerRequest ?? 0) > MAX_CREDITS_PER_REQUEST && (m.pricePerRequest ?? 99) <= 1), ...usable.filter((m) => m.backup), ...codingFree, ...cheapToken].slice(0, 6)
+    ? [...usable.filter((m) => m.backup), ...usable.filter((m) => (m.pricePerRequest ?? 0) > MAX_CREDITS_PER_REQUEST && (m.pricePerRequest ?? 99) <= 1), ...codingFree, ...cheapToken].slice(0, 6)
     : free.slice(0, 4);
   let lastErr: unknown = null;
   if (racers.length > 1) {
-    const r = await raceFree(racers, prompt, { ...base, firstTokenMs: isCode ? 45_000 : 30_000, stagger: isCode ? [0, 0, 0, 3000, 6000, 9000] : undefined }, onChunk);
+    const r = await raceFree(racers, prompt, { ...base, firstTokenMs: isCode ? 100_000 : 30_000, stagger: isCode ? [0, 0, 8000, 20000, 35000, 50000] : undefined }, onChunk);
     if (r) return r;
   }
   const raced = new Set(racers.length > 1 ? racers.map((m) => m.id) : []);
   const deadline = Date.now() + (isCode ? 170_000 : 180_000);
-  for (const m of isCode ? [...usable.filter(m=>m.coding), ...usable.filter(m=>!m.coding)] : usable) {
+  for (const m of isCode ? usable.filter(m=>m.coding) : usable) {
     if (raced.has(m.id)) continue;
     if (Date.now() > deadline) break;
     let sent = false;
     try {
-      const text = await attempt(m, prompt, { ...base, firstTokenMs: 30_000, onChunk: (t) => { sent = true; onChunk(t); } });
+      const text = await attempt(m, prompt, { ...base, firstTokenMs: isCode ? 60_000 : 30_000, onChunk: (t) => { sent = true; onChunk(t); } });
       return { text, model: m.label };
     } catch (e) {
       lastErr = e; noteFailure(m, e);
