@@ -84,7 +84,7 @@ export default function AiCodeGeneratorClient() {
   const [level, setLevel] = useState("Advanced");
   const [comments, setComments] = useState(true);
   const [status, setStatus] = useState<Status>("idle");
-  const [stage, setStage] = useState("");
+  const [stage, setStage] = useState(""); const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [resultLang, setResultLang] = useState("");
@@ -102,6 +102,7 @@ export default function AiCodeGeneratorClient() {
   const abortRef = useRef<AbortController | null>(null);
   const preRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => { if (status !== "streaming") return; setElapsed(0); const t0 = Date.now(); const iv = setInterval(() => setElapsed(Math.round((Date.now() - t0) / 1000)), 500); return () => clearInterval(iv); }, [status]);
   useEffect(() => { fetch("/api/v1/models").then((r) => r.json()).then((j) => setModels(j?.data?.models || [])).catch(() => {}); }, []);
   useEffect(() => { try { const r = localStorage.getItem("ya-codegen-history"); if (r) setHistory(JSON.parse(r).slice(0, 8)); } catch {} }, []);
   useEffect(() => { if (status === "streaming" && preRef.current) preRef.current.scrollTop = preRef.current.scrollHeight; }, [code, status]);
@@ -118,7 +119,8 @@ export default function AiCodeGeneratorClient() {
       level === "Beginner" ? `- Keep it simple and easy to read for a beginner.` : `- Write clean, professional, advanced-level code with good structure.`,
       comments ? `- Add short helpful comments, including one line at the top saying how to run/use it.` : `- Minimal comments only.`,
       `- Match ${lang} exactly — do not mix in another language.`,
-      `- Long tasks: write the full long code, do not shorten or skip parts.`,
+      `- Complete but compact (about 4000-7000 characters): finish fully, no endless verbosity.`,
+      /html|css|react/i.test(lang) ? `- Best modern design: gradient, glass/soft shadows, rounded corners, responsive layout, smooth animations (@keyframes, transitions, hover/focus states) and real working JavaScript logic — never plain/basic.` : `- Clean structure, real working logic, no dead code.`,
     ].join("\n");
   };
 
@@ -138,7 +140,7 @@ export default function AiCodeGeneratorClient() {
       }
     }
     if (!full.trim()) throw new Error("Server route empty");
-    return full;
+    return full; // partial code is kept, never thrown away/restarted
   };
 
   const run = async (mode: "generate" | "explain" | "improve" = "generate", taskOverride?: string, displayTask?: string) => {
@@ -160,7 +162,6 @@ export default function AiCodeGeneratorClient() {
       const attempts: [string, () => Promise<string>][] = [
         ["Connecting to AI…", () => serverOnce(prompt, ctrl.signal, apply)],
         ["Auto-switching model…", () => serverOnce(prompt, ctrl.signal, apply)],
-        ["Trying backup route…", () => serverOnce(prompt, ctrl.signal, apply)],
       ];
       for (const [label, attempt] of attempts) {
         if (ctrl.signal.aborted) throw new DOMException("Aborted", "AbortError");
@@ -249,7 +250,7 @@ export default function AiCodeGeneratorClient() {
         </div>
         <div className="flex flex-wrap gap-3 mt-5">
           <button className="btn btn-primary" style={{ flex: 1, minHeight: 48 }} onClick={() => run("generate")} disabled={busy}>
-            {busy ? stage || "Generating…" : `Generate ${language} code`}
+            {busy ? `${stage || "Generating…"} ${elapsed}s${code ? " · " + code.length + " chars" : ""}` : `Generate ${language} code`}
           </button>
           {busy && <button className="btn" style={{ minHeight: 48 }} onClick={() => abortRef.current?.abort()}>■ Stop</button>}
         </div>

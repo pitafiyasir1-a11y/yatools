@@ -317,14 +317,23 @@ async function attempt(m: AiModel, prompt: string, o: AttemptOpts): Promise<stri
   const onExt = () => ctrl.abort();
   o.signal?.addEventListener("abort", onExt, { once: true });
   if (o.signal?.aborted) ctrl.abort();
-  let first = false;
+  let first = false; let partial = "";
   const ft = setTimeout(() => { if (!first) ctrl.abort(); }, o.firstTokenMs);
   const tt = setTimeout(() => ctrl.abort(), o.totalMs);
+  let stall = setTimeout(() => ctrl.abort(), o.totalMs);
+  const armStall = () => { clearTimeout(stall); stall = setTimeout(() => ctrl.abort(), 30_000); };
   try {
-    return await runModel(m, prompt, (t) => { if (!first) { first = true; clearTimeout(ft); } o.onChunk(t); },
-      ctrl.signal, Math.min(o.maxTokens, m.backup ? 4000 : 16000));
+    const text = await runModel(m, prompt, (t) => { if (!first) { first = true; clearTimeout(ft); } partial += t; armStall(); o.onChunk(t); },
+      ctrl.signal, Math.min(o.maxTokens, m.backup ? 6000 : 16000));
+    // Aborted mid-stream (total/stall cap) = truncated, never "complete".
+    if (ctrl.signal.aborted) throw Object.assign(new Error("truncated"), { partial: text });
+    return text;
+  } catch (e) {
+    if (partial.trim().length > 200 && !(e as { partial?: string })?.partial)
+      throw Object.assign(e instanceof Error ? e : new Error("truncated"), { partial });
+    throw e;
   } finally {
-    clearTimeout(ft); clearTimeout(tt);
+    clearTimeout(ft); clearTimeout(tt); clearTimeout(stall);
     o.signal?.removeEventListener("abort", onExt);
   }
 }
@@ -337,26 +346,37 @@ function noteFailure(m: AiModel, e: unknown) {
  * Returns null if every racer fails before a first token. */
 async function raceFree(candidates: AiModel[], prompt: string,
   base: Omit<AttemptOpts, "signal" | "onChunk">, onChunk: (t: string) => void):
-  Promise<{ text: string; model: string } | null> {
+  Promise<{ text: string; model: string; truncated?: boolean } | null> {
   if (!candidates.length) return null;
   const ctrls = candidates.map(() => new AbortController());
   let winner = -1;
   const pending = new Map<number, Promise<{ i: number; text?: string; error?: unknown }>>();
+  // Hedged launch (2026-12-14): first 2 now, next every 4s while no first
+  // token — a slow free model never blocks the fast backup behind it.
   candidates.forEach((m, i) => {
-    pending.set(i, attempt(m, prompt, { ...base, signal: ctrls[i].signal, onChunk: (t) => {
-      if (winner === i) { onChunk(t); return; }
-      if (winner !== -1) return;
-      winner = i;
-      ctrls.forEach((c, j) => { if (j !== i) c.abort(); });
-      onChunk(t);
-    } }).then((text) => ({ i, text })).catch((error) => ({ i, error })));
+    const delay = i < 2 ? 0 : (i - 1) * 4000;
+    pending.set(i, (async () => {
+      if (delay) await new Promise((r) => setTimeout(r, delay));
+      if (winner !== -1) throw new Error("superseded");
+      return attempt(m, prompt, { ...base, signal: ctrls[i].signal, onChunk: (t) => {
+        if (winner === i) { onChunk(t); return; }
+        if (winner !== -1) return;
+        winner = i;
+        ctrls.forEach((c, j) => { if (j !== i) c.abort(); });
+        onChunk(t);
+      } });
+    })().then((text) => ({ i, text })).catch((error) => ({ i, error })));
   });
   while (pending.size) {
     const r = await Promise.race(pending.values());
     pending.delete(r.i);
     if (r.text !== undefined && r.i === winner) return { text: r.text, model: candidates[r.i].label };
     if (r.error !== undefined) {
-      if (r.i === winner) throw r.error; // already streamed: cannot restart clean
+      if (r.i === winner) {
+        const partial = (r.error as { partial?: string })?.partial;
+        if (partial && partial.trim().length > 200) return { text: partial, model: candidates[r.i].label, truncated: true };
+        throw r.error;
+      }
       noteFailure(candidates[r.i], r.error);
     }
   }
@@ -372,6 +392,11 @@ export function looksCut(text: string): boolean {
   const fences = (t.match(/```/g) || []).length;
   if (fences % 2 === 1) return true;
   if ((/<!doctype html|<html/i.test(t)) && !/<\/html>/i.test(t)) return true;
+  for (const tag of ["script", "style", "body"]) {
+    const open = (t.match(new RegExp("<" + tag + "[\\s>]", "gi")) || []).length;
+    const close = (t.match(new RegExp("</" + tag + ">", "gi")) || []).length;
+    if (open > close) return true;
+  }
   if (/\b(TODO|\.\.\.\s*rest|rest of (the )?code|continue(d)? (below|here))\b/i.test(t.slice(-400))) return true;
   const code = t.includes("```") ? t.split("```").filter((_,i)=>i%2===1).join("\n") : t;
   const codey = /[{}();=<>]|function|class |def |<div|<script|\.control/.test(code);
@@ -394,11 +419,11 @@ function mergeContinue(text: string, more: string): string {
   return text + m;
 }
 /** Auto-continue loop until complete (max 6 rounds). */
-async function continueIfCut(text: string, rawPrompt: string, onChunk: (t:string)=>void, depth=0): Promise<string> {
-  if (!looksCut(text) || depth >= 6) return text;
+async function continueIfCut(text: string, rawPrompt: string, onChunk: (t:string)=>void, depth=0, force=false): Promise<string> {
+  if ((!force && !looksCut(text)) || depth >= 6) return text;
   try {
     let streamed = "";
-    const more = await runAiOnce("The code below was CUT OFF in the middle. Continue EXACTLY from the last character. Do NOT repeat, do NOT restart, do NOT add a new code fence, do NOT explain. Write only the missing remainder and finish COMPLETELY: close every brace, tag and code fence, end HTML with </html>.\n\n--- CUT CODE (continue from its end) ---\n" + text.slice(-14000) + "\n--- END ---\nOriginal request: " + rawPrompt.slice(0,2000), { kind: "code", onChunk: (c)=>{ streamed += c; } });
+    const more = await runAiOnce("The code below was CUT OFF in the middle. Continue EXACTLY from the last character. Do NOT repeat, do NOT restart, do NOT add a new code fence, do NOT explain. Write only the missing remainder and finish COMPLETELY: close every brace, tag and code fence, end HTML with </html>.\n\n--- CUT CODE (continue from its end) ---\n" + text.slice(-6000) + "\n--- END ---\nOriginal request: " + rawPrompt.slice(0,2000), { kind: "code", onChunk: (c)=>{ streamed += c; } });
     const merged = mergeContinue(text, more.text);
     onChunk(merged.slice(text.length));
     return continueIfCut(merged, rawPrompt, onChunk, depth+1);
@@ -408,14 +433,14 @@ async function continueIfCut(text: string, rawPrompt: string, onChunk: (t:string
   }
 }
 async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat" | "code"; onChunk?: (t: string) => void } = {}):
-  Promise<{ text: string; model: string; fellBack: boolean }> {
-  const prompt = BRAND + (opts.kind === "code" ? "Write COMPLETE working code in ONE answer. Never stop in the middle, never use placeholders or TODO. Keep code compact (aim under 6000 characters) while complete, playable and advanced; no long explanations, code first, and close every brace, tag and code fence (HTML ends with </html>).\n\n" : "") + rawPrompt;
+  Promise<{ text: string; model: string; fellBack: boolean; truncated?: boolean }> {
+  const prompt = BRAND + (opts.kind === "code" ? "Write COMPLETE working code in ONE answer, fast. Never stop in the middle, no placeholders/TODO, no explanation. Aim 4000-7000 characters: compact but polished. For any web page/UI: modern best design — gradient, glass/soft shadow, rounded corners, responsive, smooth animations (@keyframes + transitions, hover/focus states), real working JS logic. Close every brace, tag and fence (HTML ends with </html>).\n\n" : "") + rawPrompt;
   const onChunk = opts.onChunk || (() => {});
   // Simple chat: small output cap = faster. Code/long asks: full size.
   const isCode = opts.kind === "code";
   const simple = !isCode && rawPrompt.length <= 1500
     && !/essay|article|blog|story|\b\d{3,}\s*words|detailed|complete code/i.test(rawPrompt);
-  const base = { maxTokens: isCode ? 8000 : simple ? 1000 : 12000, totalMs: isCode ? 90_000 : simple ? 60_000 : 240_000 };
+  const base = { maxTokens: isCode ? 6000 : simple ? 1000 : 12000, totalMs: isCode ? 90_000 : simple ? 60_000 : 240_000 };
   const { models, backup } = modelsFast(); // instant, no list-fetch wait
   for (const m of backup) BACKUP_MODELS.add(m.label);
   const usable = (m: AiModel) => (breaker.get(m.id) || 0) <= Date.now();
@@ -432,6 +457,8 @@ async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat
         return { text, model: selected.label, fellBack: false };
       } catch (e) {
         noteFailure(selected, e);
+        const partial = (e as { partial?: string })?.partial;
+        if (partial && partial.trim().length > 200) return { text: partial, model: selected.label, fellBack: false, truncated: true };
         if (sent) throw e;
         if (tries === 0 && Date.now() - t0 < 20_000) { await new Promise((r) => setTimeout(r, 300)); continue; }
         break;
@@ -445,7 +472,7 @@ async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat
   return { ...r, fellBack: !!opts.model && opts.model !== "auto" };
 }
 /** Retry rounds with backoff: user never stuck on one busy round. */
-async function autoRetry(order: AiModel[], prompt: string, base: { maxTokens: number; totalMs: number }, isCode: boolean, onChunk: (t: string) => void): Promise<{ text: string; model: string }> {
+async function autoRetry(order: AiModel[], prompt: string, base: { maxTokens: number; totalMs: number }, isCode: boolean, onChunk: (t: string) => void): Promise<{ text: string; model: string; truncated?: boolean }> {
   let sent = false; const wrap = (t: string) => { sent = true; onChunk(t); };
   let err: unknown = null;
   for (let round = 0; round < (isCode ? 2 : 3); round++) {
@@ -458,15 +485,19 @@ async function autoRetry(order: AiModel[], prompt: string, base: { maxTokens: nu
  * one by one, 10s first-token cap, no same-model retry. */
 async function autoRun(order: AiModel[], prompt: string,
   base: { maxTokens: number; totalMs: number }, isCode: boolean, onChunk: (t: string) => void):
-  Promise<{ text: string; model: string }> {
+  Promise<{ text: string; model: string; truncated?: boolean }> {
   let usable = order.filter((m) => (breaker.get(m.id) || 0) <= Date.now());
   if (!usable.length) usable = order; // never exclude all: last-resort pass
   const free = usable.filter((m) => m.free);
   const codingFree = free.filter((m) => m.coding);
-  const racers = free.slice(0, 4);
+  // Code: only coding models race (non-coding must never win); hidden
+  // token backup hedges in after 8s if free models give no first token.
+  const racers = isCode
+    ? [...codingFree, ...usable.filter((m) => m.backup)].slice(0, 5)
+    : free.slice(0, 4);
   let lastErr: unknown = null;
   if (racers.length > 1) {
-    const r = await raceFree(racers, prompt, { ...base, firstTokenMs: 12_000 }, onChunk);
+    const r = await raceFree(racers, prompt, { ...base, firstTokenMs: 25_000 }, onChunk);
     if (r) return r;
   }
   const raced = new Set(racers.length > 1 ? racers.map((m) => m.id) : []);
@@ -476,10 +507,12 @@ async function autoRun(order: AiModel[], prompt: string,
     if (Date.now() > deadline) break;
     let sent = false;
     try {
-      const text = await attempt(m, prompt, { ...base, firstTokenMs: 12_000, onChunk: (t) => { sent = true; onChunk(t); } });
+      const text = await attempt(m, prompt, { ...base, firstTokenMs: 20_000, onChunk: (t) => { sent = true; onChunk(t); } });
       return { text, model: m.label };
     } catch (e) {
       lastErr = e; noteFailure(m, e);
+      const partial = (e as { partial?: string })?.partial;
+      if (partial && partial.trim().length > 200) return { text: partial, model: m.label, truncated: true };
       if (sent) throw e;
     }
   }
@@ -513,9 +546,9 @@ export async function runVision(image: string, prompt: string): Promise<string> 
 }
 
 export async function runAi(rawPrompt: string, opts: { model?: string; kind?: "chat" | "code"; onChunk?: (t: string) => void } = {}):
-  Promise<{ text: string; model: string; fellBack: boolean }> {
+  Promise<{ text: string; model: string; fellBack: boolean; truncated?: boolean }> {
   const r = await runAiOnce(rawPrompt, opts);
-  let text = await continueIfCut(r.text, rawPrompt, opts.onChunk || (()=>{}));
+  let text = await continueIfCut(r.text, rawPrompt, opts.onChunk || (()=>{}), 0, !!r.truncated);
   // HTML complete but fence left open: close fence ourselves (not truncation)
   if ((text.match(/```/g)||[]).length % 2 === 1 && /<\/html>/i.test(text)) { text += "\n```"; (opts.onChunk||(()=>{}))("\n```"); }
   return { ...r, text };
