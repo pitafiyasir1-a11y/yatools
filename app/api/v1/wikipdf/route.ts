@@ -93,7 +93,7 @@ export async function GET(req: Request): Promise<Response> {
               // (found live 2026-11-14 — the no-UA fetch failed on Vercel
               // while a browser-UA curl worked).
               "user-agent":
-                "YATools/1.0 (https://yatools-tan.vercel.app; contact yasirabbas@relianceengineering.com.pk)",
+                "YATools/1.0 (https://yatools.dpdns.org; contact yasirabbas@relianceengineering.com.pk)",
             },
             signal: AbortSignal.timeout(TIMEOUTS.wikipdf),
           },

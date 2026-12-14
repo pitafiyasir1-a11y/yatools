@@ -17,7 +17,7 @@ export default function RegexTesterClient() {
   const [pattern, setPattern] = useState("\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b");
   const [flags, setFlags] = useState<string[]>(["g"]);
   const [testStr, setTestStr] = useState(
-    "Contact us at hello@example.com or support@yatools-tan.vercel.app — not at not-an-email@."
+    "Contact us at hello@example.com or support@yatools.dpdns.org — not at not-an-email@."
   );
 
   const toggleFlag = (k: string) =>
