@@ -56,12 +56,12 @@ export default function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      aria-label={mounted && theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-      title={mounted && theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+      title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
       className="btn btn-sm btn-icon"
       style={{ color: "var(--text2)" }}
     >
-      {mounted && theme === "dark" ? <SunIcon /> : <MoonIcon />}
+      {theme === "dark" ? <SunIcon /> : <MoonIcon />}
     </button>
   );
 }

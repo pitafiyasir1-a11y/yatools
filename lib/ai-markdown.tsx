@@ -12,9 +12,11 @@ function renderInline(text: string) {
 
 export function CodeBlock({ code, lang, ext, autoRun, hideCode }: { code: string; lang: string; ext: string; autoRun?: boolean; hideCode?: boolean }) {
   const [run, setRun] = useState(false); const [runKey,setRunKey]=useState(0); const [out, setOut] = useState("");
-  lang = lang.toLowerCase().trim().replace("html/css","html").replace("c++","cpp").replace("c#","csharp").replace("js","javascript").replace("ts","typescript").replace("py","python");
-  const runnable = ["html","javascript","js","typescript","ts","css","python","py","sql","lua"].includes(lang.toLowerCase());
-  const srcDoc = lang.toLowerCase()==="html" ? code : lang.toLowerCase()==="css" ? `<style>${code}</style><p>CSS preview</p>` : `<body style="font-family:monospace;white-space:pre-wrap;padding:12px"><script>const _log=console.log;console.log=(...a)=>{document.body.textContent+=a.join(" ")+"\\n";_log(...a)};try{${code.replace(/<\/script>/g,"<\\/script>")}}catch(e){document.body.textContent+="Error: "+e.message}<\/script></body>`;
+  const _lm: Record<string,string> = {"html/css":"html",js:"javascript",ts:"typescript",py:"python","c++":"cpp","c#":"csharp",sh:"bash",shell:"bash",rb:"ruby",rs:"rust",kt:"kotlin",jsx:"react",tsx:"react"};
+  const _ll = lang.toLowerCase().trim(); lang = _lm[_ll] || _ll;
+  const runnable = ["html","javascript","typescript","css","python","sql","lua"].includes(lang);
+  const _js = code.replace(/^#!.*\n/, "").replace(/<\/script>/g, "<\\/script>");
+  const srcDoc = lang==="html" ? code : lang==="css" ? `<style>${code}</style><p>CSS preview</p>` : `<body style="font-family:monospace;padding:12px"><pre id="out" style="white-space:pre-wrap;margin:0"></pre><script>const _o=document.getElementById("out");const _w=s=>{_o.textContent+=s};console.log=(...a)=>_w(a.join(" ")+"\\n");console.error=console.log;console.warn=console.log;var process={argv:["node","code.js"],env:{},exit:c=>{throw new Error("process.exit("+(c||0)+")")},stdout:{write:s=>_w(String(s))},stderr:{write:s=>_w(String(s))}};var module={exports:{}};var exports=module.exports;var __dirname="/";var __filename="/code.js";try{${_js}}catch(e){_w("Error: "+e.message+"\\n")}<\/script></body>`;
   async function runPython() {
     setRun(true); setOut("Loading Python…");
     try {
