@@ -94,6 +94,61 @@ async function saveFile(
   }
 }
 
+
+/** YouTube direct-from-browser fallback: server IPs are blocked by the
+ * public instance, the visitor's own browser is not (CORS open). */
+async function viaBrowserYouTube(target: string): Promise<{ media: MediaResult; message: string } | null> {
+  let id: string | null = null;
+  try {
+    const u = new URL(target);
+    const host = u.hostname.toLowerCase().replace(/^(www\.|m\.)/, "");
+    if (host === "youtu.be") id = u.pathname.slice(1);
+    else if (host === "youtube.com" || host === "music.youtube.com") {
+      id = u.searchParams.get("v") || (/^\/(shorts|live|embed|v)\/([\w-]{11})/.exec(u.pathname)?.[2] ?? null);
+    }
+  } catch { return null; }
+  if (!id || !/^[\w-]{11}$/.test(id)) return null;
+  const bases = ["https://yt.chocolatemoo53.com"];
+  try {
+    const r = await fetch("https://api.invidious.io/instances.json");
+    const j = (await r.json()) as [string, Record<string, unknown>][];
+    for (const [, i] of j) if (i.api === true && i.cors === true && typeof i.uri === "string" && !bases.includes(String(i.uri).replace(/\/$/, ""))) bases.push(String(i.uri).replace(/\/$/, ""));
+  } catch { /* known base only */ }
+  for (const base of bases.slice(0, 4)) {
+    try {
+      const res = await fetch(`${base}/api/v1/videos/${id}`);
+      if (!res.ok) continue;
+      const j = (await res.json()) as Record<string, any>;
+      const qualities: QualityOption[] = []; const seen = new Set<string>();
+      for (const f of (j.formatStreams || [])) {
+        const q = f.qualityLabel || f.quality;
+        if (q && f.url && !seen.has(q)) { seen.add(q); qualities.push({ quality: `${q} (video + sound)`, url: f.url }); }
+      }
+      const vids = (j.adaptiveFormats || []).filter((f: any) => String(f.type || "").startsWith("video/") && f.url)
+        .sort((a: any, b: any) => (b.height || 0) - (a.height || 0));
+      for (const f of vids) {
+        const q = f.qualityLabel || (f.height ? `${f.height}p` : null);
+        if (q && !seen.has(q)) { seen.add(q); qualities.push({ quality: `${q} (video only — no sound)`, url: f.url }); }
+      }
+      const audios = (j.adaptiveFormats || []).filter((f: any) => String(f.type || "").startsWith("audio/") && f.url)
+        .sort((a: any, b: any) => (b.bitrate || 0) - (a.bitrate || 0));
+      if (!qualities.length && !audios.length) continue;
+      const secs = Number(j.lengthSeconds) || 0;
+      return {
+        message: "Video qualities are video-only (no sound) — download the audio separately below. Qualities marked video + sound include audio.",
+        media: {
+          title: j.title || null, author: j.author || null,
+          thumbnail: j.videoThumbnails?.[0]?.url || null,
+          duration: secs ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}` : null,
+          platform: "YouTube", videoUrl: qualities[0]?.url || null,
+          audioUrl: audios[0]?.url || null, coverImage: null, musicUrl: null, qualities,
+        },
+      };
+    } catch { /* next instance */ }
+  }
+  return null;
+}
+
 export default function UniversalDownloaderClient() {
   const [url, setUrl] = useState("");
   const [working, setWorking] = useState(false);
@@ -123,6 +178,11 @@ export default function UniversalDownloaderClient() {
     setSelectedQuality(0);
     // Client-side retry: the API already retries upstream 3x, but if our own
     // request fails (network blip), try once more automatically.
+    const direct = await viaBrowserYouTube(target);
+    if (direct) {
+      setMedia(direct.media); setMessage(direct.message);
+      setRetrying(false); setWorking(false); return;
+    }
     const maxAttempts = 2;
     let lastErr: Error | null = null;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {

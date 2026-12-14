@@ -236,11 +236,15 @@ function refreshInBackground() {
     if (models.length) liveCache = { at: Date.now(), models, backup };
   })().catch(() => {}).finally(() => { refreshing = null; });
 }
-function modelsFast(): { models: AiModel[]; backup: AiModel[] } {
+function codeBackupOf(all: AiModel[]): AiModel[] {
+  // Yasir 2026-12-14: faster ~0.9cr backup for CODE ONLY (exception to 0.6 cap).
+  return all.filter((m) => m.coding && !m.backup && !m.tokenPrice && (m.pricePerRequest ?? 99) > MAX_CREDITS_PER_REQUEST && (m.pricePerRequest ?? 99) <= 1);
+}
+function modelsFast(): { models: AiModel[]; backup: AiModel[]; codeBackup: AiModel[] } {
   refreshInBackground();
-  if (liveCache && Date.now() - liveCache.at < 4 * CACHE_MS) return liveCache;
   const known = knownModels();
-  return { models: sortSelectable(known), backup: sortBackup(known) };
+  if (liveCache && Date.now() - liveCache.at < 4 * CACHE_MS) return { ...liveCache, codeBackup: codeBackupOf(known) };
+  return { models: sortSelectable(known), backup: sortBackup(known), codeBackup: codeBackupOf(known) };
 }
 /** Hidden token-priced backup models (cascade only, never shown). */
 export async function listBackupModels(): Promise<AiModel[]> {
@@ -420,11 +424,20 @@ export function looksCut(text: string): boolean {
 }
 function mergeContinue(text: string, more: string): string {
   let m = more.replace(/^\s*```[a-zA-Z]*\n/, "");
-  // strip repeated overlap tail/head (up to 800 chars)
-  for (let n = Math.min(800, text.length, m.length); n > 40; n--) {
+  for (let n = Math.min(2000, text.length, m.length); n > 20; n--) {
     if (text.endsWith(m.slice(0, n))) { m = m.slice(n); break; }
   }
-  return text + m;
+  // continue model sometimes repeats a chunk from earlier in text: drop it
+  const head = m.slice(0, 120).trim();
+  if (head.length > 40 && text.includes(head)) {
+    const idx = text.indexOf(head);
+    const repeated = text.slice(idx);
+    if (m.startsWith(repeated.slice(0, Math.min(repeated.length, m.length)))) m = m.slice(Math.min(repeated.length, m.length));
+  }
+  let merged = text + m;
+  const firstClose = merged.toLowerCase().indexOf("</html>");
+  if (firstClose >= 0) merged = merged.slice(0, firstClose + 7);
+  return merged;
 }
 /** Auto-continue loop until complete (max 6 rounds). */
 async function continueIfCut(text: string, rawPrompt: string, onChunk: (t:string)=>void, depth=0, force=false, kind: "chat"|"code" = "code"): Promise<string> {
@@ -445,14 +458,14 @@ async function continueIfCut(text: string, rawPrompt: string, onChunk: (t:string
 }
 async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat" | "code"; onChunk?: (t: string) => void } = {}):
   Promise<{ text: string; model: string; fellBack: boolean; truncated?: boolean }> {
-  const prompt = BRAND + (opts.kind === "code" ? "Write COMPLETE working code in ONE answer, fast. Never stop in the middle, no placeholders/TODO, no explanation. Aim 2200-3800 characters: compact but polished. For any web page/UI: modern best design — gradient, glass/soft shadow, rounded corners, responsive, smooth animations (@keyframes + transitions, hover/focus states), real working JS logic. Close every brace, tag and fence (HTML ends with </html>).\n\n" : "") + rawPrompt;
+  const prompt = BRAND + (opts.kind === "code" ? "Write COMPLETE working code in ONE answer, fast. Never stop in the middle, no placeholders/TODO, no explanation. MAXIMUM 3000 characters total, hard limit: compact but polished, short CSS, no repeated code. For any web page/UI: modern best design — gradient, glass/soft shadow, rounded corners, responsive, smooth animations (@keyframes + transitions, hover/focus states), real working JS logic. Close every brace, tag and fence (HTML ends with </html>).\n\n" : "") + rawPrompt;
   const onChunk = opts.onChunk || (() => {});
   // Simple chat: small output cap = faster. Code/long asks: full size.
   const isCode = opts.kind === "code";
   const simple = !isCode && rawPrompt.length <= 1500
     && !/essay|article|blog|story|\b\d{3,}\s*words|detailed|complete code/i.test(rawPrompt);
-  const base = { maxTokens: isCode ? 3200 : simple ? 2000 : 12000, totalMs: isCode ? 100_000 : simple ? 90_000 : 240_000 };
-  const { models, backup } = modelsFast(); // instant, no list-fetch wait
+  const base = { maxTokens: isCode ? 2200 : simple ? 2000 : 12000, totalMs: isCode ? 100_000 : simple ? 90_000 : 240_000 };
+  const { models, backup, codeBackup } = modelsFast(); // instant, no list-fetch wait
   for (const m of backup) BACKUP_MODELS.add(m.label);
   const usable = (m: AiModel) => (breaker.get(m.id) || 0) <= Date.now();
   const selected = opts.model && opts.model !== "auto"
@@ -479,7 +492,7 @@ async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat
     const r = await autoRetry(rest, prompt, base, isCode, onChunk);
     return { ...r, fellBack: true };
   }
-  const r = await autoRetry([...models, ...backup], prompt, base, isCode, onChunk);
+  const r = await autoRetry(isCode ? [...codeBackup, ...models, ...backup] : [...models, ...backup], prompt, base, isCode, onChunk);
   return { ...r, fellBack: !!opts.model && opts.model !== "auto" };
 }
 /** Retry rounds with backoff: user never stuck on one busy round. */
@@ -509,7 +522,7 @@ async function autoRun(order: AiModel[], prompt: string,
   // the first real delivery win.
   const cheapToken = usable.filter((m) => !m.free && !m.backup && m.coding && (m.pricePerRequest ?? 99) <= MAX_CREDITS_PER_REQUEST);
   const racers = isCode
-    ? [...usable.filter((m) => m.backup), ...codingFree, ...cheapToken].slice(0, 6)
+    ? [...usable.filter((m) => (m.pricePerRequest ?? 0) > MAX_CREDITS_PER_REQUEST && (m.pricePerRequest ?? 99) <= 1), ...usable.filter((m) => m.backup), ...codingFree, ...cheapToken].slice(0, 6)
     : free.slice(0, 4);
   let lastErr: unknown = null;
   if (racers.length > 1) {
