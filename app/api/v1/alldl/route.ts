@@ -119,6 +119,83 @@ function adaptAlldl(payload: unknown): DownloadResult {
   return out;
 }
 
+
+/** YouTube fallback (verified 2026-12-14): public Invidious instances
+ * with api:true from the official registry. Adaptive formats are
+ * separate tracks, so video qualities are labelled video-only and
+ * audio is a separate download — never presented as muxed. */
+function youtubeId(u: URL): string | null {
+  const host = u.hostname.toLowerCase().replace(/^(www\.|m\.)/, "");
+  if (host === "youtu.be") return /^[\w-]{11}$/.test(u.pathname.slice(1)) ? u.pathname.slice(1) : null;
+  if (host !== "youtube.com" && host !== "music.youtube.com") return null;
+  const v = u.searchParams.get("v");
+  if (v && /^[\w-]{11}$/.test(v)) return v;
+  const m = /^\/(shorts|live|embed|v)\/([\w-]{11})/.exec(u.pathname);
+  return m ? m[2] : null;
+}
+let invCache: { at: number; bases: string[] } | null = null;
+async function invidiousBases(): Promise<string[]> {
+  const known = ["https://yt.chocolatemoo53.com"];
+  if (invCache && Date.now() - invCache.at < 3600_000) return invCache.bases;
+  try {
+    const res = await fetch("https://api.invidious.io/instances.json", { signal: AbortSignal.timeout(8000) });
+    const j = (await res.json()) as [string, Record<string, unknown>][];
+    const bases = j.filter(([, i]) => i.api === true && i.cors === true && i.type === "https" && typeof i.uri === "string")
+      .map(([, i]) => String(i.uri).replace(/\/$/, ""));
+    const all = [...new Set([...known, ...bases])].slice(0, 5);
+    invCache = { at: Date.now(), bases: all };
+    return all;
+  } catch { return known; }
+}
+async function viaInvidious(id: string): Promise<DownloadResult | null> {
+  for (const base of await invidiousBases()) {
+    try {
+      const res = await fetch(`${base}/api/v1/videos/${id}`, {
+        headers: { accept: "application/json", "user-agent": "Mozilla/5.0" },
+        signal: AbortSignal.timeout(20_000),
+      });
+      if (!res.ok) continue;
+      const j = (await res.json()) as Record<string, any>;
+      const adaptive: any[] = Array.isArray(j.adaptiveFormats) ? j.adaptiveFormats : [];
+      const muxed: any[] = Array.isArray(j.formatStreams) ? j.formatStreams : [];
+      const qualities: QualityOption[] = [];
+      const seen = new Set<string>();
+      for (const f of muxed) {
+        const q = nonEmptyString(f.qualityLabel) ?? nonEmptyString(f.quality);
+        const url = nonEmptyHttpUrl(f.url);
+        if (q && url && !seen.has(q)) { seen.add(q); qualities.push({ quality: `${q} (video + sound)`, url }); }
+      }
+      const vids = adaptive.filter((f) => String(f.type || "").startsWith("video/") && nonEmptyHttpUrl(f.url))
+        .sort((a, b) => (Number(b.height) || 0) - (Number(a.height) || 0));
+      for (const f of vids) {
+        const q = nonEmptyString(f.qualityLabel) ?? (f.height ? `${f.height}p` : null);
+        if (q && !seen.has(q)) { seen.add(q); qualities.push({ quality: `${q} (video only — no sound)`, url: f.url }); }
+      }
+      const audios = adaptive.filter((f) => String(f.type || "").startsWith("audio/") && nonEmptyHttpUrl(f.url))
+        .sort((a, b) => (String(b.type).includes("audio/mp4") ? 1 : 0) - (String(a.type).includes("audio/mp4") ? 1 : 0)
+          || (Number(b.bitrate) || 0) - (Number(a.bitrate) || 0));
+      if (!qualities.length && !audios.length) continue;
+      const secs = Number(j.lengthSeconds) || 0;
+      const thumbs: any[] = Array.isArray(j.videoThumbnails) ? j.videoThumbnails : [];
+      return {
+        success: true,
+        message: "Video qualities are video-only (no sound) — download the audio separately below. Qualities marked video + sound include audio.",
+        supportedPlatforms: [],
+        media: {
+          title: nonEmptyString(j.title), author: nonEmptyString(j.author),
+          thumbnail: nonEmptyHttpUrl(thumbs[0]?.url),
+          duration: secs ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}` : null,
+          platform: "YouTube",
+          videoUrl: qualities[0]?.url ?? null,
+          audioUrl: audios[0]?.url ?? null,
+          coverImage: null, musicUrl: null, qualities,
+        },
+      };
+    } catch { /* next instance */ }
+  }
+  return null;
+}
+
 export async function GET(req: Request): Promise<Response> {
   const { allowed, retryAfterSec } = checkRateLimit("alldl", RATE_LIMIT, req);
   if (!allowed) return rateLimited("alldl", retryAfterSec ?? 86_400);
@@ -144,6 +221,11 @@ export async function GET(req: Request): Promise<Response> {
     );
   }
 
+  const ytId = youtubeId(target);
+  if (ytId) {
+    const inv = await viaInvidious(ytId);
+    if (inv) return okJson(inv, "yatools", true);
+  }
   try {
     // Retry the upstream up to 3 times with backoff — the service is
     // intermittently flaky and a second attempt often succeeds. Attempts 1–2

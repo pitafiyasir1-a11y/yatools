@@ -67,6 +67,41 @@ function asYouTubeUrl(v: unknown): string | null {
   return u.toString().slice(0, 500);
 }
 
+
+/** Env-gated Whisper upload path (key set separately in Vercel env,
+ * never in repo/site, provider name never shown). Returns null when
+ * no key or on failure, so the existing upstream path still runs. */
+async function viaWhisper(audioDataUrl: string, filename: string, language?: string, translate?: string, timestamps?: string): Promise<{ text: string; language?: string; srt?: string } | null> {
+  const key = process.env.GROQ_API_KEY;
+  if (!key) return null;
+  try {
+    const m = /^data:([^;]+);base64,(.+)$/.exec(audioDataUrl);
+    if (!m) return null;
+    const buf = Buffer.from(m[2], "base64");
+    if (!buf.length || buf.length > 25 * 1024 * 1024) return null;
+    const form = new FormData();
+    form.append("file", new Blob([buf], { type: m[1] }), filename || "audio.mp3");
+    form.append("model", "whisper-large-v3-turbo");
+    form.append("response_format", timestamps === "1" ? "verbose_json" : "json");
+    if (language && translate !== "1") form.append("language", language.slice(0, 10));
+    const endpoint = translate === "1" ? "translations" : "transcriptions";
+    const res = await fetch(`https://api.groq.com/openai/v1/audio/${endpoint}`, {
+      method: "POST", headers: { authorization: `Bearer ${key}` }, body: form,
+      signal: AbortSignal.timeout(120_000),
+    });
+    if (!res.ok) return null;
+    const j = (await res.json()) as { text?: string; language?: string; segments?: { start: number; end: number; text: string }[] };
+    if (typeof j.text !== "string" || !j.text.trim()) return null;
+    let srt: string | undefined;
+    if (Array.isArray(j.segments) && j.segments.length) {
+      const ts = (sec: number) => { const h = Math.floor(sec/3600), mi = Math.floor(sec%3600/60), se = Math.floor(sec%60), ms = Math.floor((sec%1)*1000);
+        return `${String(h).padStart(2,"0")}:${String(mi).padStart(2,"0")}:${String(se).padStart(2,"0")},${String(ms).padStart(3,"0")}`; };
+      srt = j.segments.map((g, i) => `${i+1}\n${ts(g.start)} --> ${ts(g.end)}\n${g.text.trim()}\n`).join("\n");
+    }
+    return { text: j.text, language: j.language, srt };
+  } catch { return null; }
+}
+
 export async function POST(req: Request): Promise<Response> {
   const { allowed, retryAfterSec } = checkRateLimit("transcribe", RATE_LIMIT, req);
   if (!allowed) return rateLimited("transcribe", retryAfterSec ?? 86_400);
@@ -126,6 +161,11 @@ export async function POST(req: Request): Promise<Response> {
     if (optTimestamps !== undefined) fwd.timestamps = optTimestamps;
   }
 
+  if (!ytUrl && typeof audio === "string") {
+    const w = await viaWhisper(audio, asOptionalString(filename) || "audio.mp3",
+      asOptionalString(language), optTranslate, asFlag(timestamps));
+    if (w) return okJson({ text: w.text, language: w.language, model: "turbo", srt: w.srt }, "yatools", true);
+  }
   // freeapi.pro first, ahm7 fallback (fetchUpstream order flipped 2026-11-18:
   // ahm7 moved to freeapi.pro; its transcribe endpoint returns empty/non-JSON.
   // freeapi.pro YouTube mode VERIFIED working 2026-11-18, real transcript.)
