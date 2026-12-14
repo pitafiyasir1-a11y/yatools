@@ -26,9 +26,9 @@ export async function POST(req: Request): Promise<Response> {
   const hash = createHash("sha256").update("v2" + model + prompt).digest("hex");
   const cached = cache.get(hash);
   const fresh = cached && Date.now() - cached.at < 24 * 3600_000 ? cached.text : null;
-  const run = async (onChunk: (t: string) => void) => {
+  const run = async (onChunk: (t: string) => void, onReplace?: (t: string) => void) => {
     if (fresh) { onChunk(fresh); return { text: fresh, model: "cache", fellBack: false }; }
-    const r = await runAi(prompt, { model, kind: "code", onChunk });
+    const r = await runAi(prompt, { model, kind: "code", onChunk, onReplace });
     if (!looksCut(r.text)) cache.set(hash, { text: r.text, at: Date.now() });
     if (cache.size > 500) cache.delete(cache.keys().next().value as string);
     return r;
@@ -41,7 +41,7 @@ export async function POST(req: Request): Promise<Response> {
   const stream = new ReadableStream({
     async start(controller) {
       const send = (o: unknown) => controller.enqueue(enc.encode(`data: ${JSON.stringify(o)}\n\n`));
-      try { const r = await run((t) => send({ content: t })); send({ done: true, model: r.model, fellBack: r.fellBack }); }
+      try { const r = await run((t) => send({ content: t }), (t) => send({ replace: t })); send({ done: true, model: r.model, fellBack: r.fellBack }); }
       catch { send({ error: "busy" }); }
       controller.enqueue(enc.encode("data: [DONE]\n\n")); controller.close();
     },

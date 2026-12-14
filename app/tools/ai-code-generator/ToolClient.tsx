@@ -136,7 +136,7 @@ export default function AiCodeGeneratorClient() {
       for (const line of lines) {
         const t = line.trim(); if (!t.startsWith("data:")) continue;
         const data = t.slice(5).trim(); if (data === "[DONE]") continue;
-        try { const j = JSON.parse(data); if (j.error) throw new Error("busy"); if (j.done && j.fellBack) setModelNote("Selected model was unavailable — auto-switched to the cheapest free model."); else if (j.done) setModelNote("Model used: " + j.model); if (j.content) { full += j.content; onChunk(full); } } catch (e) { if ((e as Error).message === "busy") throw e; }
+        try { const j = JSON.parse(data); if (j.error) throw new Error("busy"); if (j.done && j.fellBack) setModelNote("Selected model was unavailable — auto-switched to the cheapest free model."); else if (j.done) setModelNote("Model used: " + j.model); if (j.replace) { full = j.replace; onChunk(full); } else if (j.content) { full += j.content; onChunk(full); } } catch (e) { if ((e as Error).message === "busy") throw e; }
       }
     }
     if (!full.trim()) throw new Error("Server route empty");

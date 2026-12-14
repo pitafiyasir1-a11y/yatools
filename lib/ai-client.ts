@@ -39,7 +39,7 @@ export async function aiTextStream(prompt: string, model: string, onToken: (t: s
       const lines = buf.split("\n"); buf = lines.pop() || "";
       for (const line of lines) { const t = line.trim(); if (!t.startsWith("data:")) continue;
         const data = t.slice(5).trim(); if (data === "[DONE]") continue;
-        try { const j = JSON.parse(data); if (j.content) { full += j.content; onToken(full); } } catch {} } }
+        try { const j = JSON.parse(data); if (j.replace) { full = j.replace; onToken(full); } else if (j.content) { full += j.content; onToken(full); } } catch {} } }
     if (full.trim()) return full.trim();
     throw new Error("empty");
   } catch { const text = await aiText(prompt, model); onToken(text); return text; }
