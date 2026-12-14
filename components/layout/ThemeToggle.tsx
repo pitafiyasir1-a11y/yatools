@@ -23,20 +23,18 @@ function MoonIcon() {
 
 /** Light/dark toggle. Persists to localStorage and mirrors to documentElement.dataset.theme. */
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    let initial: "light" | "dark" = "light";
+    let initial: "light" | "dark" = "dark";
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored === "dark" || stored === "light") {
         initial = stored;
-      } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-        initial = "dark";
       }
     } catch {
-      initial = "light";
+      initial = "dark";
     }
     document.documentElement.dataset.theme = initial;
     setTheme(initial);

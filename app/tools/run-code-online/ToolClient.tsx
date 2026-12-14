@@ -20,15 +20,37 @@ const EXAMPLES: Record<string,string> = {
   lua: "for i=1,5 do print('Hello', i) end",
   css: "body{font-family:sans-serif} p{color:#0a7;font-size:28px;font-weight:bold}",
 };
+
+const LANGS: Record<string,{label:string;ext:string;runnable?:boolean;example:string}> = {
+  html:{label:"HTML",ext:"html",runnable:true,example:SNAKE},
+  css:{label:"CSS",ext:"css",runnable:true,example:EXAMPLES.css},
+  javascript:{label:"JavaScript",ext:"js",runnable:true,example:EXAMPLES.javascript},
+  typescript:{label:"TypeScript",ext:"ts",runnable:true,example:EXAMPLES.typescript},
+  react:{label:"React",ext:"jsx",example:"export default function App(){return <h1>Hello from React</h1>}"},
+  python:{label:"Python",ext:"py",runnable:true,example:EXAMPLES.python},
+  sql:{label:"SQL",ext:"sql",runnable:true,example:EXAMPLES.sql},
+  lua:{label:"Lua",ext:"lua",runnable:true,example:EXAMPLES.lua},
+  java:{label:"Java",ext:"java",example:"public class Main{public static void main(String[] a){System.out.println(\"Hello\");}}"},
+  php:{label:"PHP",ext:"php",example:"<?php echo \"Hello\"; ?>"},
+  cpp:{label:"C++",ext:"cpp",example:"#include <iostream>\nint main(){std::cout<<\"Hello\";}"},
+  csharp:{label:"C#",ext:"cs",example:"using System; class P{static void Main(){Console.WriteLine(\"Hello\");}}"},
+  go:{label:"Go",ext:"go",example:"package main\nimport \"fmt\"\nfunc main(){fmt.Println(\"Hello\")}"},
+  rust:{label:"Rust",ext:"rs",example:"fn main(){println!(\"Hello\");}"},
+  ruby:{label:"Ruby",ext:"rb",example:"puts 'Hello'"},
+  kotlin:{label:"Kotlin",ext:"kt",example:"fun main(){println(\"Hello\")}"},
+  swift:{label:"Swift",ext:"swift",example:"print(\"Hello\")"},
+  bash:{label:"Bash",ext:"sh",example:"echo Hello"},
+};
+export function normalizeLang(v:string){const l=String(v||"html").toLowerCase().trim();const m:Record<string,string>={"html/css":"html",js:"javascript",ts:"typescript",py:"python","c++":"cpp","c#":"csharp",sh:"bash",shell:"bash",rb:"ruby",rs:"rust",kt:"kotlin",jsx:"react",tsx:"react"};const n=m[l]||l;return LANGS[n]?n:"html";}
 export default function ToolClient(){
   const [lang,setLang]=useState("html"); const [code,setCode]=useState(SNAKE); const [show,setShow]=useState(0); const [copied,setCopied]=useState(false);
-  useEffect(()=>{ try{ const q=new URLSearchParams(location.search); const raw=localStorage.getItem("yatools-run-code"); if(raw){ const d=JSON.parse(raw); const l=String(d.lang||q.get("lang")||"html").toLowerCase().replace("js","javascript").replace("ts","typescript").replace("py","python"); if(d.code){ setLang(EXAMPLES[l]?l:"html"); setCode(String(d.code)); if(q.get("autorun")==="1") setShow(1); } } }catch{} },[]);
-  const ext=lang==="python"?"py":lang==="javascript"?"js":lang==="typescript"?"ts":lang;
+  useEffect(()=>{ try{ const q=new URLSearchParams(location.search); const raw=localStorage.getItem("yatools-run-code"); const d=raw?JSON.parse(raw):null; const l=normalizeLang(d?.lang||q.get("lang")||"html"); if(d?.code){ setLang(l); setCode(String(d.code)); if(q.get("autorun")==="1") setShow(1); } else if(q.get("lang")){ setLang(l); setCode(LANGS[l].example); } }catch{} },[]);
+  const ext=LANGS[lang]?.ext||"txt"; const runnable=!!LANGS[lang]?.runnable;
   return (<section className="card p-4 md:p-5" style={{width:"100%"}}>
     <div className="flex flex-wrap gap-2 mb-4 items-center" role="group" aria-label="Language">
-      {Object.keys(EXAMPLES).map(l=><button key={l} className={l===lang?"btn btn-primary":"btn"} style={{minHeight:44}} onClick={()=>{setLang(l);setCode(EXAMPLES[l]);setShow(0);}}>{l==="html"?"HTML":l==="javascript"?"JavaScript":l==="typescript"?"TypeScript":l==="python"?"Python":l==="sql"?"SQL":l==="lua"?"Lua":"CSS"}</button>)}
+      {Object.keys(LANGS).map(l=><button key={l} className={l===lang?"btn btn-primary":"btn"} style={{minHeight:44}} onClick={()=>{setLang(l);setCode(LANGS[l].example);setShow(0);}}>{LANGS[l].label}</button>)}
       <span style={{flex:1}}/>
-      <button className="btn btn-primary" style={{minHeight:48,fontSize:16,padding:"0 22px"}} onClick={()=>setShow(s=>s+1)}>▶ Compile &amp; Run</button>
+      <button className="btn btn-primary" style={{minHeight:48,fontSize:16,padding:"0 22px"}} onClick={()=>setShow(s=>s+1)}>{runnable?"▶ Compile & Run":"▶ Check / Copy"}</button>
       <button className="btn" style={{minHeight:48}} onClick={()=>{navigator.clipboard?.writeText(code);setCopied(true);setTimeout(()=>setCopied(false),1500);}}>{copied?"Copied ✓":"Copy"}</button>
       <button className="btn" style={{minHeight:48}} onClick={()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([code],{type:"text/plain"}));a.download=`yatools-code.${ext}`;a.click();}}>Download</button>
       <a className="btn" style={{minHeight:48}} href="/tools/ai-code-generator">AI Code Generator</a>
@@ -44,10 +66,10 @@ export default function ToolClient(){
         <div style={{flex:1,minHeight:380,border:"2px solid var(--line)",borderRadius:12,overflow:"hidden",background:"var(--surface)"}}>
           {show>0
             ? <div key={show} style={{height:"100%"}}><CodeBlock autoRun hideCode code={code} lang={lang} ext={ext} /></div>
-            : <div style={{height:"100%",minHeight:380,display:"flex",alignItems:"center",justifyContent:"center",textAlign:"center",padding:24}}><p>Press <strong>▶ Compile &amp; Run</strong><br/>Output shows here. Code stays on the left — shown one time only.</p></div>}
+            : <div style={{height:"100%",minHeight:380,display:"flex",alignItems:"center",justifyContent:"center",textAlign:"center",padding:24}}><p>{runnable?<><strong>▶ Compile &amp; Run</strong><br/>Output shows here.</>:<><strong>{LANGS[lang].label}</strong> does not run in browser — copy/download to run it. No fake compile.</>}<br/>Code stays on the left — shown one time only.</p></div>}
         </div>
       </div>
     </div>
-    <p className="mt-4 text-sm">HTML games (Snake above) play live. Python, TypeScript, SQL and Lua run in your browser — nothing uploaded. Java, C++, PHP, Ruby, Go and Rust: copy/download, no fake compile.</p>
+    <p className="mt-4 text-sm">HTML games (Snake above) play live. Python, TypeScript, SQL and Lua run in your browser — nothing uploaded. React, Java, PHP, C++, C#, Go, Rust, Ruby, Kotlin, Swift and Bash: copy/download, no fake compile.</p>
   </section>);
 }

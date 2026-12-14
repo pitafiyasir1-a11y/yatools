@@ -11,8 +11,8 @@ function renderInline(text: string) {
 }
 
 export function CodeBlock({ code, lang, ext, autoRun, hideCode }: { code: string; lang: string; ext: string; autoRun?: boolean; hideCode?: boolean }) {
-  const [run, setRun] = useState(false); const [out, setOut] = useState("");
-  lang = lang.toLowerCase().replace("html/css","html").replace("c++","cpp");
+  const [run, setRun] = useState(false); const [runKey,setRunKey]=useState(0); const [out, setOut] = useState("");
+  lang = lang.toLowerCase().trim().replace("html/css","html").replace("c++","cpp").replace("c#","csharp").replace("js","javascript").replace("ts","typescript").replace("py","python");
   const runnable = ["html","javascript","js","typescript","ts","css","python","py","sql","lua"].includes(lang.toLowerCase());
   const srcDoc = lang.toLowerCase()==="html" ? code : lang.toLowerCase()==="css" ? `<style>${code}</style><p>CSS preview</p>` : `<body style="font-family:monospace;white-space:pre-wrap;padding:12px"><script>const _log=console.log;console.log=(...a)=>{document.body.textContent+=a.join(" ")+"\\n";_log(...a)};try{${code.replace(/<\/script>/g,"<\\/script>")}}catch(e){document.body.textContent+="Error: "+e.message}<\/script></body>`;
   async function runPython() {
@@ -29,7 +29,7 @@ export function CodeBlock({ code, lang, ext, autoRun, hideCode }: { code: string
   async function loadScript(src:string){const w=window as any; if(document.querySelector(`script[src="${src}"]`)) return; await new Promise<void>((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=()=>res();s.onerror=()=>rej(new Error("load failed"));document.head.appendChild(s);});}
   async function runCode(){
     const L=lang.toLowerCase();
-    if(["html","css","javascript","js"].includes(L)){setRun(!run);return;}
+    if(["html","css","javascript","js"].includes(L)){setRun(true);setRunKey(k=>k+1);return;}
     setRun(true); setOut("Loading runtime…");
     try{
       if(L==="python"||L==="py"){await runPython();return;}
@@ -65,12 +65,12 @@ export function CodeBlock({ code, lang, ext, autoRun, hideCode }: { code: string
   return (<div style={{margin:"10px 0",border:"2px solid var(--line)",borderRadius:10,overflow:"hidden"}}>
     <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",padding:"6px 10px",background:"var(--surface2,rgba(127,127,127,.12))"}}>
       <span style={{fontSize:12,fontWeight:700}}>{lang}</span><span style={{flex:1}}/>
-      {runnable && <button className="btn btn-primary" style={{minHeight:36,fontSize:13}} onClick={()=>{ if(hideCode){runCode();return;} try{localStorage.setItem("yatools-run-code",JSON.stringify({code,lang,at:Date.now()}));}catch{} window.open(`/tools/run-code-online?lang=${encodeURIComponent(lang)}&autorun=1`,"_blank"); }}>{hideCode?(run?"▶ Run again":"▶ Run"):"▶ Run in Compiler"}</button>}
+      {<button className="btn btn-primary" style={{minHeight:36,fontSize:13}} onClick={()=>{ if(hideCode){runCode();return;} try{localStorage.setItem("yatools-run-code",JSON.stringify({code,lang,at:Date.now()}));}catch{} window.open(`/tools/run-code-online?lang=${encodeURIComponent(lang)}&autorun=1`,"_blank"); }}>{hideCode?(runnable?(run?"▶ Run again":"▶ Run"):"Copy / Download below"):(runnable?"▶ Run in Compiler":"▶ Open in Compiler")}</button>}
       <button className="btn" style={{minHeight:36,fontSize:13}} onClick={()=>navigator.clipboard?.writeText(code)}>Copy code</button>
       <button className="btn" style={{minHeight:36,fontSize:13}} onClick={()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([code],{type:"text/plain"}));a.download=`yatools-code.${ext}`;a.click();}}>Download</button>
     </div>
     {!hideCode && <pre style={{margin:0,padding:12,overflowX:"auto",fontSize:13,lineHeight:1.55}}><code>{code}</code></pre>}
-    {run && ["html","css","javascript","js"].includes(lang.toLowerCase()) && <iframe title="Code preview" sandbox="allow-scripts" srcDoc={srcDoc} style={{width:"100%",height:"100%",minHeight:420,border:0,background:"#fff"}} />}
+    {run && ["html","css","javascript","js"].includes(lang.toLowerCase()) && <iframe key={runKey} title="Code preview" sandbox="allow-scripts" srcDoc={srcDoc} style={{width:"100%",height:"100%",minHeight:420,border:0,background:"#fff"}} />}
     {run && !["html","css","javascript","js"].includes(lang.toLowerCase()) && <pre style={{margin:0,padding:12,background:"#111",color:"#0f0",overflowX:"auto",fontSize:13}}>{out}</pre>}
     {!runnable && <p style={{margin:0,padding:"6px 10px",fontSize:12}}>Run in browser: HTML/CSS/JS/TypeScript/Python/SQL/Lua. This language (e.g. Java/C++/PHP/Ruby/Go/Rust): copy or download to run — no fake compile.</p>}
   </div>);
@@ -79,7 +79,7 @@ export function AiMarkdown({ text }: { text: string }) {
   const blocks: React.ReactNode[] = []; let list: string[] = []; let k = 0;
   const flush = () => { if (list.length) { const items = list; list = []; blocks.push(<ul key={k++} style={{ margin: "6px 0 12px", paddingLeft: 22, lineHeight: 1.7 }}>{items.map((it, i) => <li key={i}>{renderInline(it)}</li>)}</ul>); } };
   // Closed fences AND a still-open (streaming/cut) fence both become code blocks with Run.
-  const parts = text.split(/```([a-zA-Z]*)\n([\s\S]*?)(?:```|$)/g);
+  const parts = text.split(/```([a-zA-Z][a-zA-Z0-9#+/ -]*?)?[ \t]*\n([\s\S]*?)(?:```|$)/g);
   // parts: [text, lang, code, text, lang, code, ...]
   const segments: { code?: string; lang?: string; text?: string }[] = [];
   for (let i = 0; i < parts.length; i += 3) {
@@ -88,7 +88,7 @@ export function AiMarkdown({ text }: { text: string }) {
   }
   for (const seg of segments) {
    if (seg.code !== undefined) { flush(); const code = seg.code; const lang = seg.lang && seg.lang!=="txt" ? seg.lang : /<!doctype html|<html|<div|<script/i.test(code) ? "html" : /^\s*(def |import |print\()/m.test(code) ? "python" : /function|const |=>/.test(code) ? "javascript" : "txt";
-     const ext = ({python:"py",javascript:"js",typescript:"ts",html:"html",css:"css",bash:"sh",sh:"sh",java:"java",php:"php",sql:"sql",json:"json"} as Record<string,string>)[lang] || "txt";
+     const ext = ({python:"py",py:"py",javascript:"js",js:"js",typescript:"ts",ts:"ts",html:"html",css:"css",bash:"sh",sh:"sh",java:"java",php:"php",sql:"sql",json:"json",cpp:"cpp","c++":"cpp",csharp:"cs","c#":"cs",go:"go",rust:"rs",ruby:"rb",kotlin:"kt",swift:"swift",react:"jsx",lua:"lua"} as Record<string,string>)[lang] || "txt";
      blocks.push(<CodeBlock key={k++} code={code} lang={lang} ext={ext} />); continue; }
    for (const raw of (seg.text || "").split("\n")) {
     const line = raw.trim();
