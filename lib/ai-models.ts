@@ -420,7 +420,7 @@ function mergeContinue(text: string, more: string): string {
 }
 /** Auto-continue loop until complete (max 6 rounds). */
 async function continueIfCut(text: string, rawPrompt: string, onChunk: (t:string)=>void, depth=0, force=false): Promise<string> {
-  if ((!force && !looksCut(text)) || depth >= 6) return text;
+  if ((!force && !looksCut(text)) || depth >= 3) return text;
   try {
     let streamed = "";
     const more = await runAiOnce("The code below was CUT OFF in the middle. Continue EXACTLY from the last character. Do NOT repeat, do NOT restart, do NOT add a new code fence, do NOT explain. Write only the missing remainder and finish COMPLETELY: close every brace, tag and code fence, end HTML with </html>.\n\n--- CUT CODE (continue from its end) ---\n" + text.slice(-6000) + "\n--- END ---\nOriginal request: " + rawPrompt.slice(0,2000), { kind: "code", onChunk: (c)=>{ streamed += c; } });
@@ -434,13 +434,13 @@ async function continueIfCut(text: string, rawPrompt: string, onChunk: (t:string
 }
 async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat" | "code"; onChunk?: (t: string) => void } = {}):
   Promise<{ text: string; model: string; fellBack: boolean; truncated?: boolean }> {
-  const prompt = BRAND + (opts.kind === "code" ? "Write COMPLETE working code in ONE answer, fast. Never stop in the middle, no placeholders/TODO, no explanation. Aim 4000-7000 characters: compact but polished. For any web page/UI: modern best design — gradient, glass/soft shadow, rounded corners, responsive, smooth animations (@keyframes + transitions, hover/focus states), real working JS logic. Close every brace, tag and fence (HTML ends with </html>).\n\n" : "") + rawPrompt;
+  const prompt = BRAND + (opts.kind === "code" ? "Write COMPLETE working code in ONE answer, fast. Never stop in the middle, no placeholders/TODO, no explanation. Aim 3000-5000 characters: compact but polished. For any web page/UI: modern best design — gradient, glass/soft shadow, rounded corners, responsive, smooth animations (@keyframes + transitions, hover/focus states), real working JS logic. Close every brace, tag and fence (HTML ends with </html>).\n\n" : "") + rawPrompt;
   const onChunk = opts.onChunk || (() => {});
   // Simple chat: small output cap = faster. Code/long asks: full size.
   const isCode = opts.kind === "code";
   const simple = !isCode && rawPrompt.length <= 1500
     && !/essay|article|blog|story|\b\d{3,}\s*words|detailed|complete code/i.test(rawPrompt);
-  const base = { maxTokens: isCode ? 6000 : simple ? 1000 : 12000, totalMs: isCode ? 150_000 : simple ? 60_000 : 240_000 };
+  const base = { maxTokens: isCode ? 4500 : simple ? 1000 : 12000, totalMs: isCode ? 120_000 : simple ? 60_000 : 240_000 };
   const { models, backup } = modelsFast(); // instant, no list-fetch wait
   for (const m of backup) BACKUP_MODELS.add(m.label);
   const usable = (m: AiModel) => (breaker.get(m.id) || 0) <= Date.now();
@@ -450,10 +450,10 @@ async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat
     // Selected model honored first, one fast retry on a quick error,
     // swap only on failure and fellBack tells the user.
     let sent = false;
-    for (let tries = 0; tries < 2; tries++) {
+    for (let tries = 0; tries < (isCode ? 1 : 2); tries++) {
       const t0 = Date.now();
       try {
-        const text = await attempt(selected, prompt, { ...base, firstTokenMs: 25_000, onChunk: (t) => { sent = true; onChunk(t); } });
+        const text = await attempt(selected, prompt, { ...base, firstTokenMs: isCode ? 80_000 : 25_000, onChunk: (t) => { sent = true; onChunk(t); } });
         return { text, model: selected.label, fellBack: false };
       } catch (e) {
         noteFailure(selected, e);
@@ -475,9 +475,9 @@ async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat
 async function autoRetry(order: AiModel[], prompt: string, base: { maxTokens: number; totalMs: number }, isCode: boolean, onChunk: (t: string) => void): Promise<{ text: string; model: string; truncated?: boolean }> {
   let sent = false; const wrap = (t: string) => { sent = true; onChunk(t); };
   let err: unknown = null;
-  for (let round = 0; round < (isCode ? 2 : 3); round++) {
+  for (let round = 0; round < (isCode ? 1 : 3); round++) {
     try { return await autoRun(order, prompt, base, isCode, wrap); }
-    catch (e) { err = e; if (sent) throw e; if (round < (isCode ? 1 : 2)) await new Promise((r) => setTimeout(r, 1000 * (round + 1))); }
+    catch (e) { err = e; if (sent) throw e; if (round < (isCode ? 0 : 2)) await new Promise((r) => setTimeout(r, 1000 * (round + 1))); }
   }
   throw err || new Error("unavailable");
 }
