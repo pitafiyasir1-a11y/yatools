@@ -424,7 +424,7 @@ export function looksCut(text: string): boolean {
 }
 function mergeContinue(text: string, more: string): string {
   let m = more.replace(/^\s*```[a-zA-Z]*\n/, "");
-  for (let n = Math.min(2000, text.length, m.length); n > 20; n--) {
+  for (let n = Math.min(2000, text.length, m.length); n > 2; n--) {
     if (text.endsWith(m.slice(0, n))) { m = m.slice(n); break; }
   }
   // continue model sometimes repeats a chunk from earlier in text: drop it
@@ -441,7 +441,7 @@ function mergeContinue(text: string, more: string): string {
 }
 /** Auto-continue loop until complete (max 6 rounds). */
 async function continueIfCut(text: string, rawPrompt: string, onChunk: (t:string)=>void, depth=0, force=false, kind: "chat"|"code" = "code"): Promise<string> {
-  if ((!force && !looksCut(text)) || depth >= 3) return text;
+  if (depth >= 3 || !looksCut(text)) return text; // complete </html> never continues, even if attempt timed out after
   try {
     let streamed = "";
     const instruction = kind === "code"
@@ -464,7 +464,7 @@ async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat
   const isCode = opts.kind === "code";
   const simple = !isCode && rawPrompt.length <= 1500
     && !/essay|article|blog|story|\b\d{3,}\s*words|detailed|complete code/i.test(rawPrompt);
-  const base = { maxTokens: isCode ? 2200 : simple ? 2000 : 12000, totalMs: isCode ? 100_000 : simple ? 90_000 : 240_000 };
+  const base = { maxTokens: isCode ? 2200 : simple ? 2000 : 12000, totalMs: isCode ? 260_000 : simple ? 90_000 : 240_000 };
   const { models, backup, codeBackup } = modelsFast(); // instant, no list-fetch wait
   for (const m of backup) BACKUP_MODELS.add(m.label);
   const usable = (m: AiModel) => (breaker.get(m.id) || 0) <= Date.now();
@@ -526,7 +526,7 @@ async function autoRun(order: AiModel[], prompt: string,
     : free.slice(0, 4);
   let lastErr: unknown = null;
   if (racers.length > 1) {
-    const r = await raceFree(racers, prompt, { ...base, firstTokenMs: isCode ? 80_000 : 30_000, stagger: isCode ? [0, 0, 0, 3000, 6000, 9000] : undefined }, onChunk);
+    const r = await raceFree(racers, prompt, { ...base, firstTokenMs: isCode ? 45_000 : 30_000, stagger: isCode ? [0, 0, 0, 3000, 6000, 9000] : undefined }, onChunk);
     if (r) return r;
   }
   const raced = new Set(racers.length > 1 ? racers.map((m) => m.id) : []);

@@ -185,7 +185,10 @@ export default function AiCodeGeneratorClient() {
       }
     } catch (e) {
       if ((e as Error)?.name === "AbortError") {
-        setStatus(prevCode ? "ready" : "idle"); if (prevCode && mode !== "explain") setCode(prevCode); setStage(""); return;
+        // Keep streamed code on timeout/stop — never discard a result.
+        setStatus(code ? "ready" : prevCode ? "ready" : "idle");
+        if (!code && prevCode && mode !== "explain") setCode(prevCode);
+        setStage(""); return;
       }
       if (mode !== "explain" && prevCode) { setCode(prevCode); setStatus("ready"); } else setStatus("error");
       setError("The free AI service is busy or its daily limit is reached. Your previous code is safe — wait a minute and press Generate again.");
