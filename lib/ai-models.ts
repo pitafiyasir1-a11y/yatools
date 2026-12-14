@@ -31,7 +31,7 @@ const PROVIDERS: ProviderCfg[] = [
     prefs: ["gemini-2.5-flash-lite", "gemma-3-27b-it"] },
   { name: "cloudflare", kind: "cloudflare", freeTier: true, tier: 0, prefs: ["@cf/openai/gpt-oss-120b"] },
   { name: "openrouter", envKey: "OPENROUTER_API_KEY", base: "https://openrouter.ai/api/v1", kind: "openai", freeTier: true, tier: 0,
-    prefs: ["openrouter/free"], headers: { "http-referer": "https://yatools-tan.vercel.app", "x-title": "YATools" } },
+    prefs: ["openrouter/free"], headers: { "http-referer": "https://yatools.dpdns.org", "x-title": "YATools" } },
   { name: "hcnsec", envKey: "HCNSEC_API_KEY", base: "https://api.hcnsec.cn/v1", kind: "openai", freeTier: false, tier: 1,
     prefs: ["Qwen3.8-Flash-Next", "MiniMax-M3.1-Flash", "DeepSeek-V4.1-Flash", "glm-5.3-flash", "spark-x2.5", "Qwen3.6-35B-A3B", "Qwen3.8-27B", "glm-5.3", "kimi-k3.1-pro"] },
   { name: "pollinations", kind: "pollinations", freeTier: true, tier: 2, prefs: ["YATools Free"] },
@@ -472,13 +472,13 @@ async function continueIfCut(text: string, rawPrompt: string, onChunk: (t:string
 }
 async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat" | "code"; onChunk?: (t: string) => void } = {}):
   Promise<{ text: string; model: string; fellBack: boolean; truncated?: boolean }> {
-  const prompt = BRAND + (opts.kind === "code" ? "Write COMPLETE working code in ONE answer, fast. Never stop in the middle, no placeholders/TODO, no explanation. MAXIMUM 3800 characters total, hard limit: compact but polished, short CSS, no repeated code. For any web page/UI: modern best design — gradient, glass/soft shadow, rounded corners, responsive, smooth animations (@keyframes + transitions, hover/focus states), real working JS logic. Close every brace, tag and fence (HTML ends with </html>).\n\n" : "") + rawPrompt;
+  const prompt = BRAND + (opts.kind === "code" ? "Write COMPLETE working code in ONE answer, fast. Never stop in the middle, no placeholders/TODO, no explanation. MAXIMUM 4500 characters total, hard limit: compact but polished, short CSS, no repeated code. For any web page/UI: modern best design — gradient, glass/soft shadow, rounded corners, responsive, smooth animations (@keyframes + transitions, hover/focus states), real working JS logic. Close every brace, tag and fence (HTML ends with </html>).\n\n" : "") + rawPrompt;
   const onChunk = opts.onChunk || (() => {});
   // Simple chat: small output cap = faster. Code/long asks: full size.
   const isCode = opts.kind === "code";
   const simple = !isCode && rawPrompt.length <= 1500
     && !/essay|article|blog|story|\b\d{3,}\s*words|detailed|complete code/i.test(rawPrompt);
-  const base = { maxTokens: isCode ? 1800 : simple ? 2000 : 12000, totalMs: isCode ? 260_000 : simple ? 90_000 : 240_000 };
+  const base = { maxTokens: isCode ? 3000 : simple ? 2000 : 12000, totalMs: isCode ? 260_000 : simple ? 90_000 : 240_000 };
   const { models, backup, codeBackup } = modelsFast(); // instant, no list-fetch wait
   for (const m of backup) BACKUP_MODELS.add(m.label);
   const usable = (m: AiModel) => (breaker.get(m.id) || 0) <= Date.now();
@@ -588,32 +588,10 @@ export async function runVision(image: string, prompt: string): Promise<string> 
   throw new Error("vision unavailable");
 }
 
-function jsSyntaxError(text: string): string | null {
-  const scripts = [...text.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
-  const bodies = scripts.length ? scripts : (/^\s*(function|const|let|var|class)\b/.test(text) ? [text] : []);
-  for (const b of bodies) {
-    try { new Function(b); } catch (e) { return String((e as Error)?.message || e); }
-  }
-  return null;
-}
-export async function runAi(rawPrompt: string, opts: { model?: string; kind?: "chat" | "code"; onChunk?: (t: string) => void; onReplace?: (t: string) => void } = {}):
+export async function runAi(rawPrompt: string, opts: { model?: string; kind?: "chat" | "code"; onChunk?: (t: string) => void } = {}):
   Promise<{ text: string; model: string; fellBack: boolean; truncated?: boolean }> {
   const r = await runAiOnce(rawPrompt, opts);
   let text = await continueIfCut(r.text, rawPrompt, opts.onChunk || (()=>{}), 0, !!r.truncated, opts.kind || "chat");
-  // Complete-looking HTML with broken JS is not done (snake syntax error
-  // live 2026-12-14): one repair round, replace streamed code if valid.
-  if (opts.kind === "code") {
-    const err = jsSyntaxError(text);
-    if (err) {
-      try {
-        const fix = await runAiOnce("Fix ONLY the JavaScript syntax error in this complete file. Return ONLY the complete fixed file, no fences, no explanation, keep design and features, compact.\nError: " + err + "\n\n" + text.slice(0, 9000), { kind: "code" });
-        const fixed = fix.text.trim();
-        if (fixed.length > 500 && !jsSyntaxError(fixed) && !looksCut(fixed)) {
-          text = fixed; opts.onReplace?.(text);
-        }
-      } catch { /* keep original */ }
-    }
-  }
   // HTML complete but fence left open: close fence ourselves (not truncation)
   if ((text.match(/```/g)||[]).length % 2 === 1 && /<\/html>/i.test(text)) { text += "\n```"; (opts.onChunk||(()=>{}))("\n```"); }
   return { ...r, text };

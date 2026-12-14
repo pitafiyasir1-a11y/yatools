@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 
 export const SITE = {
   name: "YATools",
-  url: "https://yatools-tan.vercel.app",
+  url: "https://yatools.dpdns.org",
   description:
     "100 free online tools & AI GPT assistants: PDF, image, audio, QR, converters and more. No sign-up, no watermarks — most tools run in your browser.",
   tagline: "Free tools for screenshots, audio, documents, and everyday work.",
@@ -1290,7 +1290,7 @@ export function orgJsonLd() {
     name: SITE.name,
     url: SITE.url,
     description: SITE.description,
-    logo: "https://yatools-tan.vercel.app/og-image.jpg",
+    logo: "https://yatools.dpdns.org/og-image.jpg",
   };
 }
 
