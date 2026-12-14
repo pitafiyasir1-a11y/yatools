@@ -119,7 +119,7 @@ export default function AiCodeGeneratorClient() {
       level === "Beginner" ? `- Keep it simple and easy to read for a beginner.` : `- Write clean, professional, advanced-level code with good structure.`,
       comments ? `- Add short helpful comments, including one line at the top saying how to run/use it.` : `- Minimal comments only.`,
       `- Match ${lang} exactly — do not mix in another language.`,
-      `- Complete but compact (about 3000-5000 characters): finish fully, no endless verbosity.`,
+      `- Complete but compact (about 2200-3800 characters): finish fully, no endless verbosity.`,
       /html|css|react/i.test(lang) ? `- Best modern design: gradient, glass/soft shadows, rounded corners, responsive layout, smooth animations (@keyframes, transitions, hover/focus states) and real working JavaScript logic — never plain/basic.` : `- Clean structure, real working logic, no dead code.`,
     ].join("\n");
   };
