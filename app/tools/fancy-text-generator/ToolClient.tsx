@@ -21,9 +21,20 @@ const STYLES: StyleDef[] = [
   { key: "circled", label: "Circled", upper: 0x24b6, lower: 0x24d0, digit: 0x2460 },
 ];
 
+// Reserved Unicode slots: naive offset mapping lands on unassigned
+// codepoints for these letters — real glyphs live in Letterlike Symbols.
+const EXCEPTIONS: Record<string, Record<string, string>> = {
+  italic: { h: "\u210e" },
+  script: { B: "\u212c", E: "\u2130", F: "\u2131", H: "\u210b", I: "\u2110", L: "\u2112", M: "\u2133", R: "\u211b", e: "\u212f", g: "\u210a", o: "\u2134" },
+  fraktur: { C: "\u212d", H: "\u210c", I: "\u2111", R: "\u211c", Z: "\u2128" },
+  "double-struck": { C: "\u2102", H: "\u210d", N: "\u2115", P: "\u2119", Q: "\u211a", R: "\u211d", Z: "\u2124" },
+};
+
 function stylize(text: string, style: StyleDef): string {
   let out = "";
   for (const ch of text) {
+    const exc = EXCEPTIONS[style.key]?.[ch];
+    if (exc) { out += exc; continue; }
     const code = ch.codePointAt(0)!;
     if (code >= 65 && code <= 90) {
       out += String.fromCodePoint(style.upper + (code - 65));

@@ -32,7 +32,7 @@ export default function AiLogoGeneratorClient() {
       return;
     }
     const s = STYLES.find((x) => x.value === style)!;
-    const prompt = `Logo for a business named "${n}"${desc.trim() ? `, ${desc.trim()}` : ""}. ${s.hint} logo, simple, centered on a plain white background, no text other than the brand name if any.`;
+    const prompt = `Professional logo design. The brand name text "${n}" must appear in the logo, spelled exactly "${n}", in large clear readable bold letters, correctly spelled, no extra words, no random letters. Simple icon above the text${desc.trim() ? `, ${desc.trim()}` : ""}. ${s.hint} logo, centered on a plain white background, clean vector style, high contrast.`;
     setStatus("loading");
     setError(null);
     try {
@@ -152,7 +152,7 @@ export default function AiLogoGeneratorClient() {
             </button>
           </div>
           <p className="text-xs mt-3" style={{ color: "var(--muted)" }}>
-            AI-generated logo, 512×512, free with no watermark. Check that it
+            AI-generated logo — check that it
             does not resemble an existing trademark before using it commercially.
           </p>
         </div>

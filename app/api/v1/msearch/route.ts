@@ -129,6 +129,31 @@ async function viaTvmaze(q: string): Promise<Result[] | null> {
   }
 }
 
+
+/** Free movie fallback: Wikipedia search (no key). Fixes exact-title
+ * movies (e.g. Inception) that the TV-only fallback fuzzy-matches wrong. */
+async function viaWikipedia(q: string): Promise<Result[]> {
+  try {
+    const url = "https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=8&srsearch="
+      + encodeURIComponent(q + " film");
+    const res = await fetch(url, { headers: { accept: "application/json", "user-agent": "YATools/1.0" }, signal: AbortSignal.timeout(10_000) });
+    if (!res.ok) return [];
+    const j = (await res.json()) as { query?: { search?: { title?: string; snippet?: string }[] } };
+    const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    return (j.query?.search || [])
+      .filter((r) => r.title && /\bfilm\b|\bmovie\b/i.test((r.snippet || "").replace(/<[^>]+>/g, "")))
+      .filter((r) => norm(r.title!) === norm(q) || norm(r.title!).startsWith(norm(q) + " "))
+      .slice(0, 3)
+      .map((r): Result => {
+        const clean = (r.snippet || "").replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+        const year = /\b(19|20)\d{2}\b/.exec(clean);
+        return { title: r.title!, type: "Movie", year: year ? Number(year[0]) : null, rating: null,
+          image: null, url: "https://en.wikipedia.org/wiki/" + encodeURIComponent(r.title!.replace(/ /g, "_")),
+          imdbUrl: null, watchUrl: null, cast: clean.slice(0, 220) || null };
+      });
+  } catch { return []; }
+}
+
 export async function GET(req: Request): Promise<Response> {
   const { allowed, retryAfterSec } = checkRateLimit("msearch", RATE_LIMIT, req);
   if (!allowed) return rateLimited("msearch", retryAfterSec ?? 86_400);
@@ -152,9 +177,16 @@ export async function GET(req: Request): Promise<Response> {
     if (!res.ok) throw new Error(`upstream ${res.status}`);
     const json = (await res.json()) as unknown;
     const results = adaptMsearch(json);
+    const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    if (!results.some((r) => norm(r.title) === norm(q))) {
+      const wiki = await viaWikipedia(q);
+      if (wiki.length) return okJson({ results: [...wiki, ...results] }, "yatools", true);
+    }
     return okJson({ results }, "yatools");
   } catch {
-    // 2) Fallback: TVMaze (TV shows only).
+    // 2) Fallbacks: Wikipedia (movies) + TVMaze (TV shows).
+    const wiki = await viaWikipedia(q);
+    if (wiki.length) return okJson({ results: wiki }, "yatools", true);
     const tv = await viaTvmaze(q);
     if (tv) {
       return okJson({ results: tv, tvOnly: true }, "tvmaze", true);

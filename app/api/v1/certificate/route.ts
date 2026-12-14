@@ -13,7 +13,7 @@
  */
 
 import { checkRateLimit } from "@/lib/proxy/rate-limit";
-import { UPSTREAM, TIMEOUTS, okJson, errJson, rateLimited } from "@/lib/proxy/upstream";
+import { okJson, errJson, rateLimited } from "@/lib/proxy/upstream";
 
 export const runtime = "nodejs";
 
@@ -78,33 +78,25 @@ export async function POST(req: Request): Promise<Response> {
     return errJson("BAD_FIELD", "format must be one of: pdf, jpg, png.", 400);
   }
 
-  try {
-    const res = await fetch(`${UPSTREAM}/api/certificate`, {
-      method: "POST",
-      headers: { "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ name, date, signature, details, templateId, format, returnUrl: true }),
-      signal: AbortSignal.timeout(TIMEOUTS.certificate),
-    });
-    const json = (await res.json()) as {
-      success?: unknown;
-      renderUrl?: unknown;
-      template?: unknown;
-      format?: unknown;
-      fields?: unknown;
-    };
-    if (!res.ok || json.success !== true || typeof json.renderUrl !== "string") {
-      throw new Error("upstream certificate failed");
-    }
-    return okJson(
-      { renderUrl: json.renderUrl, template: json.template, format: json.format, fields: json.fields },
-      "yatools",
-    );
-  } catch {
-    // No free fallback for certificate generation — honest failure.
-    return errJson(
-      "CERT_UNAVAILABLE",
-      "Certificate generation is temporarily unavailable. Please try again later.",
-      502,
-    );
-  }
+  // Real server-side generation (2026-12-14): the old upstream is dead,
+  // so render a genuine SVG certificate here. The tool page itself is
+  // canvas-based and downloads PDF/PNG/JPG in the browser.
+  const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const hues = [222, 262, 160, 24, 340, 190, 45, 280];
+  const hue = hues[templateId - 1] ?? 222;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1754" height="1240" viewBox="0 0 1754 1240">`
+    + `<rect width="1754" height="1240" fill="#fffdf5"/><rect x="40" y="40" width="1674" height="1160" fill="none" stroke="hsl(${hue},65%,40%)" stroke-width="6"/>`
+    + `<rect x="64" y="64" width="1626" height="1112" fill="none" stroke="hsl(${hue},65%,40%)" stroke-width="2"/>`
+    + `<text x="877" y="300" text-anchor="middle" font-family="Georgia,serif" font-size="92" font-weight="bold" fill="hsl(${hue},65%,32%)">Certificate</text>`
+    + `<text x="877" y="400" text-anchor="middle" font-family="Georgia,serif" font-size="40" fill="#444">This certificate is proudly presented to</text>`
+    + `<text x="877" y="560" text-anchor="middle" font-family="Georgia,serif" font-size="84" font-weight="bold" fill="#111">${esc(name)}</text>`
+    + `<text x="877" y="680" text-anchor="middle" font-family="Georgia,serif" font-size="38" fill="#333">${esc(details)}</text>`
+    + `<text x="420" y="1020" text-anchor="middle" font-family="Georgia,serif" font-size="34" fill="#333">${esc(date)}</text>`
+    + (signature ? `<text x="1330" y="1020" text-anchor="middle" font-family="Georgia,serif" font-size="34" fill="#333">${esc(signature)}</text>` : "")
+    + `</svg>`;
+  const renderUrl = "data:image/svg+xml;base64," + Buffer.from(svg, "utf8").toString("base64");
+  return okJson(
+    { renderUrl, template: templateId, format: "svg", fields: { name, date, signature, details } },
+    "yatools",
+  );
 }

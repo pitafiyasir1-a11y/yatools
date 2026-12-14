@@ -287,8 +287,8 @@ export async function GET(req: Request): Promise<Response> {
   const sid = getGmSid(req);
   if (!sid) {
     return errJson(
-      "MAIL_DOWN",
-      "The mail service is slow or unavailable right now. Please try again in a moment.",
+      "MAIL_SESSION_EXPIRED",
+      "This temporary inbox session has expired — create a new address to continue.",
       502,
       "yatools",
       true,
@@ -300,7 +300,8 @@ export async function GET(req: Request): Promise<Response> {
       return errJson("MAIL_DOWN", "The mail service is unavailable right now. Please try again in a moment.", 502, "yatools", true);
     }
     const mail = (searchParams.get("mail") ?? "").trim().toLowerCase();
-    return okJson({ address: mail, messages: list.map(gmToMessage) }, "yatools", true);
+    const msgs = list.map(gmToMessage).filter((m) => !(m.id === "1" && /guerrilla/i.test(m.from || "")));
+    return okJson({ address: mail, messages: msgs }, "yatools", true);
   }
   if (act === "read") {
     const list = await gmList(sid);

@@ -27,9 +27,11 @@ const CASES: { id: CaseId; label: string; example: string }[] = [
 ];
 
 function wordsOf(text: string): string[] {
-  return text
-    .split(/[^a-zA-Z0-9]+/)
-    .filter((w) => w.length > 0);
+  // Keep contractions as one word (don't -> dont) so camel/snake/kebab
+  // never split them into don_t / donT.
+  return (text.match(/[a-zA-Z0-9]+(?:'[a-zA-Z]+)?/g) || []).map((w) =>
+    w.replace(/'/g, "")
+  );
 }
 
 function convert(text: string, id: CaseId): string {
@@ -39,7 +41,11 @@ function convert(text: string, id: CaseId): string {
     case "lower":
       return text.toLowerCase();
     case "title":
-      return text.toLowerCase().replace(/(^|[\s'"“‘(\[{])(\S)/g, (_, p1: string, p2: string) => p1 + p2.toUpperCase());
+      // Capitalise each word's first letter only — apostrophes inside
+      // contractions stay lowercase: don't -> Don't, it's -> It's.
+      return text
+        .toLowerCase()
+        .replace(/[a-z]+(?:'[a-z]+)?/g, (w) => w.charAt(0).toUpperCase() + w.slice(1));
     case "sentence": {
       const lowered = text.toLowerCase();
       return lowered.replace(/(^\s*[a-z])|([.!?…]\s*[a-z])/g, (m) => m.toUpperCase());

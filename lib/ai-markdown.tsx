@@ -49,7 +49,13 @@ export function CodeBlock({ code, lang, ext, autoRun, hideCode }: { code: string
         await loadScript("https://cdn.jsdelivr.net/npm/fengari-web@0.1.4/dist/fengari-web.js");
         const logs:string[]=[]; const w=window as any;
         // fengari-web runs script tags; use its lua API if present
-        if(w.fengari?.load){ const fn=w.fengari.load(code); const r=fn(); setOut(String(r??"(ran)")); }
+        if(w.fengari?.load){
+          // Capture print() into a buffer and return it — fengari's
+          // print goes to the browser console only, invisible to users.
+          const wrapped = "local __out={} local __p=print print=function(...) local t={} for i=1,select('#',...) do t[#t+1]=tostring(select(i,...)) end __out[#__out+1]=table.concat(t,'\\t') end\n" + code + "\nreturn table.concat(__out,'\\n')";
+          const fn=w.fengari.load(wrapped); const r=fn();
+          setOut(r && String(r).trim() ? String(r) : "(ran, no output)");
+        }
         else setOut("Lua runtime loaded; use Copy/Download if output unavailable.");
         return;
       }

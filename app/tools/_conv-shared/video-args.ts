@@ -7,7 +7,12 @@
  */
 
 export function remuxArgs(input: string, output: string): string[] {
-  return ["-i", input, "-c", "copy", "-movflags", "+faststart", output];
+  // Copy video, but ALWAYS re-encode audio to AAC: ffmpeg happily muxes
+  // Vorbis/Opus into MP4 (exit 0) and that audio won't play in
+  // QuickTime/Windows/iOS. AAC plays everywhere. "-map 0:a?" keeps
+  // silent videos working.
+  return ["-i", input, "-map", "0:v:0", "-map", "0:a?", "-c:v", "copy",
+    "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", output];
 }
 
 export function reencodeArgs(input: string, output: string): string[] {
