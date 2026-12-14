@@ -310,7 +310,7 @@ async function runModel(m: AiModel, prompt: string, onChunk: (t: string) => void
   return readSse(res.body, (j) => j?.response || j?.choices?.[0]?.delta?.content || "", onChunk, signal);
 }
 
-type AttemptOpts = { maxTokens: number; firstTokenMs: number; totalMs: number; signal?: AbortSignal; onChunk: (t: string) => void };
+type AttemptOpts = { maxTokens: number; firstTokenMs: number; totalMs: number; signal?: AbortSignal; onChunk: (t: string) => void; stagger?: number[] };
 /** One model attempt: abort if no first token in time, abort at total cap. */
 async function attempt(m: AiModel, prompt: string, o: AttemptOpts): Promise<string> {
   const ctrl = new AbortController();
@@ -354,7 +354,7 @@ async function raceFree(candidates: AiModel[], prompt: string,
   // Hedged launch (2026-12-14): first 2 now, next every 4s while no first
   // token — a slow free model never blocks the fast backup behind it.
   candidates.forEach((m, i) => {
-    const delay = i < 2 ? 0 : (i - 1) * 4000;
+    const delay = base.stagger ? (base.stagger[i] ?? i * 4000) : i < 2 ? 0 : (i - 1) * 4000;
     pending.set(i, (async () => {
       if (delay) await new Promise((r) => setTimeout(r, delay));
       if (winner !== -1) throw new Error("superseded");
@@ -440,7 +440,7 @@ async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat
   const isCode = opts.kind === "code";
   const simple = !isCode && rawPrompt.length <= 1500
     && !/essay|article|blog|story|\b\d{3,}\s*words|detailed|complete code/i.test(rawPrompt);
-  const base = { maxTokens: isCode ? 6000 : simple ? 1000 : 12000, totalMs: isCode ? 90_000 : simple ? 60_000 : 240_000 };
+  const base = { maxTokens: isCode ? 6000 : simple ? 1000 : 12000, totalMs: isCode ? 150_000 : simple ? 60_000 : 240_000 };
   const { models, backup } = modelsFast(); // instant, no list-fetch wait
   for (const m of backup) BACKUP_MODELS.add(m.label);
   const usable = (m: AiModel) => (breaker.get(m.id) || 0) <= Date.now();
@@ -492,16 +492,21 @@ async function autoRun(order: AiModel[], prompt: string,
   const codingFree = free.filter((m) => m.coding);
   // Code: only coding models race (non-coding must never win); hidden
   // token backup hedges in after 8s if free models give no first token.
+  // Upstream buffers long code: first byte can take 30s+. Never kill a
+  // code attempt at 12-25s for "no first token" — hedge more models in
+  // instead (cheap token models <=0.6cr, then hidden backup) and let
+  // the first real delivery win.
+  const cheapToken = usable.filter((m) => !m.free && !m.backup && m.coding && (m.pricePerRequest ?? 99) <= MAX_CREDITS_PER_REQUEST);
   const racers = isCode
-    ? [...codingFree, ...usable.filter((m) => m.backup)].slice(0, 5)
+    ? [...codingFree, ...cheapToken, ...usable.filter((m) => m.backup)].slice(0, 6)
     : free.slice(0, 4);
   let lastErr: unknown = null;
   if (racers.length > 1) {
-    const r = await raceFree(racers, prompt, { ...base, firstTokenMs: 25_000 }, onChunk);
+    const r = await raceFree(racers, prompt, { ...base, firstTokenMs: isCode ? 80_000 : 12_000, stagger: isCode ? [0, 0, 4000, 8000, 12000, 20000] : undefined }, onChunk);
     if (r) return r;
   }
   const raced = new Set(racers.length > 1 ? racers.map((m) => m.id) : []);
-  const deadline = Date.now() + (isCode ? 100_000 : 120_000);
+  const deadline = Date.now() + (isCode ? 170_000 : 120_000);
   for (const m of isCode ? [...usable.filter(m=>m.coding), ...usable.filter(m=>!m.coding)] : usable) {
     if (raced.has(m.id)) continue;
     if (Date.now() > deadline) break;
