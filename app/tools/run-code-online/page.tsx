@@ -1,4 +1,4 @@
-import { pageMeta, faqJsonLd, breadcrumbJsonLd, toolBySlug, SITE } from "@/lib/site";
+import { pageMeta, faqJsonLd, breadcrumbJsonLd, webAppJsonLd, toolBySlug, SITE } from "@/lib/site";
 import ToolClient from "./ToolClient";
 const tool = toolBySlug("run-code-online")!;
 export const metadata = pageMeta({
@@ -17,7 +17,8 @@ export default function Page() {
   return (
     <main className="wrap mx-auto px-3 md:px-5 pt-24 md:pt-28 pb-12" style={{maxWidth:1440,width:"100%"}}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faqs)) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd([{name:"Home",path:"/"},{name:tool.name,path:"/tools/run-code-online"}])) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd(tool)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd([{name:"Home",path:"/"},{name:"Tools",path:"/tools"},{name:tool.name,path:"/tools/run-code-online"}])) }} />
       <header className="card mb-6 p-6 md:p-8">
         <p className="eyebrow mb-3"><span className="dot" aria-hidden="true" /> Free online compiler · No sign-up</p>
         <h1 className="text-3xl md:text-5xl font-bold mb-3" style={{ lineHeight: 1.1 }}>Run Code Online — Online Compiler Free</h1>

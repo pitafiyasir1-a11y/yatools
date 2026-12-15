@@ -9,6 +9,8 @@ const RESOURCES = [
   { label: "Error Codes", href: "/developers/errors" },
   { label: "Changelog", href: "/developers/changelog" },
   { label: "Guides", href: "/blog" },
+  { label: "Use Cases", href: "/use-cases" },
+  { label: "All Tools", href: "/tools" },
 ];
 
 const LEGAL = [

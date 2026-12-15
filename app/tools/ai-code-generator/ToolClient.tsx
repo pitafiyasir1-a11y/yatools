@@ -124,8 +124,8 @@ export default function AiCodeGeneratorClient() {
     ].join("\n");
   };
 
-  const serverOnce = async (prompt: string, signal: AbortSignal, onChunk: (f: string) => void) => {
-    const res = await fetch("/api/v1/codegen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt, stream: true, model }), signal });
+  const serverOnce = async (prompt: string, signal: AbortSignal, onChunk: (f: string) => void, nonce?: string) => {
+    const res = await fetch("/api/v1/codegen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt, stream: true, model, ...(nonce ? { nonce, regenerate: true } : {}) }), signal });
     if (!res.ok || !res.body) throw new Error("Server route unavailable");
     const reader = res.body.getReader(); const decoder = new TextDecoder();
     let buf = "", full = "";
@@ -136,14 +136,14 @@ export default function AiCodeGeneratorClient() {
       for (const line of lines) {
         const t = line.trim(); if (!t.startsWith("data:")) continue;
         const data = t.slice(5).trim(); if (data === "[DONE]") continue;
-        try { const j = JSON.parse(data); if (j.error) throw new Error("busy"); if (j.done && j.fellBack) setModelNote("Selected model was unavailable — auto-switched to the cheapest free model."); else if (j.done) setModelNote("Model used: " + j.model); if (j.replace) { full = j.replace; onChunk(full); } else if (j.content) { full += j.content; onChunk(full); } } catch (e) { if ((e as Error).message === "busy") throw e; }
+        try { const j = JSON.parse(data); if (j.error) throw new Error("busy"); if (j.done && j.fellBack) setModelNote("Selected model was unavailable — auto-switched to the cheapest free model."); else if (j.done) setModelNote("Model used: " + j.model + (j.truncated ? " — result may be cut off, press Regenerate." : "")); if (j.replace) { full = j.replace; onChunk(full); } else if (j.content) { full += j.content; onChunk(full); } } catch (e) { if ((e as Error).message === "busy") throw e; }
       }
     }
     if (!full.trim()) throw new Error("Server route empty");
     return full; // partial code is kept, never thrown away/restarted
   };
 
-  const run = async (mode: "generate" | "explain" | "improve" = "generate", taskOverride?: string, displayTask?: string) => {
+  const run = async (mode: "generate" | "explain" | "improve" = "generate", taskOverride?: string, displayTask?: string, regenerate = false) => {
     const t = (taskOverride ?? task).trim();
     const shown = (displayTask ?? t).trim();
     if (mode === "generate" && !t) { setError("Describe the code you need first — plain words are fine."); return; }
@@ -159,9 +159,10 @@ export default function AiCodeGeneratorClient() {
     const apply = (full: string) => { if (mode === "explain") setExplanation(full); else setCode(cleanCode(full)); };
     try {
       let out = ""; let lastErr: unknown = null;
+      const nonce = regenerate ? `${Date.now()}-${Math.random().toString(36).slice(2)}` : undefined;
       const attempts: [string, () => Promise<string>][] = [
-        ["Connecting to AI…", () => serverOnce(prompt, ctrl.signal, apply)],
-        ["Auto-switching model…", () => serverOnce(prompt, ctrl.signal, apply)],
+        ["Connecting to AI…", () => serverOnce(prompt, ctrl.signal, apply, nonce)],
+        ["Auto-switching model…", () => serverOnce(prompt, ctrl.signal, apply, nonce)],
       ];
       for (const [label, attempt] of attempts) {
         if (ctrl.signal.aborted) throw new DOMException("Aborted", "AbortError");
@@ -282,7 +283,7 @@ export default function AiCodeGeneratorClient() {
           <div className="flex flex-wrap gap-3 mt-4">
             <button className="btn btn-primary" onClick={copy} disabled={!code}>{copied ? "Copied!" : "Copy code"}</button>
             <button className="btn" onClick={download} disabled={!code}>Download .{ext}</button>
-            <button className="btn" onClick={() => { setTask(resultTask); run("generate", resultTask); }} disabled={busy || !resultTask}>Regenerate</button>
+            <button className="btn" onClick={() => { setTask(resultTask); run("generate", resultTask, undefined, true); }} disabled={busy || !resultTask}>Regenerate</button>
             <button className="btn btn-primary" onClick={() => { try{localStorage.setItem("yatools-run-code",JSON.stringify({code,lang:(resultLang||language).toLowerCase(),at:Date.now()}));}catch{} window.open(`/tools/run-code-online?lang=${encodeURIComponent((resultLang||language).toLowerCase())}&autorun=1`,"_blank"); }} disabled={!code}>▶ Run / Preview in Compiler</button>
             <button className="btn" onClick={() => setEditing(!editing)} disabled={busy || !code}>{editing ? "Done editing" : "✎ Edit in IDE"}</button>
             <button className="btn" onClick={() => run("improve")} disabled={busy || !code}>Upgrade / improve</button>
