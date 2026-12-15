@@ -35,6 +35,11 @@ function readPostFile(file: string): AdminPost | null {
     const raw = fs.readFileSync(path.join(DIR, file), "utf-8");
     const post = JSON.parse(raw) as AdminPost;
     if (!post.slug || !post.title || !post.contentMarkdown) return null;
+    // Tolerate question/answer FAQ keys from automation (schema wants q/a).
+    post.faqs = (post.faqs || []).map((f) => {
+      const raw = f as unknown as Record<string, unknown>;
+      return { q: String(raw.q ?? raw.question ?? ""), a: String(raw.a ?? raw.answer ?? "") };
+    }).filter((f) => f.q && f.a);
     if (!/^[a-z0-9-]+$/.test(post.slug)) return null;
     return post;
   } catch {

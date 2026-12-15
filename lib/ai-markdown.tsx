@@ -10,13 +10,25 @@ function renderInline(text: string) {
   });
 }
 
+
+// Sandboxed srcDoc has an opaque origin: localStorage access throws and
+// alert() is blocked without allow-modals. Shim = in-memory storage only
+// (never allow-same-origin, which would defeat the sandbox). Games that
+// save score/settings or alert("Game over") then work inside the preview.
+const STORAGE_SHIM = `<script>(function(){function mem(){var d={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}["localStorage","sessionStorage"].forEach(function(n){try{var t=window[n];t.setItem("__ya_t","1");t.removeItem("__ya_t")}catch(e){try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(_){}}})})();<\/script>`;
+function withShim(html: string): string {
+  if (/<head[^>]*>/i.test(html)) return html.replace(/<head[^>]*>/i, (m) => m + STORAGE_SHIM);
+  if (/<html[^>]*>/i.test(html)) return html.replace(/<html[^>]*>/i, (m) => m + STORAGE_SHIM);
+  return STORAGE_SHIM + html;
+}
+
 export function CodeBlock({ code, lang, ext, autoRun, hideCode }: { code: string; lang: string; ext: string; autoRun?: boolean; hideCode?: boolean }) {
   const [run, setRun] = useState(false); const [runKey,setRunKey]=useState(0); const [out, setOut] = useState("");
   const _lm: Record<string,string> = {"html/css":"html",js:"javascript",ts:"typescript",py:"python","c++":"cpp","c#":"csharp",sh:"bash",shell:"bash",rb:"ruby",rs:"rust",kt:"kotlin",jsx:"react",tsx:"react"};
   const _ll = lang.toLowerCase().trim(); lang = _lm[_ll] || _ll;
   const runnable = ["html","javascript","typescript","css","python","sql","lua"].includes(lang);
   const _js = code.replace(/^#!.*\n/, "").replace(/<\/script>/g, "<\\/script>");
-  const srcDoc = lang==="html" ? code : lang==="css" ? `<style>${code}</style><p>CSS preview</p>` : `<body style="font-family:monospace;padding:12px"><pre id="out" style="white-space:pre-wrap;margin:0"></pre><script>const _o=document.getElementById("out");const _w=s=>{_o.textContent+=s};console.log=(...a)=>_w(a.join(" ")+"\\n");console.error=console.log;console.warn=console.log;var process={argv:["node","code.js"],env:{},exit:c=>{throw new Error("process.exit("+(c||0)+")")},stdout:{write:s=>_w(String(s))},stderr:{write:s=>_w(String(s))}};var module={exports:{}};var exports=module.exports;var __dirname="/";var __filename="/code.js";try{${_js}}catch(e){_w("Error: "+e.message+"\\n")}<\/script></body>`;
+  const srcDoc = lang==="html" ? withShim(code) : lang==="css" ? `<style>${code}</style><p>CSS preview</p>` : `${STORAGE_SHIM}<body style="font-family:monospace;padding:12px"><pre id="out" style="white-space:pre-wrap;margin:0"></pre><script>const _o=document.getElementById("out");const _w=s=>{_o.textContent+=s};console.log=(...a)=>_w(a.join(" ")+"\\n");console.error=console.log;console.warn=console.log;var process={argv:["node","code.js"],env:{},exit:c=>{throw new Error("process.exit("+(c||0)+")")},stdout:{write:s=>_w(String(s))},stderr:{write:s=>_w(String(s))}};var module={exports:{}};var exports=module.exports;var __dirname="/";var __filename="/code.js";try{${_js}}catch(e){_w("Error: "+e.message+"\\n")}<\/script></body>`;
   async function runPython() {
     setRun(true); setOut("Loading Python…");
     try {
@@ -72,7 +84,7 @@ export function CodeBlock({ code, lang, ext, autoRun, hideCode }: { code: string
       <button className="btn" style={{minHeight:36,fontSize:13}} onClick={()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([code],{type:"text/plain"}));a.download=`yatools-code.${ext}`;a.click();}}>Download</button>
     </div>
     {!hideCode && <pre style={{margin:0,padding:12,overflowX:"auto",fontSize:13,lineHeight:1.55}}><code>{code}</code></pre>}
-    {run && ["html","css","javascript","js"].includes(lang.toLowerCase()) && <iframe key={runKey} title="Code preview" sandbox="allow-scripts" srcDoc={srcDoc} style={{width:"100%",height:"100%",minHeight:420,border:0,background:"#fff"}} />}
+    {run && ["html","css","javascript","js"].includes(lang.toLowerCase()) && <iframe key={runKey} title="Code preview" sandbox="allow-scripts allow-modals" srcDoc={srcDoc} style={{width:"100%",height:"100%",minHeight:420,border:0,background:"#fff"}} />}
     {run && !["html","css","javascript","js"].includes(lang.toLowerCase()) && <pre style={{margin:0,padding:12,background:"#111",color:"#0f0",overflowX:"auto",fontSize:13}}>{out}</pre>}
     {!runnable && <p style={{margin:0,padding:"6px 10px",fontSize:12}}>Run in browser: HTML/CSS/JS/TypeScript/Python/SQL/Lua. This language (e.g. Java/C++/PHP/Ruby/Go/Rust): copy or download to run — no fake compile.</p>}
   </div>);
