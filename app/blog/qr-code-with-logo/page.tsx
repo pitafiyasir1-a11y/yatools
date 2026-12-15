@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { pageMeta, faqJsonLd, breadcrumbJsonLd } from "@/lib/site";
+import { pageMeta, faqJsonLd } from "@/lib/site";
 import { JsonLd, FaqList, RelatedTools, SectionHead } from "../../tools/tool-parts";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { postBySlug, articleJsonLd, POSTS } from "../posts";
+import { postBySlug, articleJsonLd, POSTS, relatedPosts } from "../posts";
 
 const post = postBySlug("qr-code-with-logo")!;
 
@@ -47,20 +47,13 @@ const faqs = [
   },
 ];
 
-const morePosts = POSTS.filter((p) => p.slug !== post.slug).slice(0, 3);
+const morePosts = relatedPosts(post, POSTS);
 
 export default function QrCodeLogoPost() {
   return (
     <>
       <JsonLd data={articleJsonLd(post, "Make a QR code with your logo for free: generate a high-error-correction QR, add your logo the right way, and test it. Simple 3-step guide.")} />
       <JsonLd data={faqJsonLd(faqs)} />
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: "Blog", path: "/blog" },
-          { name: post.title, path: `/blog/${post.slug}` },
-        ])}
-      />
       <div className="wrap" style={{ paddingTop: 40, paddingBottom: 60 }}>
         <Breadcrumbs
           items={[

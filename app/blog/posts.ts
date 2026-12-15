@@ -236,3 +236,31 @@ export function blogJsonLd() {
     })),
   };
 }
+
+const GENERIC_TAGS = new Set(["how-to", "guides", "guide", "roundup"]);
+const STOP = new Set(["how","to","free","online","with","without","your","the","for","and","in","on","a","an","of","best","guide","2026"]);
+function tokens(t: string): Set<string> {
+  return new Set(t.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w)));
+}
+/** Topic-based related posts: shared tags first, then title/slug token
+ * overlap, newest as tiebreak. Never the same first-3 for every post. */
+export function relatedPosts<T extends { slug: string; title: string; tags?: string[]; date?: string }>(
+  current: { slug: string; title: string; tags?: string[] },
+  candidates: T[],
+  count = 3,
+): T[] {
+  const curTags = new Set((current.tags || []).map((t) => t.toLowerCase()).filter((t) => !GENERIC_TAGS.has(t)));
+  const curTokens = tokens(`${current.title} ${current.slug.replace(/-/g, " ")}`);
+  return candidates
+    .filter((c) => c.slug !== current.slug)
+    .map((c) => {
+      const tags = (c.tags || []).map((t) => t.toLowerCase()).filter((t) => !GENERIC_TAGS.has(t));
+      const tagScore = tags.filter((t) => curTags.has(t)).length * 10;
+      const tok = tokens(`${c.title} ${c.slug.replace(/-/g, " ")}`);
+      const tokScore = [...tok].filter((w) => curTokens.has(w)).length;
+      return { c, score: tagScore + tokScore };
+    })
+    .sort((a, b) => b.score - a.score || String(b.c.date || "").localeCompare(String(a.c.date || "")))
+    .slice(0, count)
+    .map((x) => x.c);
+}
