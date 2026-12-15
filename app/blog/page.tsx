@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SITE, pageMeta, breadcrumbJsonLd } from "@/lib/site";
+import { SITE, pageMeta } from "@/lib/site";
 import { JsonLd } from "../tools/tool-parts";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import { POSTS, blogJsonLd, type BlogPostMeta } from "./posts";
@@ -39,12 +39,6 @@ export default function BlogIndex() {
   return (
     <>
       <JsonLd data={blogJsonLd()} />
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: "Blog", path: "/blog" },
-        ])}
-      />
       <div className="wrap" style={{ paddingTop: 40, paddingBottom: 60 }}>
         <Breadcrumbs
           items={[
