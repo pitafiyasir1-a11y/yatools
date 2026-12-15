@@ -41,7 +41,7 @@ export default function AiChatbotClient({ initialPersona = "general" }: { initia
       const recent = history.slice(-8);
       setMessages([...history, { role: "assistant", text: "" }]);
       const reply = await aiTextStream(persona.system + "\n\n" + recent.map((m) => `${m.role}: ${m.text}`).join("\n"), aiModel,
-        (partial) => setMessages([...history, { role: "assistant", text: partial }]));
+        (partial) => setMessages([...history, { role: "assistant", text: partial }]), "chat");
       if (!reply) throw new Error("The AI returned an empty reply. Please try again.");
       setMessages([...history, { role: "assistant", text: reply }]);
     } catch (e) {

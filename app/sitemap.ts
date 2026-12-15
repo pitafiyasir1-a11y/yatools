@@ -59,14 +59,18 @@ function postRoute(slug: string, date: string): Route {
 export default function sitemap({ id }: { id: string }): MetadataRoute.Sitemap {
   const allPosts = [
     ...POSTS.map((p) => ({ slug: p.slug, date: p.date })),
-    ...getAdminPosts(true).map((p) => ({ slug: p.slug, date: p.updatedAt ?? p.date })),
+    // Exclude republications whose canonical points off-site: listing
+    // them asks Google to index a URL we tell it is not canonical.
+    ...getAdminPosts(true)
+      .filter((p) => !p.canonicalUrl || p.canonicalUrl.startsWith(SITE.url))
+      .map((p) => ({ slug: p.slug, date: p.updatedAt ?? p.date })),
   ];
 
   let routes: Route[];
   if (id === "priority") {
     routes = [
       { path: "/", priority: 1.0, lastModified: new Date("2026-12-13") },
-      ...["/pdf-tools", "/image-tools", "/video-tools", "/audio-tools", "/developer-tools"].map(
+      ...["/tools", "/pdf-tools", "/image-tools", "/video-tools", "/audio-tools", "/developer-tools"].map(
         (path) => ({ path, priority: 0.8, lastModified: new Date("2026-12-13") })
       ),
       ...["ai-assistant","student-gpt","business-gpt","ethical-hacker-gpt","coding-gpt","marketing-seo-gpt","writing-gpt","data-excel-gpt","career-interview-gpt","teacher-gpt"].map((slug) => ({ path: `/ai/${slug}`, priority: 0.9, lastModified: new Date("2026-12-14") })),
