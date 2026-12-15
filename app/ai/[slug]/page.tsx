@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { pageMeta, faqJsonLd } from "@/lib/site";
+import { pageMeta, faqJsonLd, breadcrumbJsonLd, webApplicationJsonLd } from "@/lib/site";
 import { AI_PERSONAS } from "@/lib/ai-personas";
 import ToolClient from "@/app/tools/ai-chatbot/ToolClient";
 
@@ -32,6 +32,8 @@ export default async function AiPersonaPage({ params }: { params: Promise<{ slug
   return (
     <main className="wrap max-w-4xl mx-auto px-4 pt-24 md:pt-28 pb-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faqs)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "AI GPTs", path: "/ai/ai-assistant" }, { name: p.name, path: `/ai/${p.slug}` }])) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webApplicationJsonLd({ name: p.name, path: `/ai/${p.slug}`, description: `${p.name}: ${p.tagline}. Free ${p.keyword}, no sign-up.` })) }} />
       <header className="card mb-6 p-6 md:p-8" style={{ position: "relative", zIndex: 1 }}>
         <p className="eyebrow mb-3"><span className="dot" aria-hidden="true" /> Free AI GPT · No sign-up</p>
         <h1 className="text-3xl md:text-5xl font-bold mb-3" style={{ color: "var(--text)", lineHeight: 1.1 }}>{p.name}</h1>

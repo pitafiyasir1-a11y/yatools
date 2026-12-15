@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { marked } from "marked";
-import { SITE, pageMeta, faqJsonLd, breadcrumbJsonLd } from "@/lib/site";
+import { SITE, pageMeta, faqJsonLd } from "@/lib/site";
 import {
   getAdminPost,
   getAdminPosts,
@@ -11,7 +11,7 @@ import {
   type AdminPost,
 } from "@/lib/admin-posts";
 import { JsonLd, FaqList, RelatedTools, SectionHead } from "../../tools/tool-parts";
-import { POSTS, articleJsonLd } from "../posts";
+import { POSTS, articleJsonLd, relatedPosts as pickRelated } from "../posts";
 import Breadcrumbs from "@/components/Breadcrumbs";
 
 /* Dynamic route for admin/automation-created posts.
@@ -54,7 +54,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 /** Render markdown to HTML. Content comes from the site owner / automation (trusted),
     but we still strip script tags and javascript: URLs as defense in depth. */
 function renderMarkdown(md: string): string {
-  let html = marked.parse(md, { async: false }) as string;
+  // Page template already renders the title as H1 — strip a leading
+  // markdown "# Title" so posts never show two H1s.
+  const body = md.replace(/^\s*#\s+[^\n]*\n?/, "");
+  let html = marked.parse(body, { async: false }) as string;
   html = html.replace(/<script[\s\S]*?<\/script>/gi, "");
   html = html.replace(/\s+on\w+="[^"]*"/gi, "");
   html = html.replace(/href="javascript:[^"]*"/gi, 'href="#"');
@@ -71,19 +74,15 @@ export default async function AdminBlogPost({ params }: { params: Promise<{ slug
   const readTime = adminPostReadTime(post.contentMarkdown);
   const html = renderMarkdown(post.contentMarkdown);
 
-  const relatedPosts = [...POSTS.map((p) => ({ slug: p.slug, title: p.title })), ...getAdminPosts(true).filter((p) => p.slug !== post.slug).map((p) => ({ slug: p.slug, title: p.title }))].slice(0, 3);
+  const relatedPosts = pickRelated(post, [
+    ...POSTS.map((p) => ({ slug: p.slug, title: p.title, tags: p.tags, date: p.date })),
+    ...getAdminPosts(true).map((p) => ({ slug: p.slug, title: p.title, tags: p.tags, date: p.date })),
+  ]);
 
   return (
     <>
       <JsonLd data={articleJsonLd(meta, post.metaDescription)} />
       {post.faqs.length > 0 && <JsonLd data={faqJsonLd(post.faqs)} />}
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: "Blog", path: "/blog" },
-          { name: post.title, path: `/blog/${post.slug}` },
-        ])}
-      />
       <div className="wrap" style={{ paddingTop: 40, paddingBottom: 60 }}>
         <Breadcrumbs
           items={[

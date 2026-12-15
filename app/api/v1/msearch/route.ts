@@ -2,11 +2,12 @@
  * GET /api/v1/msearch?q=
  * Movie/TV search. Primary: yatools /api/msearch?q=, adapted defensively to
  *   { results: [{ title, type, year, rating, image, url }] }.
- * Fallback: TVMaze search/shows (TV-only) with an in-memory ~1req/2s throttle.
+ * Primary via fetchUpstream (freeapi.pro first, ahm7 fallback).
+ * Fallback: TVMaze search/shows (TV-only, ~1req/2s throttle), then Wikipedia.
  */
 
 import { checkRateLimit } from "@/lib/proxy/rate-limit";
-import { UPSTREAM, TIMEOUTS, okJson, errJson, rateLimited } from "@/lib/proxy/upstream";
+import { TIMEOUTS, okJson, errJson, rateLimited, fetchUpstream } from "@/lib/proxy/upstream";
 
 export const runtime = "nodejs";
 
@@ -168,13 +169,13 @@ export async function GET(req: Request): Promise<Response> {
     return errJson("QUERY_TOO_LONG", "Please keep your search under 100 characters.", 400);
   }
 
-  // 1) Primary: yatools.
+  // 1) Primary: fetchUpstream = freeapi.pro first, ahm7 fallback
+  // (ahm7 alone is dead/moved — never call UPSTREAM directly here).
   try {
-    const res = await fetch(`${UPSTREAM}/api/msearch?q=${encodeURIComponent(q)}`, {
+    const { res, fallbackUsed } = await fetchUpstream(`/api/msearch?q=${encodeURIComponent(q)}`, {
       headers: { accept: "application/json" },
-      signal: AbortSignal.timeout(TIMEOUTS.msearch),
+      timeoutMs: TIMEOUTS.msearch,
     });
-    if (!res.ok) throw new Error(`upstream ${res.status}`);
     const json = (await res.json()) as unknown;
     const results = adaptMsearch(json);
     const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -182,15 +183,16 @@ export async function GET(req: Request): Promise<Response> {
       const wiki = await viaWikipedia(q);
       if (wiki.length) return okJson({ results: [...wiki, ...results] }, "yatools", true);
     }
-    return okJson({ results }, "yatools");
+    return okJson({ results }, "yatools", fallbackUsed);
   } catch {
-    // 2) Fallbacks: Wikipedia (movies) + TVMaze (TV shows).
-    const wiki = await viaWikipedia(q);
-    if (wiki.length) return okJson({ results: wiki }, "yatools", true);
+    // 2) Fallbacks: TVMaze (TV shows, real posters/ratings) before
+    // Wikipedia (movies, text-only) — Wikipedia only if TVMaze misses.
     const tv = await viaTvmaze(q);
     if (tv) {
       return okJson({ results: tv, tvOnly: true }, "tvmaze", true);
     }
+    const wiki = await viaWikipedia(q);
+    if (wiki.length) return okJson({ results: wiki }, "yatools", true);
   }
 
   return errJson(

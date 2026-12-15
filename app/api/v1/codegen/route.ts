@@ -3,7 +3,7 @@
  * Free→cheapest dynamic models (lib/ai-models). SSE when stream:true:
  * data {"content"} ... data {"done":true,"model","fellBack"} [DONE] */
 import { createHash } from "crypto";
-import { runAi, looksCut } from "@/lib/ai-models";
+import { runAi, looksCut, jsSyntaxError } from "@/lib/ai-models";
 import { getClientIp } from "@/lib/proxy/rate-limit";
 import { okJson, errJson } from "@/lib/proxy/upstream";
 export const runtime = "nodejs";
@@ -18,18 +18,21 @@ function rateOk(req: Request) {
 }
 export async function POST(req: Request): Promise<Response> {
   if (!rateOk(req)) return errJson("RATE_LIMITED", "Too many requests this hour. Please wait a little.", 429, "yatools", true);
-  let body: { prompt?: unknown; model?: unknown; stream?: unknown };
+  let body: { prompt?: unknown; model?: unknown; stream?: unknown; kind?: unknown; nonce?: unknown; regenerate?: unknown };
   try { body = await req.json(); } catch { return errJson("BAD_JSON", "Body must be valid JSON.", 400, "yatools"); }
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
   if (prompt.length < 1 || prompt.length > 40000) return errJson("BAD_PROMPT", "Prompt must be 1-40000 characters.", 400, "yatools");
   const model = typeof body.model === "string" ? body.model : "auto";
   const hash = createHash("sha256").update("v2" + model + prompt).digest("hex");
-  const cached = cache.get(hash);
+  // Regenerate/nonce bypasses the cache read (user asked for a new
+  // answer); the fresh result still replaces the cached one.
+  const bypassCache = body.regenerate === true || (typeof body.nonce === "string" && body.nonce.length > 0) || typeof body.nonce === "number";
+  const cached = bypassCache ? undefined : cache.get(hash);
   const fresh = cached && Date.now() - cached.at < 24 * 3600_000 ? cached.text : null;
   const run = async (onChunk: (t: string) => void, onReplace?: (t: string) => void) => {
-    if (fresh) { onChunk(fresh); return { text: fresh, model: "cache", fellBack: false }; }
+    if (fresh) { onChunk(fresh); return { text: fresh, model: "cache", fellBack: false, truncated: false }; }
     const r = await runAi(prompt, { model, kind: "code", onChunk, onReplace });
-    if (!looksCut(r.text)) cache.set(hash, { text: r.text, at: Date.now() });
+    if (!r.truncated && !looksCut(r.text) && !jsSyntaxError(r.text)) cache.set(hash, { text: r.text, at: Date.now() });
     if (cache.size > 500) cache.delete(cache.keys().next().value as string);
     return r;
   };
@@ -41,7 +44,7 @@ export async function POST(req: Request): Promise<Response> {
   const stream = new ReadableStream({
     async start(controller) {
       const send = (o: unknown) => controller.enqueue(enc.encode(`data: ${JSON.stringify(o)}\n\n`));
-      try { const r = await run((t) => send({ content: t }), (t) => send({ replace: t })); send({ done: true, model: r.model, fellBack: r.fellBack }); }
+      try { const r = await run((t) => send({ content: t }), (t) => send({ replace: t })); send({ done: true, model: r.model, fellBack: r.fellBack, truncated: !!r.truncated }); }
       catch { send({ error: "busy" }); }
       controller.enqueue(enc.encode("data: [DONE]\n\n")); controller.close();
     },
