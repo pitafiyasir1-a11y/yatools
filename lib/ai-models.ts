@@ -537,16 +537,27 @@ async function autoRun(order: AiModel[], prompt: string,
   // instead (cheap token models <=0.6cr, then hidden backup) and let
   // the first real delivery win.
   const cheapToken = usable.filter((m) => !m.free && !m.backup && m.coding && (m.pricePerRequest ?? 99) <= MAX_CREDITS_PER_REQUEST);
-  const racers = isCode
-    ? [...usable.filter((m) => m.backup), ...usable.filter((m) => (m.pricePerRequest ?? 0) > MAX_CREDITS_PER_REQUEST && (m.pricePerRequest ?? 99) <= 1), ...codingFree, ...cheapToken].slice(0, 6)
-    : free.slice(0, 4);
+  // Code race order: FREE coding models first (0 credits), cheap <=0.6
+  // next, and only then the paid/backup hedge — launched at 8s/15s if
+  // no free model has produced a first token, so credits are spent
+  // only when free models are actually stuck, never by default.
+  const paidHedge = usable.filter((m) => m.backup || ((m.pricePerRequest ?? 0) > MAX_CREDITS_PER_REQUEST && (m.pricePerRequest ?? 99) <= 1));
+  const codeRacers: { m: AiModel; delay: number }[] = [
+    ...codingFree.slice(0, 3).map((m, i) => ({ m, delay: i < 2 ? 0 : 4000 })),
+    ...cheapToken.slice(0, 1).map((m) => ({ m, delay: 6000 })),
+    ...paidHedge.slice(0, 2).map((m, i) => ({ m, delay: i === 0 ? 8000 : 15000 })),
+  ].filter((x, i, a) => a.findIndex((y) => y.m.id === x.m.id) === i).slice(0, 6);
+  // No free/cheap racer at all: paid hedge starts now, not after 8s idle.
+  if (codeRacers.length && !codingFree.length && !cheapToken.length)
+    codeRacers.forEach((x, i) => { x.delay = i * 7000; });
+  const racers = isCode ? codeRacers.map((x) => x.m) : free.slice(0, 4);
   let lastErr: unknown = null;
   if (racers.length > 1) {
-    const r = await raceFree(racers, prompt, { ...base, firstTokenMs: isCode ? 100_000 : 30_000, stagger: isCode ? [0, 0, 8000, 20000, 35000, 50000] : undefined }, onChunk);
+    const r = await raceFree(racers, prompt, { ...base, firstTokenMs: isCode ? 100_000 : 30_000, stagger: isCode ? codeRacers.map((x) => x.delay) : undefined }, onChunk);
     if (r) return r;
   }
   const raced = new Set(racers.length > 1 ? racers.map((m) => m.id) : []);
-  const deadline = Date.now() + (isCode ? 170_000 : 180_000);
+  const deadline = Date.now() + base.totalMs;
   for (const m of isCode ? usable.filter(m=>m.coding) : usable) {
     if (raced.has(m.id)) continue;
     if (Date.now() > deadline) break;
@@ -590,7 +601,9 @@ export async function runVision(image: string, prompt: string): Promise<string> 
   throw new Error("vision unavailable");
 }
 
-function jsSyntaxError(text: string): string | null {
+/** JS syntax error in generated code/HTML, or null. Used to keep
+ * syntax-broken results out of the response cache. */
+export function jsSyntaxError(text: string): string | null {
   const scripts = [...text.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
   const bodies = scripts.length ? scripts : (/^\s*(function|const|let|var|class)\b/.test(text) ? [text] : []);
   for (const b of bodies) {
@@ -601,8 +614,11 @@ function jsSyntaxError(text: string): string | null {
 export async function runAi(rawPrompt: string, opts: { model?: string; kind?: "chat" | "code"; onChunk?: (t: string) => void; onReplace?: (t: string) => void } = {}):
   Promise<{ text: string; model: string; fellBack: boolean; truncated?: boolean }> {
   const deadlineAt = Date.now() + (opts.kind === "code" ? 240_000 : 260_000);
-  const r = await runAiOnce(rawPrompt, { ...opts, deadlineAt });
-  let text = await continueIfCut(r.text, rawPrompt, opts.onChunk || (()=>{}), 0, !!r.truncated, opts.kind || "chat", deadlineAt - 60_000);
+  // Reserve budget for auto-continue/repair: the first pass may not eat
+  // the whole deadline, or a cut answer has no time left to finish.
+  const reserveMs = opts.kind === "code" ? 75_000 : 45_000;
+  const r = await runAiOnce(rawPrompt, { ...opts, deadlineAt: deadlineAt - reserveMs });
+  let text = await continueIfCut(r.text, rawPrompt, opts.onChunk || (()=>{}), 0, !!r.truncated, opts.kind || "chat", deadlineAt - 30_000);
   // Complete-looking HTML with broken JS is not done (snake syntax error
   // live 2026-12-14): one repair round, replace streamed code if valid.
   if (opts.kind === "code") {
@@ -619,5 +635,7 @@ export async function runAi(rawPrompt: string, opts: { model?: string; kind?: "c
   }
   // HTML complete but fence left open: close fence ourselves (not truncation)
   if ((text.match(/```/g)||[]).length % 2 === 1 && /<\/html>/i.test(text)) { text += "\n```"; (opts.onChunk||(()=>{}))("\n```"); }
-  return { ...r, text };
+  // Final truth for the done event: still cut or syntax-broken = truncated.
+  const truncated = looksCut(text) || (opts.kind === "code" && !!jsSyntaxError(text));
+  return { ...r, text, truncated };
 }
