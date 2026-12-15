@@ -68,6 +68,57 @@ function asYouTubeUrl(v: unknown): string | null {
 }
 
 
+
+function makeSrt(segments?: { start: number; end: number; text: string }[]): string | undefined {
+  if (!Array.isArray(segments) || !segments.length) return undefined;
+  const ts = (sec: number) => { const h = Math.floor(sec/3600), mi = Math.floor(sec%3600/60), se = Math.floor(sec%60), ms = Math.floor((sec%1)*1000);
+    return `${String(h).padStart(2,"0")}:${String(mi).padStart(2,"0")}:${String(se).padStart(2,"0")},${String(ms).padStart(3,"0")}`; };
+  return segments.map((g, i) => `${i+1}\n${ts(g.start)} --> ${ts(g.end)}\n${g.text.trim()}\n`).join("\n");
+}
+
+/** Free Whisper lane (env-gated, provider name never shown): tried FIRST for
+ * uploads. Any limit/error returns null so the next lane runs — the user
+ * never sees a limit or error from this lane. */
+async function viaFreeWhisper(audioDataUrl: string, language?: string, translate?: string, timestamps?: string): Promise<{ text: string; language?: string; srt?: string } | null> {
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID || process.env.CF_ACCOUNT_ID;
+  const token = process.env.CLOUDFLARE_API_TOKEN || process.env.CF_API_TOKEN;
+  if (!accountId || !token) return null;
+  try {
+    const m = /^data:([^;]+);base64,(.+)$/.exec(audioDataUrl);
+    if (!m) return null;
+    const buf = Buffer.from(m[2], "base64");
+    if (!buf.length || buf.length > 25 * 1024 * 1024) return null;
+    const payload: Record<string, unknown> = {
+      audio: m[2],
+      task: translate === "1" ? "translate" : "transcribe",
+      vad_filter: true,
+    };
+    if (language && translate !== "1") payload.language = language.slice(0, 10);
+    const res = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/openai/whisper-large-v3-turbo`,
+      {
+        method: "POST",
+        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(120_000),
+      },
+    );
+    if (!res.ok) return null;
+    const j = (await res.json()) as {
+      success?: boolean;
+      result?: { text?: string; transcription_info?: { language?: string };
+        segments?: { start: number; end: number; text: string }[] };
+    };
+    const r = j.result;
+    if (!r || typeof r.text !== "string" || !r.text.trim()) return null;
+    return {
+      text: r.text,
+      language: r.transcription_info?.language,
+      srt: timestamps === "1" ? makeSrt(r.segments) : undefined,
+    };
+  } catch { return null; }
+}
+
 /** Env-gated Whisper upload path (key set separately in Vercel env,
  * never in repo/site, provider name never shown). Returns null when
  * no key or on failure, so the existing upstream path still runs. */
@@ -162,8 +213,9 @@ export async function POST(req: Request): Promise<Response> {
   }
 
   if (!ytUrl && typeof audio === "string") {
-    const w = await viaWhisper(audio, asOptionalString(filename) || "audio.mp3",
-      asOptionalString(language), optTranslate, asFlag(timestamps));
+    const w = (await viaFreeWhisper(audio, asOptionalString(language), optTranslate, asFlag(timestamps)))
+      ?? (await viaWhisper(audio, asOptionalString(filename) || "audio.mp3",
+        asOptionalString(language), optTranslate, asFlag(timestamps)));
     if (w) return okJson({ text: w.text, language: w.language, model: "turbo", srt: w.srt }, "yatools", true);
   }
   // freeapi.pro first, ahm7 fallback (fetchUpstream order flipped 2026-11-18:
