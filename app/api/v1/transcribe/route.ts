@@ -80,9 +80,6 @@ function makeSrt(segments?: { start: number; end: number; text: string }[]): str
  * uploads. Any limit/error returns null so the next lane runs — the user
  * never sees a limit or error from this lane. */
 async function viaFreeWhisper(audioDataUrl: string, language?: string, translate?: string, timestamps?: string): Promise<{ text: string; language?: string; srt?: string } | null> {
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID || process.env.CF_ACCOUNT_ID;
-  const token = process.env.CLOUDFLARE_API_TOKEN || process.env.CF_API_TOKEN;
-  if (!accountId || !token) return null;
   try {
     const m = /^data:([^;]+);base64,(.+)$/.exec(audioDataUrl);
     if (!m) return null;
@@ -94,6 +91,43 @@ async function viaFreeWhisper(audioDataUrl: string, language?: string, translate
       vad_filter: true,
     };
     if (language && translate !== "1") payload.language = language.slice(0, 10);
+
+    // Lane A: our own free Whisper worker (secret only in env, never in repo).
+    const workerSecret = process.env.WHISPER_WORKER_SECRET;
+    if (workerSecret) {
+      try {
+        const workerUrl = process.env.WHISPER_WORKER_URL
+          || "https://yatools-whisper.yasirabbas-digital.workers.dev/";
+        const res = await fetch(workerUrl, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-whisper-secret": workerSecret,
+            "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36",
+          },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(120_000),
+        });
+        if (res.ok) {
+          const j = (await res.json()) as {
+            text?: string; language?: string;
+            segments?: { start: number; end: number; text: string }[];
+          };
+          if (typeof j.text === "string" && j.text.trim()) {
+            return {
+              text: j.text,
+              language: j.language,
+              srt: timestamps === "1" ? makeSrt(j.segments) : undefined,
+            };
+          }
+        }
+      } catch { /* fall through to next lane */ }
+    }
+
+    // Lane B: direct free Whisper API (env-gated token).
+    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID || process.env.CF_ACCOUNT_ID;
+    const token = process.env.CLOUDFLARE_API_TOKEN || process.env.CF_API_TOKEN;
+    if (!accountId || !token) return null;
     const res = await fetch(
       `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/openai/whisper-large-v3-turbo`,
       {
