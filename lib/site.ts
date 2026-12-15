@@ -1271,13 +1271,13 @@ export function pageMeta(opts: {
       url,
       siteName: SITE.name,
       type: "website",
-      images: [{ url: `${SITE.url}/logo-full.png`, width: 1200, height: 1200, alt: "YATools — 100 free online tools and AI GPTs" }],
+      images: [{ url: `${SITE.url}/og-image.jpg`, width: 1200, height: 630, alt: "YATools — 100 free online tools and AI GPTs" }],
     },
     twitter: {
       card: "summary_large_image",
       title: opts.title,
       description: opts.description,
-      images: [`${SITE.url}/logo-full.png`],
+      images: [`${SITE.url}/og-image.jpg`],
     },
   };
 }
@@ -1291,6 +1291,20 @@ export function orgJsonLd() {
     url: SITE.url,
     description: SITE.description,
     logo: "https://yatools.dpdns.org/og-image.jpg",
+  };
+}
+
+/** Generic WebApplication JSON-LD (AI GPT pages, compiler, hubs). */
+export function webApplicationJsonLd(opts: { name: string; path: string; description: string }) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: `${opts.name} — ${SITE.name}`,
+    url: `${SITE.url}${opts.path}`,
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Web",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    description: opts.description,
   };
 }
 
