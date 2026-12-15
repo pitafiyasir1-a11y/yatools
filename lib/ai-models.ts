@@ -17,24 +17,34 @@ export type AiModel = {
   pricePerRequest: number | null; // credits, when known
   priceNote: string; free: boolean; coding: boolean; selectable: boolean;
   backup?: boolean; // hidden token-priced backup: cascade-only, never in selector
+  hidden?: boolean; // cascade-only free lane, never in selector/models list
   tokenPrice?: { input: number; output: number }; // credits per 1M tokens
   priceLabel: string; // FREE | "in X / out Y credits per 1M tokens" | "X credits/request"
 };
 type ProviderCfg = {
   name: string; envKey?: string; base?: string; kind: "openai" | "gemini" | "cloudflare" | "pollinations";
   prefs: string[]; freeTier: boolean; tier: number; headers?: Record<string, string>;
+  staticOnly?: boolean; hidden?: boolean; displayLabel?: string;
 };
+// Cascade order (Yasir 2026-12-15): Z.AI free first, existing free next,
+// hidden no-key free lane late, Pollinations last. Any limit/error/timeout
+// auto-switches to the next lane; user never sees a limit or raw error.
+// Provider names are internal only — labels are model names / YATools Free.
 const PROVIDERS: ProviderCfg[] = [
-  { name: "groq", envKey: "GROQ_API_KEY", base: "https://api.groq.com/openai/v1", kind: "openai", freeTier: true, tier: 0,
+  { name: "zai", envKey: "ZAI_API_KEY", base: "https://api.z.ai/api/paas/v4", kind: "openai", freeTier: true, tier: 0,
+    staticOnly: true, prefs: ["glm-4.7-flash", "glm-4.5-flash"] },
+  { name: "groq", envKey: "GROQ_API_KEY", base: "https://api.groq.com/openai/v1", kind: "openai", freeTier: true, tier: 1,
     prefs: ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3-32b"] },
-  { name: "gemini", envKey: "GEMINI_API_KEY", kind: "gemini", freeTier: true, tier: 0,
+  { name: "gemini", envKey: "GEMINI_API_KEY", kind: "gemini", freeTier: true, tier: 1,
     prefs: ["gemini-2.5-flash-lite", "gemma-3-27b-it"] },
-  { name: "cloudflare", kind: "cloudflare", freeTier: true, tier: 0, prefs: ["@cf/openai/gpt-oss-120b"] },
-  { name: "openrouter", envKey: "OPENROUTER_API_KEY", base: "https://openrouter.ai/api/v1", kind: "openai", freeTier: true, tier: 0,
+  { name: "cloudflare", kind: "cloudflare", freeTier: true, tier: 1, prefs: ["@cf/openai/gpt-oss-120b"] },
+  { name: "openrouter", envKey: "OPENROUTER_API_KEY", base: "https://openrouter.ai/api/v1", kind: "openai", freeTier: true, tier: 1,
     prefs: ["openrouter/free"], headers: { "http-referer": "https://yatools.dpdns.org", "x-title": "YATools" } },
-  { name: "hcnsec", envKey: "HCNSEC_API_KEY", base: "https://api.hcnsec.cn/v1", kind: "openai", freeTier: false, tier: 1,
+  { name: "hcnsec", envKey: "HCNSEC_API_KEY", base: "https://api.hcnsec.cn/v1", kind: "openai", freeTier: false, tier: 2,
     prefs: ["Qwen3.8-Flash-Next", "MiniMax-M3.1-Flash", "DeepSeek-V4.1-Flash", "glm-5.3-flash", "spark-x2.5", "Qwen3.6-35B-A3B", "Qwen3.8-27B", "glm-5.3", "kimi-k3.1-pro"] },
-  { name: "pollinations", kind: "pollinations", freeTier: true, tier: 2, prefs: ["YATools Free"] },
+  { name: "kilo", base: "https://api.kilo.ai/api/gateway", kind: "openai", freeTier: true, tier: 3,
+    staticOnly: true, hidden: true, displayLabel: "YATools Free", prefs: ["kilo-auto/free"] },
+  { name: "pollinations", kind: "pollinations", freeTier: true, tier: 4, prefs: ["YATools Free"] },
 ];
 /** Verified on hcnsec dashboard 2026-12-13 18:10 PKT hourly check (credits/request;
  * only Qwen3.8-Flash-Next + MiniMax-M3.1-Flash are free 0; no step-5-preview exists,
@@ -108,7 +118,7 @@ function normalize(cfg: ProviderCfg, id: string, apiPrice: number | null): AiMod
   const tokEst = tok ? Math.round(((tok.input * 2000 + tok.output * 8000) / 1e6) * 1000) / 1000 : undefined;
   const price = apiPrice ?? (known !== undefined ? known : tokEst !== undefined ? tokEst : cfg.freeTier ? 0 : null);
   return {
-    id: `${cfg.name}:${id}`, provider: cfg.name, label: id,
+    id: `${cfg.name}:${id}`, provider: cfg.name, label: cfg.displayLabel || id,
     pricePerRequest: price,
     priceNote: price === 0 ? "free (0 credits)"
       : tok ? `token-priced: input ${tok.input} / output ${tok.output} credits per 1M tokens (checked 2026-12-13)`
@@ -118,9 +128,10 @@ function normalize(cfg: ProviderCfg, id: string, apiPrice: number | null): AiMod
     priceLabel: price === 0 ? "FREE"
       : tok ? `in ${tok.input} / out ${tok.output} credits per 1M tokens`
       : price !== null ? `${price} credits/request` : "price unknown",
-    free: price === 0, coding: CODING_RE.test(id),
+    free: price === 0, coding: CODING_RE.test(id) || cfg.name === "kilo" || cfg.name === "pollinations",
+    hidden: !!cfg.hidden,
     backup: isTokenBackup(tok, tokEst) && id.toLowerCase() !== "auto",
-    selectable: !isTokenBackup(tok, tokEst),
+    selectable: !cfg.hidden && !isTokenBackup(tok, tokEst),
     ...(tok ? { tokenPrice: tok } : {}),
   };
 }
@@ -130,6 +141,11 @@ async function fetchProviderModels(cfg: ProviderCfg, force = false): Promise<AiM
   if (cfg.kind === "cloudflare" && !(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN)) return [];
   const hit = cache.get(cfg.name);
   if (!force && hit && Date.now() - hit.at < CACHE_MS) return hit.models;
+  if (cfg.staticOnly) {
+    const models = cfg.prefs.map((p) => normalize(cfg, p, null));
+    cache.set(cfg.name, { at: Date.now(), models });
+    return models;
+  }
   let models: AiModel[] | null = null;
   try {
     if (cfg.kind === "openai" && cfg.base && key) {
@@ -197,7 +213,7 @@ async function allModels(): Promise<AiModel[]> {
 }
 const tierOf = new Map(PROVIDERS.map((p) => [p.name, p.tier]));
 function sortSelectable(all: AiModel[]): AiModel[] {
-  return all.filter((m) => m.selectable && !m.backup && m.pricePerRequest !== null && m.pricePerRequest <= MAX_CREDITS_PER_REQUEST)
+  return all.filter((m) => m.selectable && !m.hidden && !m.backup && m.pricePerRequest !== null && m.pricePerRequest <= MAX_CREDITS_PER_REQUEST)
     .sort((a, b) => ((a.pricePerRequest ?? 999) - (b.pricePerRequest ?? 999))
       || ((RELIABILITY[b.id]?.success ?? 90) - (RELIABILITY[a.id]?.success ?? 90))
       || ((RELIABILITY[a.id]?.latencySec ?? 30) - (RELIABILITY[b.id]?.latencySec ?? 30))
@@ -226,25 +242,30 @@ function knownModels(): AiModel[] {
   }
   return out;
 }
-let liveCache: { at: number; models: AiModel[]; backup: AiModel[] } | null = null;
+let liveCache: { at: number; models: AiModel[]; backup: AiModel[]; cascade: AiModel[] } | null = null;
 let refreshing: Promise<void> | null = null;
 function refreshInBackground() {
   if (refreshing || (liveCache && Date.now() - liveCache.at < CACHE_MS)) return;
   refreshing = (async () => {
     const all = await allModels();
     const models = sortSelectable(all), backup = sortBackup(all);
-    if (models.length) liveCache = { at: Date.now(), models, backup };
+    const cascade = [...models, ...all.filter((m) => m.hidden && m.free)
+      .sort((a, b) => tierOf.get(a.provider)! - tierOf.get(b.provider)!)];
+    if (models.length) liveCache = { at: Date.now(), models, backup, cascade };
   })().catch(() => {}).finally(() => { refreshing = null; });
 }
 function codeBackupOf(all: AiModel[]): AiModel[] {
   // Yasir 2026-12-14: faster ~0.9cr backup for CODE ONLY (exception to 0.6 cap).
   return all.filter((m) => m.coding && !m.backup && !m.tokenPrice && (m.pricePerRequest ?? 99) > MAX_CREDITS_PER_REQUEST && (m.pricePerRequest ?? 99) <= 1);
 }
-function modelsFast(): { models: AiModel[]; backup: AiModel[]; codeBackup: AiModel[] } {
+function modelsFast(): { models: AiModel[]; backup: AiModel[]; codeBackup: AiModel[]; cascade: AiModel[] } {
   refreshInBackground();
   const known = knownModels();
   if (liveCache && Date.now() - liveCache.at < 4 * CACHE_MS) return { ...liveCache, codeBackup: codeBackupOf(known) };
-  return { models: sortSelectable(known), backup: sortBackup(known), codeBackup: codeBackupOf(known) };
+  const models = sortSelectable(known);
+  const cascade = [...models, ...known.filter((m) => m.hidden && m.free)
+    .sort((a, b) => tierOf.get(a.provider)! - tierOf.get(b.provider)!)];
+  return { models, cascade, backup: sortBackup(known), codeBackup: codeBackupOf(known) };
 }
 /** Hidden token-priced backup models (cascade only, never shown). */
 export async function listBackupModels(): Promise<AiModel[]> {
@@ -258,12 +279,13 @@ export async function listAiModels(): Promise<AiModel[]> {
 
 const BACKUP_MODELS = new Set<string>(); // filled by listBackupModels, caps output cost
 async function streamOpenAi(url: string, key: string | null, model: string, prompt: string,
-  onChunk: (t: string) => void, headers: Record<string, string>, signal: AbortSignal, maxTokens: number, noThink = false): Promise<string> {
+  onChunk: (t: string) => void, headers: Record<string, string>, signal: AbortSignal, maxTokens: number, noThink = false,
+  extra: Record<string, unknown> = {}): Promise<string> {
   const res = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json", ...(key ? { authorization: `Bearer ${key}` } : {}), ...headers },
     body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], stream: true, max_tokens: maxTokens,
-      ...(noThink ? { enable_thinking: false, reasoning_effort: "low" } : {}) }),
+      ...(noThink ? { enable_thinking: false, reasoning_effort: "low" } : {}), ...extra }),
     signal,
   });
   if (!res.ok || !res.body) throw Object.assign(new Error("provider"), { status: res.status });
@@ -295,7 +317,8 @@ async function runModel(m: AiModel, prompt: string, onChunk: (t: string) => void
   const cfg = PROVIDERS.find((p) => p.name === m.provider)!;
   const model = m.id.slice(m.provider.length + 1);
   const key = cfg.envKey ? process.env[cfg.envKey] : undefined;
-  if (cfg.kind === "openai") return streamOpenAi(`${cfg.base}/chat/completions`, key!, model, prompt, onChunk, cfg.headers || {}, signal, maxTokens, cfg.name === "hcnsec");
+  if (cfg.kind === "openai") return streamOpenAi(`${cfg.base}/chat/completions`, key || null, model, prompt, onChunk, cfg.headers || {}, signal, maxTokens,
+    cfg.name === "hcnsec", cfg.name === "zai" ? { thinking: { type: "disabled" } } : {});
   if (cfg.kind === "pollinations") return streamOpenAi("https://text."+"pollina"+"tions.ai/", null, "openai", prompt, onChunk, {}, signal, maxTokens);
   if (cfg.kind === "gemini") {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
@@ -345,7 +368,7 @@ async function attempt(m: AiModel, prompt: string, o: AttemptOpts): Promise<stri
 }
 function noteFailure(m: AiModel, e: unknown) {
   const status = (e as { status?: number })?.status || 0;
-  if (status === 402 || status === 429 || status >= 500) breaker.set(m.id, Date.now() + 60_000);
+  if ([401, 402, 403, 404, 408, 429].includes(status) || status >= 500) breaker.set(m.id, Date.now() + 60_000);
 }
 /** Race free models in parallel (Yasir speed fix): first token wins,
  * losers aborted instantly. Only 0-cost models race, so no credits burn.
@@ -481,7 +504,7 @@ async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat
     && !/essay|article|blog|story|\b\d{3,}\s*words|detailed|complete code/i.test(rawPrompt);
   const budgetMs = opts.deadlineAt ? Math.max(20_000, opts.deadlineAt - Date.now()) : 260_000;
   const base = { maxTokens: isCode ? 1800 : simple ? 2000 : 12000, totalMs: Math.min(isCode ? 170_000 : simple ? 90_000 : 240_000, budgetMs) };
-  const { models, backup, codeBackup } = modelsFast(); // instant, no list-fetch wait
+  const { models, cascade, backup, codeBackup } = modelsFast(); // instant, no list-fetch wait
   for (const m of backup) BACKUP_MODELS.add(m.label);
   const usable = (m: AiModel) => (breaker.get(m.id) || 0) <= Date.now();
   const selected = opts.model && opts.model !== "auto"
@@ -504,11 +527,11 @@ async function runAiOnce(rawPrompt: string, opts: { model?: string; kind?: "chat
         break;
       }
     }
-    const rest = [...models.filter((m) => m.id !== selected.id), ...backup];
+    const rest = [...cascade.filter((m) => m.id !== selected.id), ...backup];
     const r = await autoRetry(rest, prompt, base, isCode, onChunk);
     return { ...r, fellBack: true };
   }
-  const r = await autoRetry(isCode ? [...codeBackup, ...models, ...backup] : [...models, ...backup], prompt, base, isCode, onChunk);
+  const r = await autoRetry(isCode ? [...cascade, ...codeBackup, ...backup] : [...cascade, ...backup], prompt, base, isCode, onChunk);
   return { ...r, fellBack: !!opts.model && opts.model !== "auto" };
 }
 /** Retry rounds with backoff: user never stuck on one busy round. */
@@ -580,7 +603,7 @@ export async function runVision(image: string, prompt: string): Promise<string> 
   const models = modelsFast().models;
   for (const m of models) {
     const cfg = PROVIDERS.find((p) => p.name === m.provider)!;
-    if (cfg.kind !== "openai" || !cfg.base) continue;
+    if (cfg.kind !== "openai" || !cfg.base || cfg.name === "zai") continue; // text-only free lane
     const key = cfg.envKey ? process.env[cfg.envKey] : undefined;
     if (!key) continue;
     try {
