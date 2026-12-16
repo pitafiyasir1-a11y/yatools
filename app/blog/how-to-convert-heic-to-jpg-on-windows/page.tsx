@@ -121,6 +121,14 @@ export default function HowToConvertHeicToJpgOnWindowsPage() {
             watermark.
           </p>
           <p>
+            When converting personal photos, it is also important to
+            understand how to{" "}
+            <a href="https://www.ultimate-tech-news.com/how-to-protect-personal-data-online/">
+              protect personal data online
+            </a>{" "}
+            and maintain your digital privacy.
+          </p>
+          <p>
             This is the method to reach for on a work computer where you
             can&apos;t install software, or when you just have a handful of
             photos. Need PNG instead of JPG? The{" "}
