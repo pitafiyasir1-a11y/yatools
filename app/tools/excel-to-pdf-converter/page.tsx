@@ -46,6 +46,8 @@ export const metadata = pageMeta({
     "Excel to PDF",
     "Excel to PDF converter",
     "excel to pdf converter free online",
+    "excel to pdf converter in one page",
+    "excel to pdf one page",
     "spreadsheet to PDF",
     "convert Excel to PDF",
     "XLSX to PDF",
@@ -72,6 +74,10 @@ const faqs = [
   {
     q: "Download PDF or Print / Save as PDF — what's the difference?",
     a: "“Download PDF” builds a real PDF file of every sheet at once, rendered at double resolution and sliced into A4 pages — but the pages are images of the tables, so the text inside isn't selectable. “Print / Save as PDF” uses your browser's print dialog on the sheet you're viewing, which keeps the table as real, selectable text. Pick Download for the whole workbook, Print when you need to select and copy text out of the PDF.",
+  },
+  {
+    q: "Can I convert an Excel sheet to PDF in one page?",
+    a: "A small sheet already comes out as one page. A tall or wide sheet is sliced into A4 pages by “Download PDF”, so it won't shrink itself to fit. To force one page, use “Print / Save as PDF” on the sheet you're viewing and lower the Scale (or pick landscape for a wide sheet) in your browser's print dialog until the preview shows a single page — the text stays selectable that way too.",
   },
   {
     q: "What about very large sheets?",

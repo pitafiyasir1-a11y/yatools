@@ -29,6 +29,8 @@ const spec: ConvPageSpec = {
   keywords: [
     "PDF to PNG",
     "PDF to PNG converter",
+    "pdf to png converter free no sign up",
+    "pdf to png free online no sign up",
     "PDF to PNG images",
     "convert PDF to PNG",
     "PDF pages to PNG",
@@ -89,6 +91,10 @@ const spec: ConvPageSpec = {
     },
   ],
   faqs: [
+    {
+      q: "Is this PDF to PNG converter really free with no sign-up?",
+      a: "Yes. There is no account, no sign-up, no watermark and no page cap from us — drop a PDF (up to 100 MB), pick 72, 150 or 300 DPI, and download a PNG for every page. Rendering happens in your browser, so the file is never uploaded.",
+    },
     {
       q: "Should I use PNG or JPG for PDF pages?",
       a: "PNG for text, diagrams, and slides — it is lossless, so small text stays crisp and lines never smudge. JPG for photo-heavy pages where file size matters more. This page outputs PNG only, never JPG; our PDF to JPG tool does the JPEG version.",

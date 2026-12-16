@@ -39,7 +39,7 @@ const tool: ToolDef = {
 };
 
 export const metadata = pageMeta({
-  title: "OGG to MP3 Converter Free Online — No Sign-Up",
+  title: "WAV to MP3 Converter Free Online — OGG, FLAC, M4A",
   description:
     "OGG to MP3 converter, free online: turn OGG into universal MP3 in your browser — WAV, FLAC, and M4A work too. No uploads, no sign-up. No watermarks, ever. Try it now!",
   path: "/tools/audio-to-mp3",
@@ -48,6 +48,7 @@ export const metadata = pageMeta({
     "ogg to mp3",
     "audio to mp3 converter online",
     "convert audio to mp3",
+    "wav to mp3 converter",
     "wav to mp3 online",
     "audio converter",
     "mp3 converter online",
