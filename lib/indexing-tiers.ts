@@ -88,7 +88,7 @@ export const TOOL_EDIT_DATES: Record<string, string> = {
   "case-converter": "2026-12-14",
   "certificate-maker": "2026-12-14",
   "color-picker": "2026-12-03",
-  "compress-pdf": "2026-12-03",
+  "compress-pdf": "2026-12-17",
   "emi-calculator": "2026-12-03",
   "excel-to-jpg-converter": "2026-12-03",
   "excel-to-pdf-converter": "2026-12-16",

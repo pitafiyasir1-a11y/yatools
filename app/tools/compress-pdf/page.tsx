@@ -57,6 +57,11 @@ export const metadata = pageMeta({
     "reduce PDF size",
     "shrink PDF",
     "PDF compressor",
+    "compress pdf to 100kb",
+    "compress pdf to 200kb",
+    "pdf compressor to 200kb",
+    "compress pdf without losing quality",
+    "compress pdf file size online free",
   ],
 });
 
@@ -68,6 +73,10 @@ const faqs = [
   {
     q: "How do I know how much it saved?",
     a: "The tool shows you the original size, the new size, and the percentage saved right on the page — before you download anything. If the result is barely smaller, you can simply keep your original; nothing is downloaded until you choose to.",
+  },
+  {
+    q: "Can I compress a PDF to 100KB or 200KB?",
+    a: "Sometimes — it depends on what is inside the file. This tool removes unused objects and metadata without touching images or text, so a bloated text PDF can drop under 100KB or 200KB, but a scanned PDF (mostly page photos) barely shrinks and no honest tool can promise an exact size. Drop your file in and check the before/after size shown on the page before downloading. Still over your limit? Split the PDF into parts, or compress the images first with the Image Compressor and rebuild the PDF.",
   },
   {
     q: "Why did my scanned PDF barely shrink?",
