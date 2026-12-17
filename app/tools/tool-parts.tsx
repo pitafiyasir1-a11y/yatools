@@ -75,7 +75,7 @@ export function ToolHero({
   slug?: string;
 }) {
   return (
-    <header style={{ marginBottom: 28, maxWidth: 760 }}>
+    <header style={{ marginBottom: 18, maxWidth: 760 }}>
       {slug ? (
         <span aria-hidden="true" className="tool-icon tool-icon-lg" style={{ marginBottom: 16 }}>
           <ToolIcon slug={slug} />
@@ -102,6 +102,7 @@ export function ToolHero({
       >
         Free tool · No sign-up · Private
       </p>
+      <span className="tool-start">Start below ↓ Add your file or text, then tap the main button</span>
     </header>
   );
 }

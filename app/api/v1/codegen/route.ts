@@ -6,6 +6,7 @@ import { createHash } from "crypto";
 import { runAi, looksCut, jsSyntaxError } from "@/lib/ai-models";
 import { getClientIp } from "@/lib/proxy/rate-limit";
 import { okJson, errJson } from "@/lib/proxy/upstream";
+import { recordAi } from "@/lib/usage";
 export const runtime = "nodejs";
 export const maxDuration = 300;
 const cache = new Map<string, { text: string; at: number }>();
@@ -29,9 +30,10 @@ export async function POST(req: Request): Promise<Response> {
   const bypassCache = body.regenerate === true || (typeof body.nonce === "string" && body.nonce.length > 0) || typeof body.nonce === "number";
   const cached = bypassCache ? undefined : cache.get(hash);
   const fresh = cached && Date.now() - cached.at < 24 * 3600_000 ? cached.text : null;
+  const t0 = Date.now();
   const run = async (onChunk: (t: string) => void, onReplace?: (t: string) => void) => {
-    if (fresh) { onChunk(fresh); return { text: fresh, model: "cache", fellBack: false, truncated: false }; }
-    const r = await runAi(prompt, { model, kind: "code", onChunk, onReplace });
+    if (fresh) { onChunk(fresh); recordAi("code", true, prompt.length, fresh.length, Date.now()-t0, "cache", true); return { text: fresh, model: "cache", fellBack: false, truncated: false }; }
+    let r; try { r = await runAi(prompt, { model, kind: "code", onChunk, onReplace }); } catch (e) { recordAi("code", false, prompt.length, 0, Date.now()-t0); throw e; } recordAi("code", true, prompt.length, r.text.length, Date.now()-t0, r.model);
     if (!r.truncated && !looksCut(r.text) && !jsSyntaxError(r.text)) cache.set(hash, { text: r.text, at: Date.now() });
     if (cache.size > 500) cache.delete(cache.keys().next().value as string);
     return r;

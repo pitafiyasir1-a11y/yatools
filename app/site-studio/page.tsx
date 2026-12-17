@@ -312,7 +312,8 @@ export default function AdminPage() {
           ) : (
             <button className="btn btn-primary" onClick={newPost}>+ New post</button>
           )}
-          <button className="btn" onClick={doLogout}>Log out</button>
+          <a className="btn" href="/site-studio/usage">Usage</a>
+            <button className="btn" onClick={doLogout}>Log out</button>
         </div>
       </div>
 

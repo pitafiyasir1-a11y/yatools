@@ -30,18 +30,17 @@ export default async function AiPersonaPage({ params }: { params: Promise<{ slug
     { q: "Does it work on mobile?", a: "Yes, the chat is mobile-friendly with large tap targets and a model selector showing free models first." },
   ];
   return (
-    <main className="wrap max-w-4xl mx-auto px-4 pt-24 md:pt-28 pb-12">
+    <main className="wrap max-w-6xl mx-auto px-3 md:px-4 pt-20 md:pt-24 pb-12">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(faqs)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "AI GPTs", path: "/ai/ai-assistant" }, { name: p.name, path: `/ai/${p.slug}` }])) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webApplicationJsonLd({ name: p.name, path: `/ai/${p.slug}`, description: `${p.name}: ${p.tagline}. Free ${p.keyword}, no sign-up.` })) }} />
-      <header className="card mb-6 p-6 md:p-8" style={{ position: "relative", zIndex: 1 }}>
-        <p className="eyebrow mb-3"><span className="dot" aria-hidden="true" /> Free AI GPT · No sign-up</p>
-        <h1 className="text-3xl md:text-5xl font-bold mb-3" style={{ color: "var(--text)", lineHeight: 1.1 }}>{p.name}</h1>
-        <p className="text-lg md:text-xl font-semibold mb-2" style={{ color: "var(--text2)" }}>{cap(p.keyword)}</p>
-        <p className="m-0 text-base leading-relaxed" style={{ color: "var(--muted)" }}>{p.tagline}. Free, no sign-up, streaming answers. Pick another assistant from the menu below. </p><p className="mt-4 flex flex-wrap gap-2"><a className="btn btn-primary" style={{minHeight:44}} href="/tools/run-code-online">▶ Run Code Online — Compile &amp; Run</a><a className="btn" style={{minHeight:44}} href="/tools/ai-code-generator">AI Code Generator</a></p>
+      <header className="mb-4">
+        <p className="eyebrow mb-2"><span className="dot" aria-hidden="true" /> Free AI GPT · No sign-up</p>
+        <h1 className="text-3xl md:text-4xl font-bold" style={{ color: "var(--text)", lineHeight: 1.1 }}>{p.name}</h1>
+        <p className="mt-1" style={{ color: "var(--muted)" }}>{p.tagline} — type below or tap an example to start.</p>
       </header>
-      <p className="mb-6 text-base leading-relaxed">Looking for a <strong>{p.keyword}</strong> with no sign-up? {p.name} is a free online AI assistant for {p.tagline.toLowerCase()} — ask in plain words, get streaming step-by-step answers, and copy or download any code. Also try our <a href="/tools/text-to-speech"><strong>Text to Speech</strong></a>, <a href="/tools/ai-code-generator"><strong>AI Code Generator</strong></a> and <a href="/#tools">all 100 free tools &amp; GPTs</a>.</p>
       <ToolClient initialPersona={p.id} />
+      <p className="mt-8 text-sm leading-relaxed" style={{ color: "var(--muted)" }}>Looking for a <strong>{p.keyword}</strong> with no sign-up? {p.name} is a free online AI assistant for {p.tagline.toLowerCase()} — ask in plain words, get streaming step-by-step answers, and copy or download any code. Also try our <a href="/tools/text-to-speech"><strong>Text to Speech</strong></a>, <a href="/tools/ai-code-generator"><strong>AI Code Generator</strong></a> and <a href="/#tools">all 100 free tools &amp; GPTs</a>.</p>
       <section className="mt-10">
         <h2 className="text-2xl font-bold mb-3">{p.name} free online — {p.keyword}</h2>
         <p>{p.name} works in your browser on mobile and desktop. Short questions get fast answers; longer tasks get structured steps and examples. No account, no card, no install.</p>
