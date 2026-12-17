@@ -1,0 +1,48 @@
+{
+  "slug": "whatsapp-qr-code-generator-with-message",
+  "title": "WhatsApp QR Code Generator With Message, Free",
+  "metaDescription": "Create a free WhatsApp QR code with a prefilled message using a wa.me link. Step-by-step format, styling and print tips. No sign-up, no expiration.",
+  "keywords": [
+    "whatsapp qr code generator with message",
+    "whatsapp qr code generator free",
+    "whatsapp qr code generator with phone number",
+    "whatsapp qr code generator link",
+    "whatsapp qr code generator online",
+    "whatsapp qr code with text"
+  ],
+  "excerpt": "Let customers scan once and open a WhatsApp chat with your message already typed. Build the wa.me link, generate the QR code free, and print it anywhere.",
+  "date": "2026-12-17",
+  "tags": [
+    "QR codes",
+    "How-to",
+    "WhatsApp"
+  ],
+  "contentMarkdown": "A WhatsApp QR code generator with a prefilled message lets a customer scan once and land in a chat with you, with the first message already typed. No saving your number, no typing digits from a poster, and no guessing what to write. For a shop, freelancer, or online seller, that one saved step is often the difference between a message and a lost customer.\n\n![Smartphone home screen showing the WhatsApp app icon in a Messages folder](https://images.unsplash.com/photo-1611746872915-64382b5c76da?w=1200&q=80)\n\nThe good news is that you do not need a paid WhatsApp QR code generator or an account to make one. A WhatsApp QR code is simply a normal QR code that contains a WhatsApp chat link, and you can create it free with the [YATools QR Code Generator](/tools/qr-code-generator), which runs in your browser with no sign-up.\n\n## How a WhatsApp QR code with a message works\n\nWhatsApp supports direct chat links in this format:\n\n`https://wa.me/923001234567?text=Hello%2C%20I%20want%20to%20ask%20about%20your%20prices`\n\nThe number after `wa.me/` is your phone number in full international format, digits only. The part after `?text=` is the prefilled message, with spaces written as `%20`. When someone scans a QR code containing that link, their phone opens WhatsApp, shows your chat, and places the message in the typing box. They still press send themselves, so nothing is sent without their tap.\n\nBecause the link itself is encoded in the image, the code is static: it does not expire, and there is no short link or account behind it that can be switched off later.\n\n## How to create your WhatsApp QR code free\n\n### Step 1: Build your WhatsApp chat link\n\nWrite your number with the country code and no plus sign, spaces, brackets, or leading zero. For example, a Pakistani number written locally as 0300 1234567 becomes `923001234567`. A UK number starting 07123 becomes `447123...`, and a US number becomes `1` followed by the 10-digit number.\n\nThen add your message after `?text=`. Keep it short and useful, such as \"Hello, I want to place an order\" or \"Hi, I saw your poster and want a quote\". Replace each space with `%20`. If your message contains characters like `&`, `?`, or `#`, write them in encoded form too, or simply leave them out to keep the link clean.\n\n### Step 2: Paste the link into the QR generator\n\nOpen the free [QR Code Generator](/tools/qr-code-generator), keep the content type on Text / URL, and paste your full `wa.me` link. The preview updates live as you type, so you can see the code change. Everything runs in your browser, so your phone number and message are not uploaded anywhere.\n\n### Step 3: Style it, but keep it scannable\n\nYou can change the dot style, corner eyes, and colors, and add a small center logo. Keep strong contrast between the code and its background, and keep the clear quiet-zone margin around the edges. A green code on white can look on-brand for WhatsApp, but very light colors scan badly in bright light, so test before you print. If you add a logo, download the PNG, because SVG exports do not carry the logo.\n\n### Step 4: Download and test-scan before printing\n\nDownload PNG at 1024 px for screens and small print, or 2048 px for posters and packaging. SVG is the better choice if a designer will scale the code to a large size. Then scan the downloaded file with a second phone, check that the correct chat opens, and confirm the prefilled message reads exactly as you intended. Always test once before a print run, especially with rounded dots, colors, or a logo.\n\n## Where a WhatsApp QR code helps most\n\nPrint it on shop counters, delivery boxes, flyers, business cards, and market stalls so buyers can ask about price, stock, or delivery without saving your number. Add it to invoices and receipts for after-sales questions. Put it on a restaurant table or salon desk for bookings. Creators and freelancers can place it on portfolios and rate cards so an interested client starts the conversation in one scan.\n\nPair it with one short line of text under the code, such as \"Scan to chat on WhatsApp\". People scan faster when they know where the code leads, and a clear label builds trust.\n\n## Common mistakes to avoid\n\nThe most common error is the phone number format. A leading zero, a plus sign, or spaces inside the number can break the link, so use country code plus digits only. The second mistake is forgetting to encode spaces in the message, which can cut the message off. The third is printing too small: as a practical guide, keep a printed code at least about 2 x 2 cm, and larger when people scan from a distance, such as on a wall poster.\n\nAlso remember the honest limit of a static code. If you change your WhatsApp number later, the printed code still points to the old number, because the destination is baked into the image. You would need to generate and print a new code. For most small businesses that rarely change numbers, that trade-off is fine, and in return the code never expires and costs nothing.\n\nIf you need the reverse task, reading a code someone sent you as a picture, use the [QR Scanner](/tools/qr-scanner) instead. And for sharing your network with guests, see our guide to a [QR code generator for Wi-Fi](/blog/qr-code-generator-for-wifi).\n\n## Conclusion\n\nA WhatsApp QR code with a prefilled message is one of the simplest free tools a small business can add: build the `wa.me` link with your number and message, paste it into the [free YATools QR Code Generator](/tools/qr-code-generator), download the PNG or SVG, and test-scan it once. No sign-up, no expiration, and your customers are one scan away from a conversation.\n",
+  "faqs": [
+    {
+      "q": "How do I make a WhatsApp QR code with a prefilled message?",
+      "a": "Build a link in the form https://wa.me/yournumber?text=Your%20message, using your full international number with digits only and %20 for spaces. Paste that link into a QR code generator in Text / URL mode, download the PNG or SVG, and test-scan it. Scanning opens your WhatsApp chat with the message already typed."
+    },
+    {
+      "q": "Does a WhatsApp QR code expire?",
+      "a": "No. The chat link is encoded directly in the QR image, so there is no account, short link, or expiry date behind it. It keeps working as long as that WhatsApp number stays active. If you change your number, you need to generate and print a new code."
+    },
+    {
+      "q": "What phone number format should I use in a wa.me link?",
+      "a": "Use the country code followed by the number, digits only, with no plus sign, spaces, brackets, or leading zero. For example, the Pakistani number 0300 1234567 becomes 923001234567 in the link."
+    },
+    {
+      "q": "Do customers need to save my number first?",
+      "a": "No. Scanning the code opens a WhatsApp chat with your number directly, even if it is not saved in their contacts. The prefilled message appears in the typing box and the customer presses send themselves."
+    },
+    {
+      "q": "What size should I print a WhatsApp QR code?",
+      "a": "Keep a printed code at least about 2 x 2 cm for close scanning, and larger for posters people scan from a distance. Download 1024 px PNG for small print or 2048 px for posters, keep strong contrast and the clear margin around the code, and test-scan before printing."
+    }
+  ],
+  "relatedTools": [
+    "qr-code-generator",
+    "qr-scanner"
+  ],
+  "status": "published"
+}
