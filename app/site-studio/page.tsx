@@ -104,6 +104,11 @@ export default function AdminPage() {
     if (me?.authenticated) refreshPosts();
   }, [me, refreshPosts]);
 
+  const [safeNext] = useState<string | null>(() => {
+    if (typeof window === "undefined") return null;
+    const n = new URLSearchParams(window.location.search).get("next");
+    return n && n.startsWith("/site-studio") ? n : null;
+  });
   async function doLogin(e: React.FormEvent) {
     e.preventDefault();
     setLoggingIn(true);
@@ -116,6 +121,7 @@ export default function AdminPage() {
     setLoggingIn(false);
     if (r.ok) {
       setPassword("");
+      if (safeNext) { window.location.href = safeNext; return; }
       refreshMe();
     } else {
       const d = await r.json().catch(() => ({}));
@@ -276,6 +282,7 @@ export default function AdminPage() {
       <div className="wrap" style={{ paddingTop: 80, paddingBottom: 80, maxWidth: 460 }}>
         <p className="eyebrow"><span className="dot" aria-hidden="true" /> Site admin</p>
         <h1 className="hero-title" style={{ margin: "14px 0" }}>YATools <em>Admin</em></h1>
+        <p style={{ color: "var(--muted)", marginBottom: 18 }}>{safeNext === "/site-studio/usage" ? "Enter your admin password to open your private usage dashboard." : "Enter your admin password to continue. Only you can open this area."}</p>
         <form onSubmit={doLogin} className="card" style={{ padding: 28 }}>
           <label style={{ display: "block", marginBottom: 8, fontWeight: 600 }}>Password</label>
           <input
@@ -284,9 +291,10 @@ export default function AdminPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
+            placeholder="Type your admin password"
             style={{ width: "100%", marginBottom: 16 }}
           />
-          {loginError && <p style={{ color: "var(--red)", marginBottom: 12 }}>{loginError}</p>}
+          {loginError && <p role="alert" style={{ color: "var(--red)", border: "1px solid var(--red)", borderRadius: 10, padding: "10px 12px", marginBottom: 12 }}><strong>Login failed:</strong> {loginError} Please check the password and try again.</p>}
           <button type="submit" className="btn btn-primary" disabled={loggingIn} style={{ width: "100%" }}>
             {loggingIn ? "Checking…" : "Log in"}
           </button>
