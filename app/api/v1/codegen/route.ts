@@ -32,8 +32,8 @@ export async function POST(req: Request): Promise<Response> {
   const fresh = cached && Date.now() - cached.at < 24 * 3600_000 ? cached.text : null;
   const t0 = Date.now();
   const run = async (onChunk: (t: string) => void, onReplace?: (t: string) => void) => {
-    if (fresh) { onChunk(fresh); recordAi("code", true, prompt.length, fresh.length, Date.now()-t0, "cache", true); return { text: fresh, model: "cache", fellBack: false, truncated: false }; }
-    let r; try { r = await runAi(prompt, { model, kind: "code", onChunk, onReplace }); } catch (e) { recordAi("code", false, prompt.length, 0, Date.now()-t0); throw e; } recordAi("code", true, prompt.length, r.text.length, Date.now()-t0, r.model);
+    if (fresh) { onChunk(fresh); await recordAi("code", true, prompt.length, fresh.length, Date.now()-t0, "cache", true); return { text: fresh, model: "cache", fellBack: false, truncated: false }; }
+    let r; try { r = await runAi(prompt, { model, kind: "code", onChunk, onReplace }); } catch (e) { await recordAi("code", false, prompt.length, 0, Date.now()-t0); throw e; } await recordAi("code", true, prompt.length, r.text.length, Date.now()-t0, r.model);
     if (!r.truncated && !looksCut(r.text) && !jsSyntaxError(r.text)) cache.set(hash, { text: r.text, at: Date.now() });
     if (cache.size > 500) cache.delete(cache.keys().next().value as string);
     return r;

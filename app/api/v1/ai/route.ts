@@ -32,10 +32,10 @@ export async function POST(req: Request): Promise<Response> {
   const fresh = cached && Date.now() - cached.at < 24 * 3600_000 ? cached.text : null;
   const t0 = Date.now();
   const run = async (onChunk: (t: string) => void, onReplace?: (t: string) => void) => {
-    if (fresh) { onChunk(fresh); recordAi("chat", true, prompt.length, fresh.length, Date.now()-t0, "cache", true); return { text: fresh, model: "cache", fellBack: false, truncated: false }; }
+    if (fresh) { onChunk(fresh); await recordAi("chat", true, prompt.length, fresh.length, Date.now()-t0, "cache", true); return { text: fresh, model: "cache", fellBack: false, truncated: false }; }
     // Explicit kind from the caller only — never regex the prompt:
     // persona system prompts mention code/games and misfired as "code".
-    let r; try { r = await runAi(prompt, { model, kind: body.kind === "code" ? "code" : "chat", onChunk, onReplace }); } catch (e) { recordAi("chat", false, prompt.length, 0, Date.now()-t0); throw e; } recordAi("chat", true, prompt.length, r.text.length, Date.now()-t0, r.model);
+    let r; try { r = await runAi(prompt, { model, kind: body.kind === "code" ? "code" : "chat", onChunk, onReplace }); } catch (e) { await recordAi("chat", false, prompt.length, 0, Date.now()-t0); throw e; } await recordAi("chat", true, prompt.length, r.text.length, Date.now()-t0, r.model);
     if (!r.truncated && !looksCut(r.text) && !jsSyntaxError(r.text)) cache.set(hash, { text: r.text, at: Date.now() });
     if (cache.size > 500) cache.delete(cache.keys().next().value as string);
     return r;
