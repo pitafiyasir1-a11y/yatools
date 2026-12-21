@@ -37,6 +37,9 @@ export const metadata = pageMeta({
     "AI text to speech free — paste up to 12,000 characters, pick a natural AI voice, and download the MP3. No sign-up, no login. Try now!",
   path: "/tools/text-to-speech",
   keywords: [
+    "text to speech ai voice generator free",
+    "free text to speech no sign up",
+    "text to speech mp3 download",
     "text to speech ai voice generator",
     "text to speech generator free",
     "text to speech online free unlimited",
@@ -125,6 +128,10 @@ const FAQS = [
   {
     q: "Which languages and voices are available?",
     a: "Voices are grouped by language and include Urdu alongside English and others. The exact list depends on what the voice service returns when the page loads — if voices fail to load, the browser-voice fallback offers whatever voices your device has installed.",
+  },
+  {
+    q: "Can I download the AI voice as an MP3 for free, with no sign-up?",
+    a: "Yes. This free text to speech AI voice generator needs no sign-up and no login: paste your text, generate, listen in the browser, then download the MP3 to your device. The honest limits still apply - up to 12,000 characters per run and 30 generations per day per IP (long text uses one generation per ~900-character chunk), and the audio is free for personal, non-commercial use.",
   },
   {
     q: "Does text to speech work offline?",

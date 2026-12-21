@@ -142,7 +142,7 @@ export const TOOL_EDIT_DATES: Record<string, string> = {
   "temp-mail": "2026-12-14",
   "text-to-image": "2026-12-03",
   "text-to-pdf": "2026-12-03",
-  "text-to-speech": "2026-12-14",
+  "text-to-speech": "2026-12-18",
   "tiff-to-jpg-converter": "2026-12-03",
   "unit-converter": "2026-12-03",
   "universal-downloader": "2026-12-14",

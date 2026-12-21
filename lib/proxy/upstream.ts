@@ -78,7 +78,7 @@ export const TIMEOUTS = {
   tti: 90_000,
   msearch: 15_000,
   certificate: 40_000,
-  imgchat: 60_000,
+  imgchat: 120_000, // freeapi.pro imgchat took 61.9s on 2026-12-20 (site 502 x2 at 60s cap); upstream is slow-but-working
   alldl: 30_000,
   mail: 45_000,
 } as const;

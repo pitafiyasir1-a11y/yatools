@@ -1,0 +1,49 @@
+{
+  "slug": "video-compressor-to-8mb",
+  "title": "Video Compressor to 8MB: Shrink a Clip Under the Limit",
+  "metaDescription": "Compress a video to under 8MB free in your browser: the right 720p/480p and CRF settings by clip length, no sign-up, no watermark, no upload.",
+  "keywords": [
+    "video compressor to 8mb",
+    "compress video to 8mb online free",
+    "compress video to 8mb for discord",
+    "compress video to under 8mb",
+    "shrink video to 8mb",
+    "compress mp4 video to 8mb"
+  ],
+  "excerpt": "Get a clip under an 8 MB upload limit free in your browser — the resolution and CRF settings to use by clip length, plus the trim-first trick for longer videos.",
+  "date": "2026-12-18",
+  "tags": [
+    "Video",
+    "How-to"
+  ],
+  "contentMarkdown": "A video compressor to 8MB is what you need when an upload form, chat app or email rejects your clip for being too large. The free [Video Compressor](/tools/video-compressor) on **YATools** shrinks MP4, WebM and MOV files right in your browser, with no sign-up and no watermark, and shows the exact before-and-after size so you can confirm the result is under 8 MB before you send it.\n\n![Close-up of a video editing timeline with clips on a computer screen](https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=1200&q=80)\n\nOne honest point first: there is no magic \"make it exactly 8.0 MB\" button. File size depends on the clip's length, resolution and how much movement it contains, so you pick settings, check the result size, and re-run stronger if needed. The settings below make that a one- or two-try job instead of guesswork.\n\n## Why 8 MB is a hard target for long clips\n\nEight megabytes is about 64 megabits of data. Spread over your clip, that sets a rough total bitrate budget:\n\n- **30-second clip:** about 2.1 Mbps — comfortable at 720p\n- **1-minute clip:** about 1.1 Mbps — fine at 720p, better at 480p if there is fast motion\n- **2-minute clip:** about 0.53 Mbps — expect visible softness; 480p is realistic\n- **5-minute clip:** about 0.21 Mbps — too low for watchable video; trim it first\n\nThat is why length matters more than the starting file size. A 20-second phone clip at 40 MB usually drops under 8 MB easily. A five-minute screen recording will not, no matter the settings, unless you cut it down with the [Video Trimmer](/tools/video-trimmer) first.\n\n## How to compress a video to under 8MB, step by step\n\n### Step 1: Add your video\n\nOpen the [free Video Compressor](/tools/video-compressor) and drop in an MP4, WebM or MOV file up to about 100 MB. The first run loads the video engine (about 30 MB) once; after that it starts quickly. Your file never leaves your device — compression runs locally in the browser, so private footage stays private.\n\n### Step 2: Pick resolution and quality settings\n\nTwo controls decide the final size:\n\n- **Resolution:** Original, 1080p, 720p or 480p. Dropping resolution is the strongest lever, but it also removes the most visible detail, so use it after quality.\n- **CRF quality slider (18–34):** 18 is near-lossless, 26 is the balanced default, and 34 gives maximum shrinkage. Higher CRF means a smaller file and lower quality.\n\nGood starting points for an 8 MB target:\n\n- **Under 30 seconds:** 720p, CRF 28–30\n- **30–60 seconds:** 720p, CRF 30–32; if still over, 480p, CRF 30\n- **1–2 minutes:** 480p, CRF 30–34\n- **Over 2 minutes:** trim the clip first, then use the 1–2 minute settings\n\nLeave the speed preset on Medium for a good balance. Slow squeezes a little more quality out of the same size but takes noticeably longer, especially on 4K footage.\n\n### Step 3: Compress, check the size, adjust once\n\nTap compress and keep the tab open while it encodes — small clips finish in seconds, large 4K videos can take several minutes on your own CPU. The result panel shows the exact before-and-after sizes. If the output reads under 8 MB, download the MP4 and you are done.\n\nIf it is still over, do not start again from zero settings. Raise CRF by 2–4 points first. Only drop a resolution step (720p to 480p, for example) if a higher CRF still misses the target. That order keeps the most detail for the size you are allowed.\n\n## Compress video to 8MB for Discord and other upload limits\n\nPeople usually search for an 8 MB target because of a strict upload cap — older Discord limits, forum attachments, job portals and email. The same method works for any cap: aim slightly under it, not exactly on it. A file that lands at 7.8 MB uploads safely, while one at 8.05 MB gets rejected again. If your limit is actually 10 MB or 25 MB, you can keep a step more quality: try 720p at CRF 28 and check the result size before squeezing harder.\n\nTwo more practical tips:\n\n- **Trim dead seconds first.** Five seconds of blank intro can be a megabyte you cannot afford. Cutting length is free quality for everything that remains.\n- **Do not re-compress an already tiny file.** If your source is already small and tightly compressed, re-encoding can occasionally produce a similar or even larger file with worse quality. The before-and-after sizes tell you plainly — keep whichever file is smaller.\n\n## What the output looks like\n\nThe download is always an H.264 MP4 with AAC audio, the most widely compatible combination, so it plays in browsers, phones and chat apps without conversion. There is no watermark and no account. Because everything runs on your device, there is also no upload wait — the only download is the one-time video engine on your first run.\n\nQuality honesty: compression is a trade-off. A raw screen recording can shrink dramatically with little visible change, while a clip your phone already squeezed hard may only shrink modestly before quality drops. Fast-moving gameplay at 480p and CRF 34 will look soft. For a short clip shared in chat, that is normally acceptable; for archiving family footage, keep the original file as well.\n\n## Conclusion\n\nTo compress a video to under 8 MB, match the settings to the clip length: 720p and CRF 30–32 for clips under a minute, 480p and CRF 30–34 for one to two minutes, and trim anything longer first. Check the exact result size, adjust CRF once if needed, and download. Try the [free Video Compressor](/tools/video-compressor) with your clip now — it is free, private, and needs no sign-up.\n",
+  "faqs": [
+    {
+      "q": "How do I compress a video to 8MB for free?",
+      "a": "Open the YATools Video Compressor, add an MP4, WebM or MOV clip up to about 100 MB, and pick settings by length: 720p with CRF 30-32 for clips under a minute, or 480p with CRF 30-34 for one to two minutes. Compress, check the exact result size, and raise CRF by 2-4 points and re-run if it is still over 8 MB. It is free, needs no sign-up, and adds no watermark."
+    },
+    {
+      "q": "Can a video be compressed to exactly 8MB?",
+      "a": "Not exactly, and any tool promising an exact size is guessing. Final size depends on length, resolution and motion, so you choose settings, check the before-and-after size the tool shows, and adjust once if needed. Aim slightly under the limit, such as 7.8 MB, so the upload is accepted safely."
+    },
+    {
+      "q": "Why is my compressed video still over 8MB?",
+      "a": "Usually the clip is too long for the budget: 8 MB allows roughly 1.1 Mbps for a one-minute clip and only about 0.53 Mbps for two minutes. Raise CRF first, then drop from 720p to 480p, and trim dead seconds at the start and end. Clips over two minutes generally need trimming before they can fit under 8 MB at watchable quality."
+    },
+    {
+      "q": "Will compressing to 8MB ruin the quality?",
+      "a": "It depends on length and motion. A short 720p clip can look close to the original, while a long or fast-moving clip forced to 480p at CRF 34 will look soft. Raise CRF before dropping resolution to keep the most detail, and always keep your original file for archiving."
+    },
+    {
+      "q": "Is my video uploaded when I compress it?",
+      "a": "No. Compression runs locally in your browser with ffmpeg.wasm, so the file never leaves your device. The first run downloads the roughly 30 MB video engine once, which is why the first compression starts slower than later ones."
+    }
+  ],
+  "relatedTools": [
+    "video-compressor",
+    "video-trimmer",
+    "video-converter",
+    "video-to-gif-converter"
+  ],
+  "status": "published"
+}
