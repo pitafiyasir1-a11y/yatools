@@ -56,7 +56,7 @@ export const TOOLS: ToolDef[] = [
     description:
       "Voice note to text free: turn WhatsApp voice notes into readable, searchable text — upload an MP3, WAV or M4A file, or paste a YouTube link, and get an accurate transcript with optional SRT timestamps. Free, no sign-up, no app needed. Great for lecture notes, interviews, voice messages, and podcasts.",
     category: "Audio & Speech",
-    keyword: "audio to text free online",
+    keyword: "audio to text converter free without login",
     badge: "AI",
     badgeColor: "purple",
     api: "/api/v1/transcribe",
@@ -234,11 +234,11 @@ export const TOOLS: ToolDef[] = [
   {
     slug: "qr-code-generator",
     name: "QR Code Generator",
-    tagline: "Create QR codes for links, text, and Wi-Fi.",
+    tagline: "QR code generator free that doesn't expire - for Google reviews and business cards.",
     description:
-      "Generate crisp QR codes instantly in your browser — for URLs, plain text, or Wi-Fi credentials. Static QR codes that never expire. Nothing is uploaded; everything stays on your device.",
+      "QR code generator for Google reviews, business cards, links, text and Wi-Fi - free, no sign-up, with your logo in the middle. Static QR codes that never expire, made in your browser.",
     category: "Everyday Utilities",
-    keyword: "best free qr code generator",
+    keyword: "qr code generator free that doesn't expire",
     badge: "Free",
     badgeColor: "green",
     api: null,
@@ -247,7 +247,7 @@ export const TOOLS: ToolDef[] = [
   {
     slug: "word-counter",
     name: "Word Counter",
-    tagline: "Count words, characters, and reading time.",
+    tagline: "Word counter free online - words, characters and reading time.",
     description:
       "Word counter online free — paste text to count words, characters, sentences, and paragraphs, plus estimated reading time. A must-have for writers, students, and creators.",
     category: "Everyday Utilities",
@@ -286,11 +286,11 @@ export const TOOLS: ToolDef[] = [
   {
     slug: "case-converter",
     name: "Case Converter",
-    tagline: "Convert case online — upper, lower, Title Case in one click.",
+    tagline: "Case converter free online - Sentence case, Title Case, UPPER and lower.",
     description:
-      "Convert case online free — switch text to UPPERCASE, lowercase, Title Case, camelCase, or snake_case instantly — handy for developers, writers, and data cleanup.",
+      "Case converter free online: switch text to Sentence case, Title Case, UPPERCASE, lowercase, camelCase, or snake_case instantly. No sign-up, runs in your browser.",
     category: "Everyday Utilities",
-    keyword: "convert case",
+    keyword: "case converter free",
     badge: "Free",
     badgeColor: "green",
     api: null,
@@ -884,9 +884,9 @@ export const TOOLS: ToolDef[] = [
   {
     slug: "pdf-to-word-converter",
     name: "PDF to Word Converter",
-    tagline: "Extract editable text from any PDF into a real .docx file.",
+    tagline: "PDF to editable Word converter - free, no sign-up.",
     description:
-      "Convert PDF to Word online for free: extract editable text into a genuine .docx document right in your browser. Private, fast, no sign-up.",
+      "PDF to editable Word converter free, no sign-up: turn a PDF into an editable .docx document right in your browser. Private and fast, no upload to a server.",
     category: "Screenshots & PDF",
     keyword: "pdf to word converter free",
     badge: "Free",
