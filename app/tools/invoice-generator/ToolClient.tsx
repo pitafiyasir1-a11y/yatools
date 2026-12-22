@@ -320,7 +320,7 @@ export default function InvoiceGeneratorClient() {
       setTemplate("modern");
       setAccent("#e0263c");
       setBizName("YATools");
-      setBizEmail("yasirabbas@relianceengineering.com.pk");
+      setBizEmail("pitafiyasir1@gmail.com");
       setBizAddr("");
       setLogoDataUrl("");
       setClientName("Northwind Traders");
@@ -350,7 +350,7 @@ export default function InvoiceGeneratorClient() {
     setAccent("#e0263c");
     setTemplate("modern");
     setBizName("YATools");
-    setBizEmail("yasirabbas@relianceengineering.com.pk");
+    setBizEmail("pitafiyasir1@gmail.com");
     setBizAddr("Karachi, Pakistan");
     setClientName("Northwind Traders");
     setClientEmail("accounts@northwind.example");
