@@ -13,7 +13,7 @@ import { ToolIcon } from "@/components/tool-icons";
 const tool = toolBySlug("ai-code-generator")!;
 
 export const metadata = pageMeta({
-  title: "AI Code Generator Free No Sign-Up — Write Python, JavaScript & HTML Code",
+  title: "AI Code Generator Free — No Sign-Up, Python & JS Code",
   description:
     "AI code generator free, no sign-up — describe what you need in plain words and get working Python, JavaScript, HTML, SQL, Java and 11 more languages, streamed live. No account, no login. Try it now!",
   path: "/tools/ai-code-generator",

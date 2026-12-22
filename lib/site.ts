@@ -8,7 +8,7 @@ export const SITE = {
   description:
     "100 free online tools & AI GPT assistants: PDF, image, audio, QR, converters and more. No sign-up, no watermarks — most tools run in your browser.",
   tagline: "Free tools for screenshots, audio, documents, and everyday work.",
-  email: "yasirabbas@relianceengineering.com.pk",
+  email: "pitafiyasir1@gmail.com",
   owner: "Yasir Abbas",
   locale: "en",
 } as const;
@@ -494,11 +494,11 @@ export const TOOLS: ToolDef[] = [
   {
     slug: "qr-scanner",
     name: "QR Code Scanner",
-    tagline: "Scan QR code online from image — or your live camera.",
+    tagline: "QR code scanner from image — scan a photo, screenshot or live camera, free online.",
     description:
-      "Scan QR code online from image: upload a photo or screenshot and decode it instantly in your browser — free, private, no app needed. Live camera supported too.",
+      "Free QR code scanner from image: upload a photo or screenshot and decode the QR code instantly in your browser — private, no app, no sign-up. Live camera supported too.",
     category: "Everyday Utilities",
-    keyword: "scan qr code online from image",
+    keyword: "qr code scanner from image",
     badge: "Free",
     badgeColor: "green",
     api: null,

@@ -32,7 +32,7 @@ function softwareAppJsonLd(t: ToolDef) {
 }
 
 export const metadata = pageMeta({
-  title: "Audio to Text Free Online — Transcribe Audio to Text Converter",
+  title: "Audio to Text Converter Free Online, No Login",
   description:
     "Transcribe YouTube videos to text free online — paste a link and get a transcript with timestamps. Mic dictation works in your browser too. File upload is currently unavailable. No sign-up. Try it now!",
   path: "/tools/audio-to-text",

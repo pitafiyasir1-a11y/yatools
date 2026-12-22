@@ -35,7 +35,7 @@ function softwareAppJsonLd() {
 }
 
 export const metadata = pageMeta({
-  title: "Convert Case Online Free — Uppercase, Lowercase, Title Case & More",
+  title: "Case Converter Free — Uppercase, Lowercase & More",
   description:
     "Convert case online free — switch text to UPPERCASE, lowercase, Title Case, and more. Upper case to lower case and lower case to upper case, in one click. Instant, private, no sign-up.",
   path: "/tools/case-converter",
