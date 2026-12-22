@@ -2,7 +2,7 @@ import { pageMeta, faqJsonLd, breadcrumbJsonLd, webAppJsonLd, toolBySlug, SITE }
 import ToolClient from "./ToolClient";
 const tool = toolBySlug("run-code-online")!;
 export const metadata = pageMeta({
-  title: "Run Code Online Free — Online Compiler for HTML, Python & JavaScript",
+  title: "Run Code Online Free — HTML, Python & JS Compiler",
   description: "Run code online free, no sign-up: online compiler and code runner for HTML/CSS/JavaScript, Python, TypeScript, SQL and Lua. Paste code, press Run, see live output instantly in your browser.",
   path: "/tools/run-code-online",
   keywords: ["run code online free","online compiler","online compiler python","online compiler javascript","online compiler html","python compiler online free","run code online html css js","html online editor run code","javascript playground online","sql compiler online"],

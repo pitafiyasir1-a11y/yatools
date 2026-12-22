@@ -10,7 +10,7 @@ import ToolCard from "@/components/ToolCard";
    tool pages (previously a 404). */
 
 export const metadata = pageMeta({
-  title: "All Free Online Tools — PDF, Image, AI & More | YATools",
+  title: "All Free Online Tools — PDF, Image, AI & More",
   description:
     "Browse all free YATools online tools in one place: text to speech, AI code generator, merge PDF, image compressor, QR code generator, background remover and AI GPT assistants. No sign-up.",
   path: "/tools",

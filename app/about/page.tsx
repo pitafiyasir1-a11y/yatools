@@ -3,7 +3,7 @@ import { SITE, pageMeta, orgJsonLd, breadcrumbJsonLd } from "@/lib/site";
 import BrandImage from "@/components/BrandImage";
 
 export const metadata = pageMeta({
-  title: "About YATools",
+  title: "About Us — 100 Free Online Tools, No Sign-Up",
   description:
     "YATools by Yasir Abbas — free online tools for everyone, with API-powered tools for heavier work. Genuinely useful tools with honest limits.",
   path: "/about",

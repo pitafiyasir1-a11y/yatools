@@ -22,11 +22,11 @@ import {
 const tool: ToolDef = {
   slug: "qr-scanner",
   name: "QR Code Scanner",
-  tagline: "Scan QR code online from image — or your live camera.",
+  tagline: "QR code scanner from image — scan a photo, screenshot or live camera, free online.",
   description:
-    "Scan QR code online from image: upload a photo or screenshot and decode it instantly in your browser — free, private, no app needed. Live camera supported too.",
+    "Free QR code scanner from image: upload a photo or screenshot and decode the QR code instantly in your browser — private, no app, no sign-up. Live camera scanning supported too.",
   category: "Everyday Utilities",
-  keyword: "scan qr code online from image",
+  keyword: "qr code scanner from image",
   badge: "Free",
   badgeColor: "green",
   api: null,
@@ -42,16 +42,19 @@ function softwareAppJsonLd() {
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Web",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-    description: "Scan QR code online from image — upload a photo or screenshot and decode it instantly in your browser, free and private, no app needed. Live camera supported too. Try it free now!",
+    description: "Free QR code scanner from image — upload a photo or screenshot and decode it instantly in your browser, private, no app needed. Live camera supported too. Try it free now!",
   };
 }
 
 export const metadata = pageMeta({
-  title: "Scan QR Code Online from Image — Free QR Reader",
+  title: "QR Code Scanner from Image — Scan QR Code Online Free",
   description:
-    "Scan QR code online from image: upload a photo or screenshot and decode it instantly in your browser — free, private, no app needed. Try it free now!",
+    "Free QR code scanner from image online: upload a photo or screenshot and decode the QR code instantly in your browser — private, no app, no sign-up. Try it free now!",
   path: "/tools/qr-scanner",
   keywords: [
+    "qr code scanner from image",
+    "qr scanner from image online",
+    "qr code scanner free",
     "scan qr code online from image",
     "scan qr code from image",
     "qr code scanner online",
@@ -68,7 +71,7 @@ const faqs = [
     a: "Two ways: upload a photo or screenshot that contains the code, or switch to the Live camera tab and scan a frame. The decoded text appears instantly with a copy button.",
   },
   {
-    q: "Can I scan a QR code from an image?",
+    q: "How does this QR code scanner from image work?",
     a: "Yes — upload a JPG, PNG or WebP photo or screenshot containing the code and it decodes instantly in your browser. Nothing is uploaded: decoding runs on your device, so it is free and private, no app needed.",
   },
   {

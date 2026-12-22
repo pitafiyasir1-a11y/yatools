@@ -32,7 +32,7 @@ function softwareAppJsonLd(t: ToolDef) {
 }
 
 export const metadata = pageMeta({
-  title: "Urdu Text to Handwriting Converter — Free Online, No Sign-Up",
+  title: "Urdu Text to Handwriting Converter Free Online",
   description:
     "Urdu text to handwriting converter online free: type Urdu or English, pick from 14 handwriting styles, ink and paper, and download realistic handwritten pages for assignments, notes and study material. No sign-up — try it now!",
   path: "/tools/urdu-handwriting",

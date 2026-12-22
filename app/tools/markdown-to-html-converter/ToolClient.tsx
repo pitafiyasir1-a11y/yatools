@@ -244,7 +244,7 @@ export default function MarkdownClient() {
                 background: "var(--surface)",
                 lineHeight: 1.7,
               }}
-              dangerouslySetInnerHTML={{ __html: html || "<p style='color:var(--muted)'>Nothing to preview yet.</p>" }}
+              dangerouslySetInnerHTML={{ __html: html.replace(/<h1>/g, '<div style="font-size:2em;font-weight:700;margin:0.67em 0">').replace(/<\/h1>/g, "</div>") || "<p style='color:var(--muted)'>Nothing to preview yet.</p>" }}
             />
           )}
         </div>

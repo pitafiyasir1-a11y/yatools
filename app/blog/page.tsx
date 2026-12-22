@@ -6,7 +6,7 @@ import { POSTS, blogJsonLd, type BlogPostMeta } from "./posts";
 import { getAdminPosts, adminPostDateLabel, adminPostReadTime } from "@/lib/admin-posts";
 
 export const metadata = pageMeta({
-  title: "YATools Blog — Free Tool Guides & How-Tos",
+  title: "Blog — Free Tool Guides & How-Tos",
   description:
     "Practical how-to guides for YATools' free online tools: merge PDFs, compress images, make QR codes, remove backgrounds, and more.",
   path: "/blog",
