@@ -949,11 +949,11 @@ export const TOOLS: ToolDef[] = [
   {
     slug: "video-compressor",
     name: "Video Compressor",
-    tagline: "Shrink MP4, WebM and MOV clips to fit Discord's 10 MB upload limit — free, in your browser.",
+    tagline: "MP4 compressor for Discord — reduce video size online free and fit Discord's 10 MB upload limit, in your browser.",
     description:
-      "Video compressor for Discord: shrink a video under Discord's 10 MB free upload limit — free online, in your browser. MP4, WebM, MOV in; smaller H.264 MP4 out. No sign-up, no watermark.",
+      "MP4 compressor for Discord — reduce video size online free in your browser and shrink a video under Discord's 10 MB free upload limit. MP4, WebM, MOV in; smaller H.264 MP4 out. No sign-up, no watermark.",
     category: "Everyday Utilities",
-    keyword: "video compressor for discord",
+    keyword: "mp4 compressor for discord",
     badge: "Free",
     badgeColor: "green",
     api: null,

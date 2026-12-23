@@ -22,11 +22,11 @@ import { softwareAppJsonLd } from "../_conv-shared/seo";
 const tool: ToolDef = {
   slug: "video-compressor",
   name: "Video Compressor",
-  tagline: "A free video compressor for Discord: shrink MP4, WebM, and MOV clips to fit Discord's 10 MB upload limit — in your browser, no watermark.",
+  tagline: "MP4 compressor for Discord: reduce video size online free and shrink MP4, WebM, and MOV clips to fit Discord's 10 MB upload limit — in your browser, no watermark.",
   description:
-    "Video compressor for Discord: shrink a video under Discord's 10 MB free upload limit — free online, in your browser. MP4, WebM, MOV in; smaller H.264 MP4 out. No sign-up, no watermark.",
+    "MP4 compressor for Discord — reduce video size online free in your browser and shrink a video under Discord's 10 MB free upload limit. MP4, WebM, MOV in; smaller H.264 MP4 out. No sign-up, no watermark.",
   category: "Everyday Utilities",
-  keyword: "video compressor for discord",
+  keyword: "mp4 compressor for discord",
   badge: "Free",
   badgeColor: "green",
   api: null,
@@ -38,11 +38,13 @@ const tool: ToolDef = {
 };
 
 export const metadata = pageMeta({
-  title: "Video Compressor for Discord — Free Online, No Sign-Up",
+  title: "MP4 Compressor for Discord — Reduce Video Size Online Free",
   description:
-    "Video compressor for Discord: shrink clips under Discord's 10 MB free upload limit in your browser. MP4, WebM, MOV — no upload, no sign-up, no watermark.",
+    "MP4 compressor for Discord: reduce video size online free in your browser and shrink clips under Discord's 10 MB upload limit. MP4, WebM, MOV — no upload, no sign-up, no watermark.",
   path: "/tools/video-compressor",
   keywords: [
+    "mp4 compressor for discord",
+    "reduce video size online free",
     "video compressor for discord",
     "video compressor to 10mb",
     "compress video for discord",
@@ -56,6 +58,10 @@ export const metadata = pageMeta({
 });
 
 const faqs = [
+  {
+    q: "How do I reduce video size online free for Discord?",
+    a: "Use this MP4 compressor for Discord: drop your clip in, pick 720p or 480p with CRF 30-34, and compress in your browser until the result reads under Discord's 10 MB free upload limit. It is free, with no sign-up and no watermark.",
+  },
   {
     q: "How do I compress a video for Discord?",
     a: "Discord caps free uploads at 10 MB. Drop your clip in, pick a lower resolution (720p or 480p) and a higher CRF (30–34), then compress — the tool shows the exact before/after size, so re-run with stronger settings until it reads under 10 MB. Nitro members get 50–500 MB, so less squeezing is needed.",
@@ -136,7 +142,7 @@ export default function VideoCompressorPage() {
               Video <em>Compressor</em> for Discord
             </>
           }
-          tagline="A free video compressor for Discord: shrink MP4, WebM, and MOV clips to fit Discord's 10 MB upload limit — in your browser, no watermark."
+          tagline="MP4 compressor for Discord: reduce video size online free — shrink MP4, WebM, and MOV clips to fit Discord's 10 MB upload limit, in your browser, no watermark."
         />
 
         <VideoCompressorClient />

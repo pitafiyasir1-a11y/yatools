@@ -149,7 +149,7 @@ export const TOOL_EDIT_DATES: Record<string, string> = {
   "unix-timestamp-converter": "2026-12-03",
   "urdu-handwriting": "2026-12-22",
   "url-encoder-decoder": "2026-12-03",
-  "video-compressor": "2026-12-03",
+  "video-compressor": "2026-12-23",
   "video-converter": "2026-12-03",
   "video-to-gif-converter": "2026-12-03",
   "video-trimmer": "2026-12-03",
