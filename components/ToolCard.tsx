@@ -11,7 +11,7 @@ export default function ToolCard({ tool }: { tool: ToolDef }) {
     >
       <div className="flex items-start justify-between gap-3">
         <span aria-hidden="true" className="tool-icon">
-          <ToolIcon slug={tool.href ? "ai-chatbot" : tool.slug} />
+          <ToolIcon slug={tool.slug} />
         </span>
         <span className={`badge badge-${tool.badgeColor}`}>{tool.badge}</span>
       </div>

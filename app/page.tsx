@@ -287,7 +287,7 @@ export default function HomePage() {
           {FEATURED_TOOLS.map((t) => (
             <Link key={t.href} href={t.href} className="card card-hover no-underline p-6">
               <span aria-hidden="true" className="tool-icon mb-4">
-                <ToolIcon slug={t.href.startsWith("/ai/") ? "ai-chatbot" : t.slug} />
+                <ToolIcon slug={t.slug} />
               </span>
               <h3 className="mb-2 text-xl font-bold" style={{ color: "var(--text)" }}>
                 {t.name}
