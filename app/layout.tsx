@@ -23,6 +23,11 @@ export const metadata: Metadata = {
     template: `%s · ${SITE.name}`,
   },
   description: SITE.description,
+  verification: {
+    other: {
+      "msvalidate.01": "1CD5AB7A08509D9C488BFDA1407522A2",
+    },
+  },
   openGraph: {
     title: `${SITE.name} — Free Online Tools`,
     description: SITE.description,
