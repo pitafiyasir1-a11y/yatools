@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "https://yatools.dpdns.org/og-image.jpg",
+        url: "https://yatools.vegevista.pk/og-image.jpg",
         width: 1200,
         height: 630,
         alt: `${SITE.name} — Free Online Tools`,
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: `${SITE.name} — Free Online Tools`,
     description: SITE.description,
-    images: ["https://yatools.dpdns.org/og-image.jpg"],
+    images: ["https://yatools.vegevista.pk/og-image.jpg"],
   },
 };
 
