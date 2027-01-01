@@ -1,0 +1,50 @@
+{
+  "slug": "discount-percentage-calculator-online",
+  "title": "Discount Percentage Calculator Online: Sale Price Guide",
+  "metaDescription": "Discount percentage calculator online: find the amount off and the final sale price, handle stacked discounts, and check if a sale price is honest.",
+  "keywords": [
+    "discount percentage calculator online",
+    "percentage calculator off",
+    "percentage calculator online",
+    "percentage calculator between two numbers",
+    "percentage calculator change",
+    "percentage calculator increase"
+  ],
+  "excerpt": "Work out any sale price in seconds: the discount formula, stacked-discount trap, honest-sale check, and mental shortcuts for common percentages.",
+  "date": "2026-12-30",
+  "tags": [
+    "Calculator",
+    "Shopping",
+    "How-to"
+  ],
+  "contentMarkdown": "A discount percentage calculator online answers the question every sale tag raises: how much do you actually pay? A shirt marked Rs 2,000 at 25% off sounds simple, but the moment a store adds a second discount, a tax, or a delivery charge, mental maths gets unreliable. This guide shows the two formulas behind every discount, worked examples for single and stacked discounts, how to check whether a sale price is honest, and the mistakes that make a bargain cost more than it should. You can run every calculation below with the free [Percentage Calculator](/tools/percentage-calculator) on YATools - no sign-up, and your numbers stay in your browser.\n\n## How a discount percentage calculator online works\n\nEvery discount is two steps, not one. First you find the discount amount: the percentage taken off the original price. Then you subtract that amount from the original price to get what you pay.\n\nDiscount amount = original price x discount percentage / 100\n\nFinal price = original price - discount amount\n\nFor the Rs 2,000 shirt at 25% off: 2,000 x 25 / 100 = Rs 500 off, so you pay 2,000 - 500 = Rs 1,500.\n\nThere is also a one-step shortcut. If 25% is taken off, you pay 75% of the price, so 2,000 x 75 / 100 = Rs 1,500 directly. In general, you pay (100 - discount percentage) percent of the original price. The shortcut is faster; the two-step version is clearer when you also want to know how much you saved.\n\n### Using the calculator for a discount\n\nOpen the [Percentage Calculator](/tools/percentage-calculator) and stay on the first mode, \"X% of Y\". Enter the discount percentage as X and the original price as Y. For 25% off Rs 2,000, enter 25 and 2000 - the answer, 500, is the amount taken off. Subtract it from 2,000 to get the Rs 1,500 you pay. The answer appears as you type, so you can test different percentages against the same price without pressing anything.\n\nBe clear about what the tool does: it finds the discount amount for you, and the final subtraction is yours. Knowing both numbers - saved and paid - is what lets you compare offers properly.\n\n## Worked examples: single discounts\n\n### Example 1: 40% off a Rs 5,000 jacket\n\nDiscount amount: 5,000 x 40 / 100 = Rs 2,000. Final price: 5,000 - 2,000 = Rs 3,000. Using the shortcut, you pay 60% of 5,000, which is also Rs 3,000.\n\n### Example 2: 15% off a Rs 1,200 book\n\nDiscount amount: 1,200 x 15 / 100 = Rs 180. Final price: 1,200 - 180 = Rs 1,020.\n\n### Example 3: 70% off a Rs 10,000 item\n\nDiscount amount: 10,000 x 70 / 100 = Rs 7,000. Final price: Rs 3,000. A very large percentage usually means the original price was raised first, which the checking method below can expose.\n\n## Stacked discounts: why 50% + 20% is not 70% off\n\nStores love \"extra 20% off sale prices\", and shoppers love adding the numbers. Do not add them. The second discount applies to the already-reduced price, not the original.\n\nTake a Rs 4,000 item at 50% off, then an extra 20% off at checkout. After the first discount: 4,000 - 2,000 = Rs 2,000. The extra 20% is 20% of 2,000 = Rs 400, so you pay Rs 1,600. That is 60% off the original price in total, not 70%. If it really were 70% off, you would pay Rs 1,200 - a Rs 400 difference hiding in one word: \"extra\".\n\nOrder does not matter: 20% first, then 50%, also gives Rs 1,600 (4,000 x 0.5 x 0.8). When discounts stack, multiply the fractions you pay instead of adding percentages.\n\n## Percentage calculator off: checking if a sale is honest\n\nA discount is only as honest as the original price. If a store raises a price from Rs 3,000 to Rs 5,000 and then offers 40% off, the \"sale\" price of Rs 3,000 is the old everyday price. You can check the real change with the calculator's third mode, percent increase / decrease: enter the old price and the sale price, and it shows the true percentage change between them. If the result is 0% or an increase, the sale is decoration.\n\nThe same mode settles arguments about price drops. A phone that falls from Rs 80,000 to Rs 68,000 has dropped by 15%, not by the \"up to 30%\" in the advertisement - \"up to\" always describes the single best item in the store, rarely the one in your hand.\n\n### Reverse check: what percentage was taken off?\n\nSometimes the tag shows only the before and after prices: was Rs 2,500, now Rs 1,875. The discount is 2,500 - 1,875 = Rs 625, and 625 is what percent of 2,500? That is the calculator's second mode, \"X is what % of Y\": enter 625 and 2500 to get 25%. This is the fastest way to compare a fixed-amount offer (\"Rs 500 off\") against a percentage offer (\"20% off\") on the same item.\n\n## Tax, delivery, and the final bill\n\nA discount usually applies to the product price, not to delivery charges, and tax rules vary by place and product. So a Rs 1,500 discounted item with Rs 250 delivery costs Rs 1,750 at the door - the delivery alone eats half of a Rs 500 saving. Before ordering, add delivery to the discounted price and compare that total, not the headline percentage. For bigger purchases on instalments, a percentage alone cannot give you a monthly payment; the [EMI Calculator](/tools/emi-calculator) turns a loan amount, rate, and tenure into the actual monthly figure.\n\n## Common discount mistakes\n\n- **Adding stacked percentages.** 50% plus an extra 20% is 60% off in total, as shown above - never 70%.\n- **Comparing percentages instead of final prices.** 50% off Rs 6,000 (pay Rs 3,000) loses to 40% off Rs 4,500 (pay Rs 2,700). The smaller percentage wins because the starting price is lower.\n- **Forgetting delivery and tax.** A bigger discount with paid delivery can cost more than a smaller discount with free delivery.\n- **Trusting the crossed-out price.** Check the real change against a price you remember or a competitor's price before believing the saving.\n- **Rounding too early.** On large amounts, keep the full figures until the final step; rounding the discount amount first can shift the total by more than you expect.\n\n## Quick mental shortcuts\n\n10% off: move the decimal point one place left and subtract. 50% off is half, 25% off means pay three quarters, and 20% off means pay four fifths. For odd percentages or stacked offers, use the calculator instead of guessing.\n\n## Conclusion\n\nA discount percentage calculator online turns a sale tag into two honest numbers: how much you save and how much you pay. Find the percentage amount, subtract it, watch out for stacked discounts that multiply rather than add, and always compare final prices including delivery. Try it on the next offer you see with the free [Percentage Calculator](/tools/percentage-calculator) - enter the percentage and the price, and check the tag before the tag checks you.\n",
+  "faqs": [
+    {
+      "q": "How do I calculate a discount percentage?",
+      "a": "Multiply the original price by the discount percentage and divide by 100 to get the amount off, then subtract it from the original price. For 25% off Rs 2,000: 2,000 x 25 / 100 = Rs 500 off, so you pay Rs 1,500. The Percentage Calculator's X% of Y mode finds the amount off instantly."
+    },
+    {
+      "q": "Is 50% off plus an extra 20% off equal to 70% off?",
+      "a": "No. The extra 20% applies to the already-reduced price. On a Rs 4,000 item, 50% off gives Rs 2,000, and 20% of that is Rs 400, so you pay Rs 1,600 - a 60% total discount, not 70%."
+    },
+    {
+      "q": "How can I check what percentage was taken off?",
+      "a": "Subtract the sale price from the original price to get the discount amount, then work out that amount as a percentage of the original price. Was Rs 2,500, now Rs 1,875 means Rs 625 off, and 625 is 25% of 2,500. The calculator's 'X is what % of Y' mode does this step for you."
+    },
+    {
+      "q": "Does the discount include delivery charges?",
+      "a": "Usually not. Discounts normally apply to the product price, while delivery is added afterwards, and tax treatment varies. Always add delivery to the discounted price and compare that final total between stores."
+    },
+    {
+      "q": "Is this discount percentage calculator free?",
+      "a": "Yes. The YATools Percentage Calculator is free with no sign-up, and it runs in your browser, so the prices you enter are not uploaded anywhere. Use the X% of Y mode for the discount amount, then subtract it from the original price."
+    }
+  ],
+  "relatedTools": [
+    "percentage-calculator",
+    "emi-calculator",
+    "unit-converter",
+    "age-calculator"
+  ],
+  "status": "published"
+}

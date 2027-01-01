@@ -1,0 +1,50 @@
+{
+  "slug": "regex-for-email-validation",
+  "title": "Regex for Email Validation: Pattern, Examples and Tester",
+  "metaDescription": "Regex for email validation explained: a copy-paste pattern, what each part means, test cases to check, and the limits no regex can fix. Test it free online.",
+  "keywords": [
+    "regex for email validation",
+    "email validation regex",
+    "regex tester online",
+    "regex tester online javascript",
+    "regex checker online",
+    "email regex pattern",
+    "regex for email and phone number"
+  ],
+  "excerpt": "A copy-paste regex for email validation, what each part means, the test cases to run, and why a confirmation email still matters. Test the pattern free online.",
+  "date": "2026-12-31",
+  "tags": [
+    "Developer Tools",
+    "How-to",
+    "Regex"
+  ],
+  "contentMarkdown": "A regex for email validation is the pattern most forms reach for first, and most forms get it slightly wrong: too strict, and real customers cannot sign up; too loose, and `not-an-email@` sails through. This guide gives you a copy-paste pattern that handles the common cases, explains what every part of it means, and shows the test cases to run before you ship it. You can try every pattern below in the free [Regex Tester](/tools/regex-tester), which opens with an email pattern already loaded and highlights matches as you type.\n\n## The short answer: a practical email regex\n\nFor most signup forms, contact forms, and checkout pages, this pattern is enough:\n\n```\n^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$\n```\n\nIt reads as: start of string, one or more characters that are not whitespace or `@`, a literal `@`, one or more non-space non-`@` characters, a literal dot, one or more non-space non-`@` characters, end of string. That accepts `hello@example.com` and `first.last+news@company.co.uk`, and rejects `plainaddress`, `missing@dot`, `@example.com`, and anything with spaces.\n\nWhy so simple? Because the real email standard (RFC 5322) allows quoted strings, comments, and other shapes almost nobody uses, and a pattern that tries to cover all of it becomes unreadable and still cannot tell you whether the mailbox exists. A short pattern that catches typos, plus a confirmation email, beats a 200-character pattern every time.\n\n## What each part of the pattern means\n\n### Anchors: ^ and $\n\nThe `^` and `$` force the whole string to match, not just a piece of it. Without them, `write to me at a@b.com please` would pass validation, because a valid-looking address appears inside the sentence. For form validation you almost always want the anchors. Drop them only when you are searching for addresses inside a block of text, for example when scanning a log file.\n\n### The local part: [^\\s@]+\n\nEverything before the `@` is the local part. `[^\\s@]+` means \"one or more characters that are not whitespace and not `@`\". That deliberately allows dots, plus signs, hyphens, and underscores, so `first.last+newsletter` passes. Plus addressing is real and widely used for filtering mail, so never reject the `+` character.\n\n### The domain: [^\\s@]+\\.[^\\s@]+\n\nAfter the `@`, the pattern requires some characters, a dot, then more characters. The backslash before the dot matters: a plain `.` in regex means \"any character\", so `user@exampleXcom` would wrongly pass. `\\.` matches only a real dot.\n\n## A stricter pattern, and when to use it\n\nIf you want to reject a few more malformed addresses - a leading dot, double dots, a domain starting with a hyphen - this stricter version is a reasonable step up:\n\n```\n^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$\n```\n\nIt limits the local part to letters, digits, and `._%+-`, limits the domain to letters, digits, dots, and hyphens, and requires a top-level domain of at least two letters. The trade-off: it rejects some rare but valid addresses, such as ones using an apostrophe (`o'brien@example.com` is valid) or international characters. For a public signup form, that trade-off usually costs you real users. For an internal tool where addresses follow a company format, strict is fine.\n\n## Test cases to run before you ship\n\nPaste your pattern into the [free Regex Tester](/tools/regex-tester) and check it against both columns. A pattern is only as good as the cases it has survived.\n\n| Should pass | Should fail |\n|---|---|\n| hello@example.com | plainaddress |\n| first.last@company.co.uk | missing@dot |\n| user+tag@gmail.com | @example.com |\n| user_name@sub.domain.com | user@.com |\n| user-name@example-domain.com | user name@example.com |\n| a@b.co | user@example..com (simple pattern passes this - see below) |\n\nThat last row is the honest limit of the simple pattern: `user@example..com` has two dots in a row and still matches, because `[^\\s@]+` happily includes dots. If that bothers you, use the stricter pattern or add a separate check for `..`. In practice, the confirmation email catches it either way.\n\n## Using the pattern in JavaScript, HTML, and Python\n\n### JavaScript\n\n```js\nconst emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nemailRegex.test(\"hello@example.com\"); // true\n```\n\nThe tester on YATools runs your browser's JavaScript regex engine, the same one Node.js uses, so a pattern that works there works in your frontend and Node code unchanged. Toggle the `i` flag if you want case-insensitive matching, although email domains are already case-insensitive and the simple pattern accepts both cases anyway.\n\n### HTML5\n\nBrowsers have built-in validation: `<input type=\"email\">` checks the format with no JavaScript at all, and the `pattern` attribute lets you supply your own regex. Note that the `pattern` attribute is implicitly anchored, so you write it without `^` and `$`. Never rely on browser checks alone, though - anyone can bypass them, so validate again on the server.\n\n### Python\n\n```python\nimport re\npattern = r\"^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$\"\nbool(re.match(pattern, \"hello@example.com\"))  # True\n```\n\nPython's `re` module accepts the same pattern. Use a raw string (`r\"...\"`) so the backslashes are passed through untouched.\n\n## What no email regex can do\n\nA regex checks shape, not existence. `someone@this-domain-does-not-exist-12345.com` matches every pattern in this guide. A regex also cannot tell you the address belongs to the person typing it, whether the mailbox is full, or whether the domain accepts mail at all. That is why the standard practice is: regex (or `type=\"email\"`) to catch typos instantly, then a confirmation link to prove ownership. If you skip the confirmation step, no pattern, however strict, will save your mailing list from fake addresses.\n\nOne more warning: do not try to parse email headers, JSON, or HTML with regex. Nested, structured formats need a real parser - for JSON, the [JSON Formatter](/tools/json-formatter) validates the actual structure instead of guessing at it.\n\n## Conclusion\n\nFor email validation, keep it simple: `^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$`, anchored, plus signs allowed, tested against the pass and fail cases above, and backed by a confirmation email. Reach for the stricter pattern only when you control the address format. Before you paste any pattern into production code, run it against your own test addresses in the free [Regex Tester](/tools/regex-tester) - matches highlight live, with counts and capture groups, and nothing you type leaves your browser.\n",
+  "faqs": [
+    {
+      "q": "What is a good regex for email validation?",
+      "a": "For most forms, ^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$ is enough. It requires text before the @, a domain, a dot, and a top-level domain, with no spaces. It accepts plus addressing like user+tag@gmail.com and rejects obvious typos. Pair it with a confirmation email to prove the address is real."
+    },
+    {
+      "q": "Why should email regex allow the plus sign?",
+      "a": "Plus addressing, such as user+newsletter@gmail.com, is a real feature of Gmail and many other providers that people use to filter mail. A pattern that rejects the + character blocks legitimate users, so the local part of your pattern should allow it."
+    },
+    {
+      "q": "Can a regex check if an email address actually exists?",
+      "a": "No. A regex only checks the shape of the address, not whether the domain or mailbox exists. An address at a made-up domain still matches. Send a confirmation link to verify ownership and deliverability."
+    },
+    {
+      "q": "Should I use the strict email regex or the simple one?",
+      "a": "Use the simple pattern for public signup and contact forms, because strict patterns reject rare but valid addresses, such as ones with an apostrophe. Use a stricter pattern only when you control the address format, for example inside a company tool."
+    },
+    {
+      "q": "Does the same email regex work in JavaScript and Python?",
+      "a": "Yes, the pattern in this guide works in both. In JavaScript write it as a literal, /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/, and in Python use a raw string with re.match. Small syntax differences exist between regex flavors, so test your exact pattern before shipping."
+    }
+  ],
+  "relatedTools": [
+    "regex-tester",
+    "json-formatter",
+    "base64-encoder-decoder"
+  ],
+  "status": "published"
+}

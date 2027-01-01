@@ -1,0 +1,51 @@
+{
+  "slug": "marks-percentage-calculator-online",
+  "title": "Marks Percentage Calculator Online: Formula + Examples",
+  "metaDescription": "Marks percentage calculator online: divide obtained marks by total marks and multiply by 100. Worked subject-wise examples, target marks, and common mistakes.",
+  "keywords": [
+    "marks percentage calculator online",
+    "how to calculate percentage of marks",
+    "percentage calculator of marks",
+    "marks percentage calculator subject wise",
+    "marks percentage calculator with grade",
+    "percentage calculator for grades",
+    "percentage calculator online"
+  ],
+  "excerpt": "Work out your exam percentage in seconds: the obtained-over-total formula, subject-wise and overall examples, marks needed for a target, and mistakes to avoid.",
+  "date": "2026-12-28",
+  "tags": [
+    "Calculator",
+    "Education",
+    "How-to"
+  ],
+  "contentMarkdown": "A marks percentage calculator online saves you from the one calculation every student does the moment a result comes out: obtained marks divided by total marks, multiplied by 100. Small mistakes are common - the wrong total, subjects added incorrectly, or rounding too early. This guide shows the formula, subject-wise and overall percentages, target marks, and mistakes to avoid. You can do every calculation below in seconds with the free [Percentage Calculator](/tools/percentage-calculator) on YATools - no sign-up, and your numbers stay in your browser.\n\n![A hand holding a blue pen over papers on a wooden desk beside a notebook and a white mug](https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=1200&q=80&auto=format&fit=crop)\n\n## Marks percentage calculator online: the formula\n\nThe formula never changes, whether it is one quiz or a full board result:\n\n**Percentage = (obtained marks / total marks) x 100**\n\nThat is all a marks percentage calculator does. If you scored 42 out of 60, that is 42 / 60 = 0.7, and 0.7 x 100 = **70%**. If you scored 387 out of 500 across all subjects, that is 387 / 500 = 0.774, so **77.4%**.\n\n### How to use the calculator, step by step\n\n1. Open the [free Percentage Calculator](/tools/percentage-calculator).\n2. Choose the **\"X is what % of Y\"** mode. This is the grades mode: X is your obtained marks, Y is the total marks.\n3. Type your obtained marks in the first box and the total marks in the second.\n4. Read the answer. It updates as you type, with a plain-English sentence explaining the result, so you can check you entered the numbers the right way round.\n\nIf the answer shows more than 100%, you have almost certainly swapped the two numbers.\n\n## How to calculate percentage of marks subject-wise\n\nA subject-wise percentage uses exactly the same formula, one subject at a time. Take a student with five subjects, each out of 100 except one practical paper out of 50:\n\n| Subject | Obtained | Total | Percentage |\n|---|---|---|---|\n| English | 68 | 100 | 68% |\n| Mathematics | 81 | 100 | 81% |\n| Physics | 74 | 100 | 74% |\n| Chemistry | 59 | 100 | 59% |\n| Physics practical | 41 | 50 | 82% |\n\nNotice the practical: 41 marks looks like the lowest score on the list, but out of 50 it is actually the highest percentage. That is exactly why percentages exist - they make papers with different totals comparable.\n\n### Overall percentage: add first, then divide\n\nFor the overall result, do **not** average the subject percentages. Add all the obtained marks, add all the total marks, then apply the formula once. For the student above: obtained = 68 + 81 + 74 + 59 + 41 = 323. Total = 100 + 100 + 100 + 100 + 50 = 450. Overall = 323 / 450 x 100 = **71.78%** (71.8% rounded to one decimal place).\n\nAveraging the five percentages instead would give (68 + 81 + 74 + 59 + 82) / 5 = 72.8%, which is wrong by a full point because it treats the 50-mark practical as equal in weight to a 100-mark paper. Whenever subjects have different totals, the add-first method is the only correct one. The calculator handles the final division; you just add the two columns carefully before entering them.\n\n## How many marks do you need for a target percentage?\n\nThe reverse question is just as common before results or admissions: \"How many marks do I need for 80%?\" Rearrange the formula:\n\n**Marks needed = (target percentage / 100) x total marks**\n\nFor 80% of 500 total marks: 0.80 x 500 = **400 marks**. For 75% of 1100: 0.75 x 1100 = **825 marks**. The calculator's **\"X% of Y\"** mode does this directly - enter the target percentage and the total marks, and it returns the marks you need. This is also the fastest way to sanity-check a result: if someone claims 90% but their marks are well below 90% of the total, something is off.\n\n## Percentage, grade, and GPA are not the same thing\n\nA percentage is a pure number. A grade is a label your school, college, or board assigns to a percentage range, and those ranges differ between institutions - one board's A grade may start at 80%, another's at 85% or 90%. So a calculator can give you the exact percentage, but only your institution's published grade bands can tell you the grade. Always check the bands printed on your marksheet or in your board's official grading policy rather than trusting a generic table from the internet.\n\nGPA is different again: it converts grades into grade points and averages them, sometimes weighted by credit hours, so a percentage calculator cannot reproduce it without your institution's conversion table.\n\n## Common mistakes that change your percentage\n\n- **Wrong total marks.** Theory and practical papers, optional subjects, and grace marks all change the denominator. Use the total printed on the marksheet, not the total you expected.\n- **Averaging percentages.** As shown above, this is only safe when every subject has the same total. Add marks first, then divide.\n- **Rounding too early.** Keep at least two decimal places while calculating, and round once at the end. 71.78% becomes 71.8% at one decimal place and 72% as a whole number - three different-looking answers from one result, so quote the precision your form or application asks for.\n- **Confusing percentage with percentage points.** Going from 70% to 75% is a rise of 5 percentage points, but it is a 7.14% relative increase. Admission cut-offs and merit lists almost always mean percentage points.\n- **Counting a failed or absent subject wrongly.** Whether a zero counts in the total depends on your board's rules. If in doubt, calculate both ways and ask the institution which one they use.\n\n## A quick worked example, start to finish\n\nSuppose your result card shows 742 obtained marks out of 1100. Open the calculator, pick \"X is what % of Y\", enter 742 and 1100, and you get **67.45%**. Want to know what 70% would have needed? Switch to \"X% of Y\", enter 70 and 1100, and you get 770 marks - so you were 28 marks short of 70%. Both answers take under a minute, and the second one tells you exactly how close you were, which a single percentage alone does not.\n\n## Conclusion\n\nCalculating your marks percentage is one division and one multiplication: obtained divided by total, times 100. Add subjects before dividing for an overall result, use the reverse formula to find marks needed for a target, and leave grades and GPA to your institution's own bands. Try it now with your own result on the free [Percentage Calculator](/tools/percentage-calculator) - enter your obtained and total marks and get your exact percentage instantly, with no sign-up.",
+  "faqs": [
+    {
+      "q": "How do I calculate the percentage of my marks?",
+      "a": "Divide your obtained marks by the total marks, then multiply by 100. For example, 387 out of 500 is 387 / 500 x 100 = 77.4%. The Percentage Calculator's 'X is what % of Y' mode does this instantly - enter obtained marks first and total marks second."
+    },
+    {
+      "q": "How do I calculate my overall percentage from subject marks?",
+      "a": "Add all your obtained marks together and all the total marks together, then divide the first sum by the second and multiply by 100. Do not average the subject percentages unless every subject has the same total, because averaging gives a wrong answer when totals differ."
+    },
+    {
+      "q": "How many marks do I need for 80 percent?",
+      "a": "Multiply 80% by the total marks: 0.80 x total. For a 500-mark exam that is 400 marks; for 1100 total marks it is 825. The calculator's 'X% of Y' mode returns this directly when you enter the target percentage and the total."
+    },
+    {
+      "q": "Can a marks percentage calculator tell me my grade?",
+      "a": "It gives you the exact percentage, but grade bands differ between schools, colleges, and boards - an A may start at 80% in one institution and 90% in another. Check the grade bands printed on your marksheet or in your board's official policy to convert your percentage into a grade."
+    },
+    {
+      "q": "Why is my percentage different from my marksheet?",
+      "a": "The usual causes are using a different total than the marksheet (for example leaving out a practical paper), averaging subject percentages instead of adding marks first, or rounding at a different precision. Recalculate with the exact obtained and total figures printed on the marksheet."
+    }
+  ],
+  "relatedTools": [
+    "percentage-calculator",
+    "unit-converter",
+    "age-calculator",
+    "bmi-calculator"
+  ],
+  "status": "published"
+}

@@ -1,0 +1,49 @@
+{
+  "contentMarkdown": "A QR code for Google reviews removes the hardest part of asking for a review: finding your business on Google. Instead of telling a happy customer to search for your shop name and scroll to the review button, you put one code on the counter, table, receipt, or packaging. They scan it, your Google review page opens, and they can leave stars and a few words while the good experience is still fresh.\n\n![A cafe with an illuminated cafe sign and chalkboard menus above the counter](https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=1600&q=80)\n\nYou do not need a paid QR service for this. A review QR code is simply your Google review link encoded as an image, and a static code like that never expires. This guide shows where to get the right link, how to turn it into a clean printable code with the [free QR code generator](/tools/qr-code-generator), and where to place it so people actually scan it.\n\n## What a Google review QR code actually is\n\nThere is no special review technology inside the code. It holds one web address: the link that opens the review form for your Google Business Profile. When a phone camera reads the code, it opens that address in the browser or the Google Maps app, and the customer signs in with their own Google account to post the review.\n\nThat simple fact matters for two reasons. First, the code keeps working as long as the link stays valid, because nothing is stored on a third-party server that can shut the code off. Second, the destination is fixed in the printed image. If you ever change businesses or get a new review link, you print a new code rather than editing the old one.\n\n## Step 1: Copy your Google review link\n\nUse the review link from your own Google Business Profile, not the address of your Google Maps listing copied from a browser. The review link opens the rating form directly, which saves the customer several taps.\n\n1. Sign in to the Google account that manages your business profile.\n2. Open your business profile and look for the option to ask for reviews or share your review form. Google labels this differently on desktop and mobile, but it produces a short shareable link for your business.\n3. Copy that link and open it yourself first. It should land on a page where a visitor can pick a star rating for your business. If it opens your general listing instead, go back and copy the review-form link.\n\nTest the link on a phone where you are not signed in as the business owner. That confirms the link points at the right business.\n\n## Step 2: Generate the QR code for Google reviews\n\nWith the link copied, making the code takes under a minute:\n\n1. Open the [free QR code generator](/tools/qr-code-generator) - no sign-up is needed, and the code is created in your browser.\n2. Keep the content type on Text / URL and paste your Google review link.\n3. Check the live preview, then add your logo in the center if you want the code to look like it belongs to your shop. The logo is kept small so the code stays scannable.\n4. Download the PNG at 1024 px or 2048 px for print, or the SVG if a printer or designer will place it in a layout. Note that SVG exports do not carry the center logo, so use PNG when you add one.\n\nKeep the design simple. Dark modules on a white or very light background scan fastest, especially in dim restaurants or under shop lighting. Brand colors are fine as long as the contrast stays strong, and the generator warns you when contrast drops too low. Leave the quiet-zone margin around the code in place when you print; scanners use that empty border to find the edges of the pattern.\n\n## Step 3: Print it at a size people can scan\n\nSize follows scanning distance. A code on a table card or counter stand is read from arm's length, so print it at least 3 to 4 cm wide, not counting the white border. A code on a wall, door, or window needs to be much larger because people stand further back. When in doubt, print one test copy, place it where it will live, and scan it from the distance a customer would stand.\n\nGood placements for a business Google review QR code:\n\n- **Counter or till:** the moment of payment is when satisfaction is highest and the customer has a phone in hand.\n- **Tables and waiting areas:** people have spare minutes and nothing else to do.\n- **Receipts, invoices, and packaging:** the code travels home, where a customer can review after using the product.\n- **Delivery boxes and takeaway bags:** a scan prompt after a good meal catches people who never visit the shop.\n\nAdd one short line next to the code, such as \"Scan to review us on Google.\" A bare code with no explanation gets ignored because people do not know where it leads. Naming Google also sets the expectation that they will need their Google account, so there is no surprise after the scan.\n\n## Ask the right way: Google review rules\n\nAsking for reviews is allowed; buying them is not. Google's policies prohibit offering discounts, gifts, or money in exchange for reviews, and they prohibit asking only happy customers while steering unhappy ones elsewhere. A QR code on the counter shown to everyone is the clean approach: same invitation, no incentive, no filtering.\n\nA short verbal ask still helps. \"If you were happy with the service, a Google review really helps us\" said at the till, with the code in sight, converts far better than a silent sign. Staff do not need a script beyond that one honest sentence.\n\n## Troubleshooting: scans that do not work\n\n### The code opens the wrong business\n\nThe pasted link was wrong, usually a Maps listing link for a similarly named shop. Regenerate the code with the review-form link from your own profile and test it before reprinting.\n\n### Phones struggle to read the printed code\n\nThe usual causes are low contrast, a code printed too small, a glossy lamination reflecting light, or a logo covering too much of the pattern. Reprint larger, keep dark on light, use a matte finish, and test-scan in the actual lighting.\n\n### Customers scan but do not finish\n\nThat is normally friction, not a code problem: they may not be signed in to Google, or the moment passed. The counter and table placements work best precisely because the ask happens while the experience is fresh.\n\n## Conclusion\n\nA QR code for Google reviews is a five-minute job with a long payoff: copy the review link from your Google Business Profile, encode it with a free generator, print it at a scannable size, and put it where satisfied customers already have their phones out. Because the code is static, it carries no expiry date and no subscription. Make yours now with the [free QR code generator](/tools/qr-code-generator), test-scan it once, and let your happiest customers do the marketing for you.",
+  "date": "2027-01-01",
+  "excerpt": "Turn your Google review link into a printable QR code for your counter, tables, receipts, or packaging - free, with no sign-up and no expiry date.",
+  "faqs": [
+    {
+      "answer": "Yes. The code is just your Google review link turned into an image, and free generators such as the YATools QR code generator create it in your browser with no sign-up. You only pay for whatever you print it on, like a counter stand or stickers.",
+      "question": "Is a QR code for Google reviews free to make?"
+    },
+    {
+      "answer": "A static QR code does not expire, because the review link is encoded directly in the image and nothing is stored on a server. It keeps working as long as your Google review link stays valid. If the link ever changes, print a fresh code.",
+      "question": "Does a Google review QR code expire?"
+    },
+    {
+      "answer": "In your Google Business Profile, use the option to ask for reviews or share your review form, which gives you a short link that opens the rating page for your business. Open the link yourself to confirm it lands on the review form for the right location before generating the code.",
+      "question": "Where do I find my Google review link?"
+    },
+    {
+      "answer": "Yes. The YATools generator places an uploaded logo in the center, auto-sized to at most 20 percent of the code so it stays scannable, and raises error correction automatically. Download the PNG version, since SVG exports do not include the logo, and test-scan before printing a batch.",
+      "question": "Can I add my logo to a Google review QR code?"
+    },
+    {
+      "answer": "No, asking customers for reviews is allowed, and a code shown to everyone at the counter is a standard method. What Google prohibits is offering incentives such as discounts or gifts for reviews, or selectively asking only satisfied customers while diverting unhappy ones.",
+      "question": "Is it against Google policy to ask for reviews with a QR code?"
+    }
+  ],
+  "keywords": [
+    "qr code for google reviews",
+    "qr code generator for google reviews",
+    "qr code for business google review",
+    "google review qr code",
+    "free qr code generator no sign up",
+    "qr code generator free no expiration"
+  ],
+  "metaDescription": "Make a QR code for Google reviews free: copy your review link, generate a printable code with no sign-up or expiry, and place it where customers scan.",
+  "relatedTools": [
+    "qr-code-generator",
+    "qr-scanner",
+    "ai-caption-generator"
+  ],
+  "slug": "qr-code-for-google-reviews",
+  "status": "published",
+  "tags": [
+    "QR Code",
+    "Small Business",
+    "How-to"
+  ],
+  "title": "QR Code for Google Reviews: Free Generator Guide"
+}

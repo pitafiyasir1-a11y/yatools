@@ -41,17 +41,18 @@ const PROVIDERS: ProviderCfg[] = [
   { name: "openrouter", envKey: "OPENROUTER_API_KEY", base: "https://openrouter.ai/api/v1", kind: "openai", freeTier: true, tier: 1,
     prefs: ["openrouter/free"], headers: { "http-referer": "https://yatools.dpdns.org", "x-title": "YATools" } },
   { name: "hcnsec", envKey: "HCNSEC_API_KEY", base: "https://api.hcnsec.cn/v1", kind: "openai", freeTier: false, tier: 2,
-    prefs: ["Qwen3.8-Flash-Next", "MiniMax-M3.1-Flash", "sensenova-6.9-flash", "sensenova-u1.6-lite", "DeepSeek-V4.1-Flash", "glm-5.3-flash", "spark-x2.5", "Qwen3.6-35B-A3B", "Qwen3.8-27B", "glm-5.3", "kimi-k3.1-pro"] },
+    prefs: ["Qwen3.8-Flash-Next", "MiniMax-M3.1-Flash", "step-5", "sensenova-6.9-flash", "sensenova-u1.6-lite", "DeepSeek-V4.1-Flash", "glm-5.3-flash", "spark-x2.5", "Qwen3.6-35B-A3B", "Qwen3.8-27B", "glm-5.3", "kimi-k3.1-pro"] },
   { name: "kilo", base: "https://api.kilo.ai/api/gateway", kind: "openai", freeTier: true, tier: 3,
     staticOnly: true, hidden: true, displayLabel: "YATools Free", prefs: ["kilo-auto/free"] },
   { name: "pollinations", kind: "pollinations", freeTier: true, tier: 4, prefs: ["YATools Free"] },
 ];
-/** Verified on hcnsec dashboard 2026-12-16 13:43 PKT hourly check (credits/request;
- * only Qwen3.8-Flash-Next + MiniMax-M3.1-Flash are free 0; no step-5-preview exists,
- * step-5 is 1.6). Live API
+/** Verified on hcnsec dashboard 2027-01-01 09:32 PKT price check (credits/request;
+ * free 0 at lowest tier: Qwen3.8-Flash-Next (<128K), MiniMax-M3.1-Flash
+ * (<200K), step-5 (<200K 0, was 1.6; <512K 7.6, <714K 14.6, base 26.5);
+ * no step-5-preview exists). Live API
  * price, when exposed, overrides these automatically. */
 const KNOWN_PRICES: Record<string, number> = {
-  "hcnsec:Qwen3.8-Flash-Next": 0, "hcnsec:MiniMax-M3.1-Flash": 0, "hcnsec:DeepSeek-V4.1-Flash": 0.9, "hcnsec:step-5": 1.6,
+  "hcnsec:Qwen3.8-Flash-Next": 0, "hcnsec:MiniMax-M3.1-Flash": 0, "hcnsec:DeepSeek-V4.1-Flash": 0.9, "hcnsec:step-5": 0,
   "hcnsec:glm-5.3-flash": 1.6, "hcnsec:spark-x2.5": 2.19,
   "hcnsec:Qwen3.8-27B": 3.431, "hcnsec:kimi-k3.1-pro": 5, "hcnsec:glm-5.3": 5.3,
 };
@@ -66,13 +67,12 @@ const RELIABILITY: Record<string, { success: number; latencySec: number }> = {
   "hcnsec:kimi-k3.1-pro": { success: 72.9, latencySec: 999 },
 };
 /** Token-priced hcnsec models (credits per 1M tokens, dashboard
- * 2026-12-16 13:43 PKT hourly check). Per-request estimate is
+ * 2027-01-01 09:32 PKT price check). Per-request estimate is
  * CONSERVATIVE: 2k input + 8k output tokens. Only included if
- * that estimate is <=0.6. sensenova-6.9-flash + sensenova-u1.6-lite
- * replaced the removed 6.8-flash/6.8-flash-lite/u1.5-lite on
- * 2026-12-16; stored price is the short-context tier (<32K,
- * est. 0.128); mid tier 11.68/29.2 (est. 0.257) and base tier
- * 23.36/58.4 (est. 0.514) also stay <=0.6. */
+ * that estimate is <=0.6. sensenova-6.9-flash + sensenova-u1.6-lite:
+ * stored price is short_output (p < 32K, c < 200, est. 0.128);
+ * long_output 5.84/43.8 (est. 0.362) and mid_context 8.76/58.4
+ * (est. 0.485) also stay <=0.6. */
 const KNOWN_TOKEN_PRICES: Record<string, { input: number; output: number }> = {
   "hcnsec:sensenova-6.9-flash": { input: 5.84, output: 14.6 },
   "hcnsec:sensenova-u1.6-lite": { input: 5.84, output: 14.6 },
@@ -125,9 +125,9 @@ function normalize(cfg: ProviderCfg, id: string, apiPrice: number | null): AiMod
     id: `${cfg.name}:${id}`, provider: cfg.name, label: cfg.displayLabel || id,
     pricePerRequest: price,
     priceNote: price === 0 ? "free (0 credits)"
-      : tok ? `token-priced: input ${tok.input} / output ${tok.output} credits per 1M tokens (checked 2026-12-16)`
+      : tok ? `token-priced: input ${tok.input} / output ${tok.output} credits per 1M tokens (checked 2027-01-01)`
       : apiPrice !== null ? "live price, credits/request"
-      : known !== undefined ? "credits/request (checked 2026-12-16)"
+      : known !== undefined ? "credits/request (checked 2027-01-01)"
       : cfg.freeTier ? "free tier" : "price unknown",
     priceLabel: price === 0 ? "FREE"
       : tok ? `in ${tok.input} / out ${tok.output} credits per 1M tokens`
