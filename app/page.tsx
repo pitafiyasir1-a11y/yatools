@@ -63,9 +63,28 @@ const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: SITE.name,
+  alternateName: ["Yasir Tools", "Yasir Abbas Tools", "YAtools"],
   url: SITE.url,
   description: SITE.description,
   inLanguage: "en",
+  publisher: { "@id": `${SITE.url}/#organization` },
+};
+
+// ItemList of every tool/GPT so search engines and AI assistants can
+// enumerate the catalogue from the homepage alone. See also /llms.txt
+const itemListJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "YATools — 100 Free Online Tools and AI GPTs",
+  description:
+    "All free YATools tools: PDF, image, AI, audio, developer and utility tools plus 10 AI GPT assistants. No sign-up.",
+  numberOfItems: ALL_TOOLS.length,
+  itemListElement: ALL_TOOLS.map((t, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: t.name,
+    url: `${SITE.url}${t.href ?? `/tools/${t.slug}`}`,
+  })),
 };
 
 const FAQS = [
@@ -226,6 +245,7 @@ export default function HomePage() {
       <JsonLd data={websiteJsonLd} />
       <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }])} />
       <JsonLd data={faqJsonLd(FAQS)} />
+      <JsonLd data={itemListJsonLd} />
 
       {/* ================= HERO ================= */}
       <section className="wrap pt-24 pb-10 md:pt-28 md:pb-12">

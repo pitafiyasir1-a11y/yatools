@@ -60,6 +60,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
+        {/* Machine-readable site summary for AI assistants / LLM crawlers */}
+        <link rel="alternate" type="text/plain" title="YATools llms.txt" href="/llms.txt" />
         {/* Set theme before paint to avoid flash; default is dark; saved preference wins. */}
         <script
           dangerouslySetInnerHTML={{
