@@ -69,7 +69,7 @@ const PNG_SIZES = [512, 1024, 2048];
 export default function QrToolClient() {
   /* ---- content ---- */
   const [type, setType] = useState<ContentType>("text");
-  const [text, setText] = useState("https://yatools.dpdns.org");
+  const [text, setText] = useState("https://yatools.vegevista.pk");
   const [ssid, setSsid] = useState("");
   const [wifiPass, setWifiPass] = useState("");
   const [wifiAuth, setWifiAuth] = useState("WPA");

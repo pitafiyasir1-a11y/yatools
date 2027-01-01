@@ -39,7 +39,7 @@ const PROVIDERS: ProviderCfg[] = [
     prefs: ["gemini-2.5-flash-lite", "gemma-3-27b-it"] },
   { name: "cloudflare", kind: "cloudflare", freeTier: true, tier: 1, prefs: ["@cf/openai/gpt-oss-120b"] },
   { name: "openrouter", envKey: "OPENROUTER_API_KEY", base: "https://openrouter.ai/api/v1", kind: "openai", freeTier: true, tier: 1,
-    prefs: ["openrouter/free"], headers: { "http-referer": "https://yatools.dpdns.org", "x-title": "YATools" } },
+    prefs: ["openrouter/free"], headers: { "http-referer": "https://yatools.vegevista.pk", "x-title": "YATools" } },
   { name: "hcnsec", envKey: "HCNSEC_API_KEY", base: "https://api.hcnsec.cn/v1", kind: "openai", freeTier: false, tier: 2,
     prefs: ["Qwen3.8-Flash-Next", "MiniMax-M3.1-Flash", "step-5", "sensenova-6.9-flash", "sensenova-u1.6-lite", "DeepSeek-V4.1-Flash", "glm-5.3-flash", "spark-x2.5", "Qwen3.6-35B-A3B", "Qwen3.8-27B", "glm-5.3", "kimi-k3.1-pro"] },
   { name: "kilo", base: "https://api.kilo.ai/api/gateway", kind: "openai", freeTier: true, tier: 3,
